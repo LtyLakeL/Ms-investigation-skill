@@ -28,7 +28,7 @@ def extract(video, start, end, origin, dest):
         # Decoding from the start avoids keyframe seek and VFR rounding errors.
         vf = f"setpts=PTS-STARTPTS,trim=start={start-origin:.9f}:end={end-origin:.9f},showinfo"
         cmd = [ffmpeg, "-nostdin", "-hide_banner", "-nostats", "-loglevel", "info",
-               "-i", str(video.resolve()), "-map", "0:v:0", "-an", "-sn", "-dn",
+               "-protocol_whitelist", "file", "-i", str(video.resolve()), "-map", "0:v:0", "-an", "-sn", "-dn",
                "-vf", vf, "-fps_mode", "passthrough", "-start_number", "0", "f%06d.png"]
         result = subprocess.run(cmd, cwd=out, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace")
         if result.returncode:

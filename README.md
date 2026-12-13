@@ -6,7 +6,9 @@
 
 ## 開始使用
 
-從 [Releases](https://github.com/LtyLakeL/Ms-investigation-skill/releases) 下載新版 Skill ZIP，解壓後將 `monster-strike-quest-research` 整個資料夾放入一個 [Codex 技能目錄](https://developers.openai.com/codex/skills/)。
+[下載主分支](https://github.com/LtyLakeL/Ms-investigation-skill/archive/refs/heads/main.zip) 可使用[提示注入防護](skills/monster-strike-quest-research/SKILL.md#prompt-injection-防護)和 [Schema 2](skills/monster-strike-quest-research/references/tools.md#關卡欄位與版本)。需要指定版本可到 [Releases](https://github.com/LtyLakeL/Ms-investigation-skill/releases) 下載。
+
+解壓後將 `monster-strike-quest-research` 整個資料夾放入一個 [Codex 技能目錄](https://developers.openai.com/codex/skills/)。主分支的資料夾在 `skills/` 下。
 
 - 僅供單一專案使用時，放在專案根目錄下的 `.agents/skills/`。
 - 供個人跨專案使用時，放在 `$HOME/.agents/skills/`。

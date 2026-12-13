@@ -15,11 +15,12 @@ python -B "$S/quest.py" init './research/my-quest' --name '關卡正式名稱'
 
 ## 登記來源和階段
 
-init 建立 `quest.json`、`shots.jsonl`、`predictions.jsonl`、`legs.jsonl`。目錄已存在會拒絕覆寫。以下是虛構的欄位示例，實際操作要換成可回查的資料。
+init 預設建立無關卡擴充的 Schema 2 研究目錄，包含 `quest.json`、`shots.jsonl`、`predictions.jsonl`、`legs.jsonl`。目錄已存在會拒絕覆寫。以下是虛構的欄位示例，實際操作要換成可回查的資料。
 
 ```json
 {
-  "schema": 1,
+  "schema": 2,
+  "extensions": [],
   "quest": "範例關",
   "aliases": ["日文名"],
   "sources": {
@@ -36,6 +37,22 @@ init 建立 `quest.json`、`shots.jsonl`、`predictions.jsonl`、`legs.jsonl`。
 
 來源 ID 用短字串，`origin` 指同一原始影片或場次。剪輯、重傳及同場不同視角要填同一組，需人工去重。split 預設 research，另可填 fit、validation、test。稽核會拒絕已登記的同組跨擬合、驗證與測試分割。規則須有 phase 和 sources，區別 observed、guide、hypothesis 與 player_policy 等證據類型。必要時增補原詞、出處樓層、版本、反例與可信度。
 
+## 關卡欄位與版本
+
+通用欄位包含來源、階段、時間、核對狀態、證據、事件和可選的擊殺觀測 `kill`。觀測與預測分開保存。Schema 2 在 quest.json 的 `extensions` 列出要啟用的名稱，選用的欄位集中放在每筆記錄的 `extensions` 物件。需要特定欄位時，在新建命令後加 `--extension philosophia` 或 `--extension abpisher`，可重複指定不同擴充。
+
+| 擴充 | 可選觀測欄位 |
+| --- | --- |
+| 未啟用 | 僅統計共通欄位，不計算其他關卡的缺失值 |
+| [philosophia](philosophia.md#資料擴充) | initial_mines、mines_before_book、linked、charge_count |
+| abpisher | cannon_bounces 為砲彈反彈次數，填非負整數。weakpoint_unsealed 為是否已解封弱點，填布林值 |
+
+例如在 quest.json 宣告 `"extensions":["abpisher"]`，在觀測中記錄 `"extensions":{"abpisher":{"cannon_bounces":4,"weakpoint_unsealed":null}}`。沒有證據的數值保留 null。已啟用擴充中省略或為 null 的觀測會按「擴充名.欄位名」計入 unknown，0 和 false 是確定的觀測。預測欄位只檢查格式，不增加觀測的未知計數。
+
+新增機制時只在受審閱的本機 `scripts/profiles.py` 登記欄位與比較別名。資料檔無法指定程式或匯入路徑。未登記、未啟用或放錯層級的專屬欄位會被拒絕。抽取工具只讀指定的本機媒體，不接受網路串流。
+
+**舊資料**　Schema 1 可直接回測，保留原欄位、計數與比較方式。若要升級，先保存原始報表，另複製研究目錄，將 schema 設為 2，宣告所需擴充，移動每筆觀測與預測的專屬欄位。無關欄位僅在確認沒有觀測值後才可從副本省略。再比對序列、第一分歧與未評分清單，未知計數依新命名和啟用範圍解讀。
+
 ## 抽取連續畫格
 
 ```powershell
@@ -46,20 +63,21 @@ python -B "$S/frames.py" './local/match-a.mp4' --clip-origin 100 --start 112.25 
 
 ## 重播事件稽核
 
-JSONL 每行一筆。shots.jsonl 是觀測，predictions.jsonl 是以同一初始狀態、同一事件字典得到的模擬，輸出前勿覆寫觀測。建議在快照另存球種、配置、持雷、牆狀態、座標版本和角度。預測必須從與原片相同的起點開始。事件可用 `wall:left`、`enemy:z1`、`pickup:m2`、`charge:reset`、`book:upper`、`weak:upper` 等穩定的具名 token，同類不同敵人使用不同 ID。
+JSONL 每行一筆。shots.jsonl 是觀測，predictions.jsonl 是以同一初始狀態、同一事件字典得到的模擬，輸出前勿覆寫觀測。建議在快照另存球種、配置、持雷、牆狀態、座標版本和角度。預測必須從與原片相同的起點開始。事件可用 `wall:left`、`enemy:z1`、`portal:upper` 等穩定的具名 token，同類不同敵人使用不同 ID。
 
 ```json
-{"id":"a-1","source":"a","phase":"b2-before","start_s":112.25,"end_s":113.08,"review":"frames","scope":"first_book","events":["wall:left","enemy:z1","book:upper"],"evidence":"a-shot-1/frames.csv，窗口 2–38","initial_mines":null,"mines_before_book":null,"kill":null}
+{"id":"a-1","source":"a","phase":"b2-before","start_s":112.25,"end_s":113.08,"review":"frames","scope":"until","until":"portal","events":["wall:left","enemy:z1","portal:upper"],"evidence":"a-shot-1/frames.csv，窗口 2–38","kill":null}
 ```
 
-相對應的預測例故意交換前兩次接觸，工具會報第一步不同，即使碰到同一本書。
+相對應的預測例故意交換前兩次接觸，工具會報第一步不同，即使通過同一個傳送點。
 
 ```json
-{"id":"a-1","phase":"b2-before","scope":"first_book","events":["enemy:z1","wall:left","book:upper"]}
+{"id":"a-1","phase":"b2-before","scope":"until","until":"portal","events":["enemy:z1","wall:left","portal:upper"]}
 ```
 
 - `review` 為 candidate 或 unclear 的資料不計分。frames 必須有 evidence。看不清中段時只比較確定的前綴，中間不要補猜測。已核對的未命中用 false，未觀測用 null。
-- `scope` 兩檔須一致。turn 比到停球，需要 end_s。first_book 比到第一個 `book:` 事件，連同書的身份。prefix 僅比較已辨識的前 N 個事件。segment 比較指定窗口的完整事件，預測也要切到相同終點。不要把 prefix 當成整手命中。
+- `scope` 兩檔須一致。turn 比到停球，需要 end_s。prefix 僅比較已辨識的前 N 個事件。segment 比較指定窗口的完整事件，預測也要切到相同終點。不要把 prefix 當成整手命中。
+- Schema 2 的 `scope: until` 以事件種類指定終點，例如 `"until":"blast"`。兩檔種類須一致，觀測必須以第一個該類具名事件結束。預測保留至第一次同類事件，若未出現則整段比對。不同終點類別分組統計。same_endpoint 比較終點身分，matched 要求所有中間事件與順序一致。對多段事件選定單一比較終點，未知中途事件改用可信的 prefix。
 - 報表依階段、範圍和資料分割分組。沒有預測的項目單列，序列分數不含時間誤差、持雷、傷害或死亡驗證，這些按原始事件證據另核對。同一場次的多個片段並非獨立影片。
 
 ```powershell

@@ -30,3 +30,15 @@
 本輪 21 部提供定位，20 部有重跑軌跡。以 360 × 448 顯示，王、上書、下書中心約 (180.81, 249.15)、(124.08, 199.41)、(237.54, 298.90)，有效半徑 73、44、41。41 段有 33 段可辨、32 段相符，其餘 8 段不計分。另有 7 手比到第一本書和 8 手部分順序，與前述片段有重疊。這些是舊樣本回測基線，不能用來填新觀測。
 
 重新量測時，將每段的影片來源、球心軌跡、目標中心、比例和觀測結果分別填入 `source`、`points_px`、`center_px`、`px_per_unit`、`observed_hit`。用 `scripts/grazes.py` 比對圓形和橢圓形，用 `scripts/quest.py audit` 比對事件。只看清楚局部時以 prefix 標註，保留第一個分歧。
+
+## 資料擴充
+
+Schema 2 在 quest.json 宣告 `"extensions":["philosophia"]`。觀測範例只顯示擴充部分。
+
+```json
+{"extensions":{"philosophia":{"initial_mines":2,"mines_before_book":null,"linked":true,"charge_count":null}}}
+```
+
+起手與觸書前的持雷數為 0–4 整數，linked 為比較終點時傷害連結是否成立，charge_count 為當時仍有效的充能牆數（0–4）。以比較終點碰撞前一刻為準。看不清是否重置就留 null。
+
+可用 `"scope":"until","until":"book"` 比到第一本具名的書，另列 same_endpoint。要與舊報表直接比對可保留 `"scope":"first_book"` 及 same_book。兩種比較都要核對第一本是上書還是下書，並逐項核對中間牆序和碰撞。Schema 1 仍從記錄頂層讀取原來的兩個持雷欄位。
