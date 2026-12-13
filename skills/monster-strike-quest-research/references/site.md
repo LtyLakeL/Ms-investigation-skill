@@ -1,5 +1,7 @@
 # 研究頁和可部署的路線助手
 
+示範頁僅接受手動盤面輸入。瀏覽器自動化測試僅操作獨立示範頁，禁止接入遊戲、擷取即時畫面或將路線回傳給遊戲。詳見 [Safety Boundaries](../SKILL.md#safety-boundaries)。
+
 ## 先做對交付物
 
 整關工作分三個目錄。研究頁保存攻略、原片時間、證據、未解球和回測。模型來源目錄保存關卡設定、引擎和測試。玩家站只發佈可直接開啟的靜態入口。使用者說「部署網站」若指可部署成品，交付 ZIP 即可。只有收到當次上線要求才操作託管平台。切勿覆蓋舊關或把研究室內容、影片、金鑰、測試和工作目錄一起打包。
@@ -38,7 +40,13 @@
 - 建置只需 Python 標準庫。以下在工作區指定尚未存在的站點目錄，名稱用小寫英數和連字號。產出目錄的 index.html 可直接開啟，旁邊的同名 ZIP 根目錄僅含 index.html，沒有後端或特定站點根路徑依賴。
 
 ```powershell
-$S = Join-Path $HOME '.codex/skills/monster-strike-quest-research/scripts'
+# 在本次使用的 SKILL.md 所在目錄執行
+$S = (Resolve-Path -LiteralPath './scripts').Path
+```
+
+在同一 PowerShell 工作階段切回含有 src/abpisher 的倉庫根目錄後執行。
+
+```powershell
 python -B "$S/build_site.py" src/abpisher --out outputs/abpisher-route-planner
 ```
 

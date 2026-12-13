@@ -2,9 +2,16 @@
 
 讓 Codex 對照台日攻略與實戰影片，逐幀核對碰撞、反彈和機制觸發順序，找出路線預測與實戰的差異。
 
+**[安全邊界](skills/monster-strike-quest-research/SKILL.md#safety-boundaries)**　只分析既有資料與手動盤面。禁止連接或控制遊戲、即時讀取畫面及自動出手。
+
 ## 開始使用
 
-[下載 ZIP](https://github.com/LtyLakeL/Ms-investigation-skill/archive/refs/heads/main.zip) 並解壓，將 `skills/monster-strike-quest-research` 整個資料夾放進 `~/.codex/skills/`。開啟 Codex 新對話，試試這句話。
+從 [Releases](https://github.com/LtyLakeL/Ms-investigation-skill/releases) 下載新版 Skill ZIP，解壓後將 `monster-strike-quest-research` 整個資料夾放入一個 [Codex 技能目錄](https://developers.openai.com/codex/skills/)。
+
+- 僅供單一專案使用時，放在專案根目錄下的 `.agents/skills/`。
+- 供個人跨專案使用時，放在 `$HOME/.agents/skills/`。
+
+同一工作區只啟用一個版本。開啟 Codex 新對話，試試這句話。
 
 > `$monster-strike-quest-research` 研究「關卡名稱」，比對台日玩家的走法，標出影片時間和還無法確認的判定。
 

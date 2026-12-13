@@ -1,9 +1,15 @@
 # 工具與資料契約
 
-在使用者的研究工作區執行，以下以 PowerShell 為例。Python 3.10 以上即可，取幀另用 PATH 上的 FFmpeg。以實際技能目錄設定 `$S`。只在建立全新關卡時跑 init，各項工具可獨立使用。原專案已有資料格式時保留原件，另轉出供核對的資料即可。
+以下以 PowerShell 為例。Python 3.10 以上即可，取幀另用 PATH 上的 FFmpeg。先從實際使用的 Skill 取得腳本目錄。只在建立全新關卡時跑 init，各項工具可獨立使用。原專案已有資料格式時保留原件，另轉出供核對的資料即可。
 
 ```powershell
-$S = Join-Path $HOME '.codex/skills/monster-strike-quest-research/scripts'
+# 在本次使用的 SKILL.md 所在目錄執行
+$S = (Resolve-Path -LiteralPath './scripts').Path
+```
+
+在同一 PowerShell 工作階段切回研究工作目錄後執行。
+
+```powershell
 python -B "$S/quest.py" init './research/my-quest' --name '關卡正式名稱'
 ```
 
