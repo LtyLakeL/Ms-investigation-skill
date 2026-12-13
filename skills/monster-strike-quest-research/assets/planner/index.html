@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>@@TITLE@@路線助手</title><meta name="referrer" content="no-referrer"><style>@@STYLE@@</style></head>
+<body>
+  <main class="shell">
+    <div class="workspace-title">
+      <div>
+        <h1 id="title"></h1><p id="subtitle"></p>
+      </div>
+      <div class="workflow" aria-label="操作順序"><span>選擇階段</span><span>點彈珠</span><span>看打法</span></div>
+    </div>
+
+    <nav class="board-nav" id="boards" aria-label="關卡盤面"></nav>
+
+    <div class="workspace">
+      <section class="panel board-panel" aria-labelledby="board-title">
+        <div class="panel-head board-head">
+          <div><span class="meta-label" id="battle-label"></span><h2 id="board-title">盤面</h2></div>
+          <label class="phase-label" for="phase">階段<select id="phase"></select></label>
+        </div>
+        <div class="playfield-wrap">
+          <div class="playfield" id="playfield">
+            <canvas id="fallback" hidden aria-hidden="true"></canvas><img id="reference" referrerpolicy="no-referrer" alt="GameWith 攻略盤面">
+            <canvas id="overlay" tabindex="0" role="application" aria-label="盤面，點擊放置彈珠。可用方向鍵移動，Enter 確認。"></canvas>
+            <span id="image-message" class="image-message" hidden></span>
+          </div>
+        </div>
+        <div class="board-footer">
+          <span id="mode-hint">點一下彈珠現在的位置</span>
+          <button type="button" class="text-button" id="try-position">試用起點</button>
+          <a id="image-link" class="text-button" target="_blank" rel="noopener">原圖 ↗</a>
+        </div>
+        <div class="route-filters">
+          <label for="entry">起手方式<select id="entry">
+            <option value="any">全部走法</option><option value="direct">先碰敵</option><option value="bank">先撞牆反彈</option>
+            <option value="top">先撞上壁</option><option value="bottom">先撞下壁</option>
+            <option value="left">先撞左壁</option><option value="right">先撞右壁</option>
+          </select></label>
+          <label for="sector">發射方向<select id="sector"><option value="any">全方向</option>
+            <option value="0">→ 右</option><option value="1">↗ 右上</option><option value="2">↑ 上</option><option value="3">↖ 左上</option>
+            <option value="4">← 左</option><option value="5">↙ 左下</option><option value="6">↓ 下</option><option value="7">↘ 右下</option>
+          </select></label>
+          <button type="button" id="clear-filters" class="text-button">清除篩選</button>
+        </div>
+        <div id="route-choices" class="choices" aria-label="比較路線" role="group" hidden></div>
+      </section>
+
+      <div class="right-column">
+        <section class="panel settings-panel" aria-labelledby="settings-title">
+          <div class="panel-head compact"><h2 id="settings-title">這手的狀態</h2><span id="position-label" class="meta-label">尚未放置彈珠</span></div>
+          <div class="settings-grid" id="controls"></div>
+          <p class="phase-tip" id="phase-tip"></p>
+          <details id="presence" class="editor"><summary>核對場上剩餘物件</summary>
+            <p class="geometry-note">只勾仍可碰到的物件。復活、召喚、透明變化後請再確認一次。</p>
+            <div id="live-list"></div>
+          </details>
+          <details id="geometry" class="editor"><summary>反彈線與提示</summary>
+            <label class="opacity-control" for="opacity">提示濃度<input type="range" id="opacity" min="0" max="70" step="5" value="50"><output id="opacity-value" for="opacity">50%</output></label>
+            <p class="geometry-note">展開時顯示估計接觸範圍。下列數字是球心的反彈邊界，調整後會重算。</p>
+            <div class="bounds-fields" id="bounds-fields"></div>
+            <p role="status" id="bounds-message" class="geometry-note"></p>
+            <button type="button" class="text-button geometry-reset" id="reset-geometry">還原反彈線</button>
+          </details>
+        </section>
+        <section class="panel result-panel" aria-labelledby="result-title">
+          <div class="panel-head compact"><h2 id="result-title">出手建議</h2><span id="status" class="status" aria-live="polite">等你點位置</span></div>
+          <div id="result" class="result-content"></div>
+        </section>
+        <details class="panel phase-guide"><summary>這一階段怎麼打</summary><div class="guide-content">
+          <p id="objective"></p><ol id="steps"></ol><div id="references"></div>
+        </div></details>
+      </div>
+    </div>
+    <footer class="site-footer"><span id="credit"></span><span id="warning"></span></footer>
+  </main>
+  <script type="application/json" id="quest-data">@@DATA@@</script>
+  <script>@@ENGINE@@</script>
+  <script>@@APP@@</script>
+</body></html>
+

@@ -1,0 +1,4 @@
+interface:
+  display_name: "怪物彈珠關卡研究與路線助手"
+  short_description: "比對台日實戰與攻略，分開交付研究頁和可部署的點圖出手建議網站"
+  default_prompt: "使用 $monster-strike-quest-research 研究指定關卡，交付台日影片研究頁和能像光滅絕一樣點圖放珠、切換路線的可部署網站，先不上線。"

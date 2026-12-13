@@ -1,0 +1,2117 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>光滅絕路線助手</title>
+  <style>
+:root {
+  --ink: #202323;
+  --muted: #686c69;
+  --paper: #f6f5ef;
+  --white: #fffefa;
+  --line: #dfdfd6;
+  --line-dark: #cecec3;
+  --accent: #b84029;
+  --accent-deep: #91311f;
+  --accent-soft: #f7e5dd;
+  --good: #286448;
+  --good-bg: #e6f0e6;
+  --mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  --sans: "Inter", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 15px/1.52 var(--sans); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .46; }
+a { color: inherit; text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid #258083; outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+.button { min-height: 35px; border: 1px solid var(--line-dark); padding: 5px 12px; border-radius: 7px; font-weight: 700; background: var(--white); }
+.button:hover, .choice:hover { background: #f0eee6; }
+.button.secondary { color: var(--ink); }
+.text-button { border: 0; background: none; padding: 3px 0; color: var(--accent-deep); font-weight: 700; white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; }
+
+.shell { max-width: 1224px; margin-inline: auto; padding: 25px 22px 12px; }
+.workspace-title { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 17px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(34px, 4.7vw, 55px); line-height: 1.05; letter-spacing: -.06em; font-weight: 900; }
+.workspace-title p { font-size: 14px; color: var(--muted); margin-top: 7px; }
+.workspace-title p span { margin-inline: 5px; color: #98978b; }
+.workflow { display: flex; gap: 0; padding-bottom: 3px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.workflow span + span::before { content: "→"; padding: 0 8px; color: var(--accent); }
+.board-nav { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 9px; background: #ecebe3; margin-bottom: 14px; }
+.board-tab { width: 100%; min-height: 35px; border: 1px solid transparent; background: none; border-radius: 6px; font-size: 13px; font-weight: 700; white-space: nowrap; padding: 4px 8px; }
+.board-tab:hover { background: var(--white); }
+.board-tab[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--white); }
+.workspace { display: grid; grid-template-columns: minmax(380px, 1.18fr) minmax(340px, 1fr); gap: 15px; align-items: start; }
+.panel { background: var(--white); border: 1px solid var(--line); border-radius: 11px; min-width: 0; overflow: hidden; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+.panel-head h2 { font-size: 17px; font-weight: 850; line-height: 1.2; }
+.panel-head.compact { min-height: 47px; }
+.meta-label { color: var(--muted); font: 11px/1.3 var(--mono); letter-spacing: .045em; }
+.board-head .meta-label { color: var(--accent-deep); font-weight: 700; }
+.phase-label { display: flex; align-items: center; gap: 7px; max-width: 62%; white-space: nowrap; }
+label { color: var(--muted); font-size: 12px; font-weight: 700; }
+label select, label input[type=number] { display: block; width: 100%; min-width: 0; padding: 6px 8px; background: var(--white); border: 1px solid var(--line-dark); border-radius: 6px; color: var(--ink); font-size: 13px; font-weight: 650; }
+.phase-label select { min-width: 115px; }
+.playfield-wrap { background: #181b1c; display: grid; place-items: center; padding: 13px; }
+.playfield { overflow: hidden; position: relative; width: min(100%, 395px, 61svh); aspect-ratio: 360/448; background: #20262a; outline: 1px solid #79796e80; touch-action: manipulation; }
+.playfield img, .playfield canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.playfield img { pointer-events: none; user-select: none; }
+.playfield canvas { cursor: crosshair; }
+.playfield canvas:focus-visible { outline-offset: -3px; }
+.image-message { pointer-events: none; position: absolute; inset: 9px auto auto 10px; border-radius: 5px; padding: 4px 7px; background: #161918e6; color: #fff; font-size: 12px; }
+.board-footer { display: flex; align-items: center; gap: 13px; padding: 9px 14px; font-size: 12px; }
+#mode-hint { flex: 1; color: var(--muted); }
+.right-column { display: grid; gap: 12px; }
+.settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; padding: 12px 15px; }
+.settings-grid label { display: grid; gap: 4px; }
+.settings-grid label:first-child select { border-color: #d5a58f; }
+.phase-tip { font-size: 12px; color: #494d48; margin: 0 15px 12px; border-left: 3px solid #c28c49; padding: 5px 9px; background: #fbf6ea; }
+.phase-tip a { color: var(--accent-deep); }
+.live-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 5px; padding-bottom: 10px; }
+.live-list label { display: flex; align-items: center; color: var(--ink); }
+.live-list input { accent-color: var(--good); }
+.references { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 9px; color: var(--accent-deep); }
+.route-list li.finish-event { background: var(--good-bg); font-weight: 700; }
+.route-list li.after-finish { color: var(--muted); }
+.status { max-width: 195px; text-align: right; }
+.result-panel .panel-head h2 { min-width: 4em; }
+.result-panel .status { white-space: normal; }
+.editor { border-top: 1px solid var(--line); padding: 0 15px; }
+summary { padding: 8px 0; cursor: pointer; font-size: 13px; font-weight: 700; }
+.editor summary { color: var(--muted); }
+.geometry-note { color: var(--muted); font-size: 11px; margin-bottom: 6px; }
+.bounds-fields { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.bounds-fields input { padding-inline: 5px !important; }
+.charge-fields { display: grid; gap: 4px; margin-bottom: 7px; }
+.charge-row { display: grid; grid-template-columns: minmax(76px, .8fr) 1fr 1fr; gap: 6px; align-items: center; }
+.charge-row label { display: flex; align-items: center; gap: 4px; }
+.geometry-reset { font-size: 12px; margin-bottom: 8px; }
+
+.status { background: #edece4; color: #575c55; border-radius: 5px; font-size: 11px; font-weight: 800; padding: 3px 7px; white-space: nowrap; }
+.status[data-kind=match] { background: var(--good-bg); color: var(--good); }
+.status[data-kind=partial] { background: var(--accent-soft); color: var(--accent-deep); }
+.result-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.result-actions .button { min-height: 28px; padding: 3px 8px; font-size: 11px; white-space: nowrap; }
+.result-content { padding: 13px 15px 14px; min-height: 115px; }
+.intro { color: var(--muted); }
+.result-lead { display: flex; align-items: center; gap: 13px; }
+.angle-dial { background: var(--accent-soft); color: var(--accent-deep); display: grid; place-items: center; width: 43px; height: 43px; flex: 0 0 43px; border-radius: 50%; }
+.angle-arrow { font-size: 25px; line-height: 1; display: block; }
+.angle { font: 800 27px/1.1 var(--mono); letter-spacing: -.07em; }
+.angle-label { color: var(--muted); font-size: 12px; font-weight: 700; }
+.next-line { margin-top: 8px; font-size: 14px; font-weight: 700; }
+.finish-line { color: var(--good); font-size: 12px; font-weight: 800; margin-top: 5px; }
+.finish-line[data-kind=partial] { color: var(--accent-deep); }
+.direction-line { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.route-filters { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; align-items:end; gap:10px; padding:10px 14px; border-top:1px solid var(--line); }
+.route-filters select { margin-top:4px; }
+.route-filters button { font-size:12px; align-self:end; margin-bottom:4px; }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; padding:0 14px 12px; }
+.choice { border:1px solid var(--line); background:var(--white); border-radius:7px; padding:7px 9px; font:12px/1.45 var(--sans); display:grid; grid-template-columns:26px 1fr; align-items:center; text-align:left; gap:0 5px; }
+.choice .vector { grid-row:1/3; font:22px/1 var(--sans); text-align:center; color:var(--accent-deep); }
+.choice strong { font-size:13px; }
+.choice small { color:var(--muted); font-size:11px; }
+.choice[aria-pressed=true] { color:var(--good); border-color:var(--good); background:var(--good-bg); }
+.choice[data-kind=partial][aria-pressed=true] { color:var(--accent-deep); border-color:#d2a08f; background:var(--accent-soft); }
+.route-list li.touch-event { background:var(--accent-soft); font-weight:700; }
+@media (max-width:410px) {
+  .route-filters, .choices { padding-inline:8px; gap:5px; }
+  .choice { grid-template-columns:18px 1fr; padding:6px 4px; }
+  .choice strong { font-size:12px; }
+  .choice .vector { font-size:18px; }
+}
+.route-list { list-style: none; padding: 0; margin: 6px 0 0; max-height: 191px; overflow: auto; }
+.route-list li { display: grid; grid-template-columns: 23px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 29px; border-top: 1px solid #edede6; font-size: 12px; }
+.event-id { font: 700 11px/1 var(--mono); color: var(--accent-deep); }
+.event-meta { color: var(--muted); text-align: right; }
+.risk-note { color: var(--accent-deep); background: var(--accent-soft); padding: 6px 8px; border-radius: 5px; font-size: 12px; margin-top: 8px; }
+.fine-print { color: var(--muted); margin-top: 7px; font-size: 11px; }
+.phase-guide summary { padding: 9px 15px; }
+.guide-content { padding: 0 15px 12px; font-size: 13px; }
+.guide-content p { color: var(--muted); }
+.guide-content ol { margin: 6px 0 0; padding-left: 19px; }
+.guide-content li + li { margin-top: 4px; }
+.site-footer { color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 3px 12px; font-size: 11px; margin: 11px 0 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Compositing the whole guide once keeps intersections transparent. */
+.playfield canvas { opacity:.5; }
+.opacity-control { display:flex; gap:8px; min-height:40px; align-items:center; }
+.opacity-control input { accent-color:var(--good); margin:0; width:min(52%,180px); height:38px; }
+.opacity-control output { min-width:3ch; font:700 12px var(--mono); }
+@media (max-width: 795px) {
+  .workspace { grid-template-columns: minmax(0,1fr); }
+  .board-panel { max-width: 100%; }
+  .playfield { width: min(100%, 405px, 73svh); }
+  .workspace-title { align-items: center; }
+  .right-column, .settings-grid label, .route-filters label { min-width:0; }
+  .board-nav { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 500px) {
+  .shell { padding: 15px 9px 9px; }
+  .workflow { display: none; }
+  .board-nav { gap: 2px; grid-template-columns: repeat(4, 1fr); margin-bottom: 8px; }
+  .board-tab { min-height: 30px; }
+  .workspace { gap: 10px; }
+  .playfield-wrap { padding: 9px; }
+  .board-head { padding-inline: 10px; }
+  .board-footer { gap: 9px; padding-inline: 10px; }
+  .playfield { width: min(100%, 400px, 72svh); }
+  .settings-grid { gap: 5px; padding-inline: 9px; }
+  .settings-grid label { font-size: 11px; }
+  .bounds-fields { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .route-filters button { padding-inline:0; }
+  .phase-label { max-width: 70%; }
+}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="workspace-title">
+      <div>
+        <h1>光滅絕</h1>
+        <p>菲洛索菲亞 <span aria-hidden="true">/</span> 滅國的大法官</p>
+      </div>
+      <div class="workflow" aria-label="操作順序"><span>選擇階段</span><span>點彈珠</span><span>看打法</span></div>
+    </div>
+
+    <nav class="board-nav" id="boards" aria-label="關卡盤面"></nav>
+
+    <div class="workspace">
+      <section class="panel board-panel" aria-labelledby="board-title">
+        <div class="panel-head board-head">
+          <div><span class="meta-label" id="battle-label"></span><h2 id="board-title">盤面</h2></div>
+          <label class="phase-label" for="phase">階段<select id="phase"></select></label>
+        </div>
+        <div class="playfield-wrap">
+          <div class="playfield" id="playfield">
+            <img id="reference" referrerpolicy="no-referrer" alt="GameWith 攻略盤面">
+            <canvas id="overlay" tabindex="0" role="application" aria-label="盤面，點擊放置彈珠。可用方向鍵移動，Enter 確認。"></canvas>
+            <span id="image-message" class="image-message" hidden></span>
+          </div>
+        </div>
+        <div class="board-footer">
+          <span id="mode-hint">點一下彈珠現在的位置</span>
+          <button type="button" class="text-button" id="try-position">試用起點</button>
+          <a id="image-link" class="text-button" target="_blank" rel="noopener">原圖 ↗</a>
+        </div>
+        <div class="route-filters">
+          <label for="entry">起手方式<select id="entry">
+            <option value="any">全部走法</option><option value="direct">先碰敵</option><option value="bank">先撞牆反彈</option>
+            <option value="top">先撞上壁</option><option value="bottom">先撞下壁</option>
+            <option value="left">先撞左壁</option><option value="right">先撞右壁</option>
+          </select></label>
+          <label for="sector">發射方向<select id="sector"><option value="any">全方向</option>
+            <option value="0">→ 右</option><option value="1">↗ 右上</option><option value="2">↑ 上</option><option value="3">↖ 左上</option>
+            <option value="4">← 左</option><option value="5">↙ 左下</option><option value="6">↓ 下</option><option value="7">↘ 右下</option>
+          </select></label>
+          <button type="button" id="clear-filters" class="text-button">清除篩選</button>
+        </div>
+        <div id="route-choices" class="choices" aria-label="比較路線" role="group" hidden></div>
+      </section>
+
+      <div class="right-column">
+        <section class="panel settings-panel" aria-labelledby="settings-title">
+          <div class="panel-head compact"><h2 id="settings-title">這手的狀態</h2><span id="position-label" class="meta-label">尚未放置彈珠</span></div>
+          <div class="settings-grid">
+            <label for="mines">角色目前持雷<select id="mines"><option value="">未知</option><option value="0">0 顆</option><option value="1">1 顆</option><option value="2">2 顆</option><option value="3">3 顆</option><option value="4">4 顆</option></select></label>
+            <label for="shot-mode">角色類型<select id="shot-mode"><option value="pierce">貫通</option><option value="reflect">反射</option></select></label>
+            <label for="distance">預估移動距離<select id="distance"><option value="video">影片校準 · 一般</option><option value="videoFast">影片校準 · 較快</option><option value="short">短程</option><option value="conservative">保守（舊版中程）</option><option value="standard" selected>標準（加長）</option><option value="long">長程</option><option value="boost">加速長程（試算）</option></select></label>
+            <label id="plan-label" hidden>打法<select id="plan"></select></label>
+            <label id="focus-label" hidden><span id="focus-title">指定目標</span><select id="focus-target"></select></label>
+          </div>
+          <div id="phase-tip" class="phase-tip" hidden></div>
+          <details id="presence" class="editor" hidden>
+            <summary>核對場上剩餘敵人與地雷</summary>
+            <p class="geometry-note">勾選還在場的物件，取消已消失的物件。請以復活後畫面為準。</p>
+            <div id="live-list" class="live-list"></div>
+          </details>
+          <details id="geometry" class="editor geometry-editor">
+            <summary>反彈線與充能壁</summary>
+            <label class="opacity-control" for="opacity">提示濃度
+              <input type="range" id="opacity" min="0" max="70" step="5" value="50" aria-label="提示線與彈珠的不透明度">
+              <output for="opacity" id="opacity-value">50%</output>
+            </label>
+            <p class="geometry-note" id="geometry-note"></p>
+            <div class="bounds-fields" id="bounds-fields"></div>
+            <div id="charge-fields" class="charge-fields" hidden></div>
+            <p id="bounds-message" class="geometry-note" role="status"></p>
+            <button type="button" class="text-button geometry-reset" id="reset-geometry">還原盤面設定</button>
+          </details>
+        </section>
+
+        <section class="panel result-panel" aria-labelledby="result-title">
+          <div class="panel-head compact">
+            <h2 id="result-title">出手建議</h2>
+            <div class="result-actions">
+              <span class="status" id="status" aria-live="polite">等你點位置</span>
+            </div>
+          </div>
+          <div id="result" class="result-content"></div>
+        </section>
+
+        <details class="panel phase-guide" id="phase-guide">
+          <summary id="objective-heading">這一階段怎麼打</summary>
+          <div class="guide-content"><p id="objective"></p><ol id="steps"></ol><div id="references" class="references"></div></div>
+        </details>
+      </div>
+    </div>
+    <footer class="site-footer"><span>攻略圖來源 <a href="https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/586063" target="_blank" rel="noopener">GameWith ↗</a> · <a href="https://forum.gamer.com.tw/C.php?bsn=25052&amp;snA=97077" target="_blank" rel="noopener">巴哈 JW 攻略 ↗</a> · Monster Strike © MIXI</span><span>虛線標示球心反彈線。碰撞外形與觸發範圍仍是估算。</span></footer>
+    <p id="announcement" class="sr-only" role="status" aria-live="polite"></p>
+  </main>
+<script>
+(() => {
+  "use strict";
+
+  const width = 360;
+  const height = 448;
+  const defaultId = "1-zombies";
+  const game8 = "https://game8.jp/monst/839526";
+  const gameWith = "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/586063";
+  const bookMinesRequired = 2;
+
+  function phase(id, board, label, title, objective, goal, steps, options) {
+    const usesBook = goal === "adds" || goal === "bossBook";
+    return Object.freeze({
+      id, board, label, title, objective, goal, steps: Object.freeze(steps),
+      requiredMines: 0, requiredCharges: 0, sourceUrl: game8,
+      ...([4, 6, 8].includes(board) && { wallSides: ["top", "right", "bottom", "left"] }), ...options,
+      ...(usesBook && { requiredMines: bookMinesRequired, requiresBookWeakpoint: options?.requiresBookWeakpoint === true,
+        mineRuleSource: [2, 5, 7].includes(board) ? "gamewith_two_mines" : "player_observed_two_mines" }),
+    });
+  }
+
+  const phases = Object.freeze([
+    phase("1-zombies", 1, "連結殭屍打書", "先連結殭屍，再帶雷碰書", "每手依目前起點、場上的怪與地雷，找能連到殭屍再打書的角度。", "adds", [
+      "可先反彈再接觸殭屍，也可先碰敵再繞回書。沿路撿雷，檢查入書前剩下幾顆。",
+      "兩隻殭屍會互相復活。須同一手先連到兩隻再打書，哥譚無法替代漏掉的殭屍。",
+      "進書前至少兩雷是本工具的保守條件。確認兩殭屍已消失後再清剩餘小怪。",
+    ], {minTargetHits: 2, targetGroups: ["zombie"], example: "zombies", sourceUrl: gameWith, opening: true}),
+
+    phase("1-remaining", 1, "清剩餘小怪", "清掉剩下的小怪", "先碰仍在場的目標，再持兩雷打書串傷害。", "adds", [
+      "選一隻仍在場的小怪作為本球首要目標。",
+      "先碰目標，保留至少兩顆地雷給書。",
+      "清場後切到道中二。",
+    ], {minTargetHits: 1, targetGroups: ["gotham"], example: "gotham", sourceUrl: gameWith}),
+
+    phase("2-zombies", 2, "兩雷清殭屍", "先連結殭屍，再兩雷打書", "進書前保留兩雷，穿過書的內弱點。", "adds", [
+      "殭屍會互相復活，先同手連到兩隻。等敵方行動後確認已離場，才能取消勾選。",
+      "沿途補足兩雷，避開可能先消耗持雷的多餘敵人。",
+      "進書前至少有兩雷，讓路線穿過內弱點。殭屍清掉後再處理土偶。",
+    ], {requiresBookWeakpoint: true, remainingZombies: true, minTargetHits: 2, targetGroups: ["zombie"], example: "zombies", sourceUrl: gameWith}),
+
+    phase("2-dolls", 2, "兩雷清土偶", "兩雷連結土偶", "處理剩下的土偶，再進三隻芬里爾的盤面。", "adds", [
+      "先碰這手要打的土偶。",
+      "進書前補到至少兩雷，貫穿內弱點並避開其他敵人。",
+      "清掉剩餘土偶後切到道中三。",
+    ], {requiresBookWeakpoint: true, minTargetHits: 1, targetGroups: ["doll"], example: "doll", sourceUrl: gameWith}),
+
+    phase("3-fenrir", 3, "三復活怪", "同一球清三隻芬里爾", "先調整三隻血量，再找一球串起三隻的路。", "fenrir", [
+      "血量差距大時，先用兩雷打血較多的芬里爾弱點。",
+      "可收尾時，找同一手碰到三隻的角度並利用傷害連結。",
+      "三隻同手擊倒並轉場後，切到道中四。",
+    ], {requiredMines: 2, minTargetHits: 3, targetGroups: ["fenrir"], example: "fenrir", sourceUrl: gameWith}),
+
+    phase("4-eyes", 4, "清眼球", "先打開中王的出手路線", "減少會擋住充能收尾的眼球。", "adds", [
+      "優先連結靠近中王的眼球，能一次串多隻更好。也可連結眼球和中王後利用友情。",
+      "碰書前保持至少兩雷，把傷害傳給碰過的眼球。",
+      "能避開眼球走完整段時，切到「中王輸出」。",
+    ], {minTargetHits: 1, preferredTargetHits: 4, targetGroups: ["eye"], example: "eyes", sourceUrl: gameWith}),
+
+    phase("4-midboss", 4, "中王輸出", "先碰中王，再繞壁打書", "把充能留給兩雷打書，透過連結削中王。", "bossBook", [
+      "先碰中王，建立本手傷害連結。",
+      "繞過不同面充能壁，優先四面，難繞時可找三面。",
+      "充能後避開眼球和其他敵人，保持至少兩雷打書。",
+    ], {requiredCharges: 3, preferredCharges: 4, example: "bossBook", sourceUrl: gameWith}),
+
+    phase("5-dolls", 5, "兩雷清土偶", "優先處理快出招的土偶", "先碰土偶，保留兩雷給內弱點書。", "adds", [
+      "初始右側兩隻土偶倒數較短，先處理右側。倒數已變時依現場指定目標。",
+      "碰書前至少保留兩雷，讓路線經過內弱點。",
+      "按畫面倒數逐隻處理，清完後進王一。",
+    ], {requiresBookWeakpoint: true, minTargetHits: 1, preferredTargetHits: 2, priorityIds: ["doll-upper-right", "doll-lower-right"], targetGroups: ["doll"], example: "dolls", sourceUrl: gameWith}),
+
+    phase("6-adds", 6, "清殭屍與小怪", "先讓王現身", "清殭屍和干擾小怪，打開撞王路線。", "adds", [
+      "同一手先連到全部殭屍，再帶兩雷打書。只處理一側會有互相復活的風險。",
+      "先連結這手的目標，保留至少兩雷碰書。",
+      "王解除透明後，如仍有眼球擋路，就先處理眼球。",
+    ], {minTargetHits: 1, preferredTargetHits: 2, priorityGroup: "zombie", targetGroups: ["zombie", "gotham"], example: "zombies", sourceUrl: gameWith}),
+
+    phase("6-eyes", 6, "清眼球與殘怪", "清出連結與充能的通路", "兩隻殭屍消失後王已現身。確認眼球與殘存哥譚的位置。", "adds", [
+      "先碰會擋路的眼球或殘怪，再持至少兩雷碰書。",
+      "圖用進場配置，模擬已移除殭屍、補上王。按現況修正剩餘小怪與地雷。",
+      "可完整繞行時，切到「覺醒前輸出」。",
+    ], {minTargetHits: 1, preferredTargetHits: 2, targetGroups: ["eye", "gotham"], example: "eyes", sourceUrl: gameWith}),
+
+    phase("6-link", 6, "覺醒前輸出", "先碰王，再繞壁打書", "讓帶兩雷的一擊吃到充能，再共享傷害給王。", "bossBook", [
+      "先碰王，瞄向遠離書的一側角落，留出繞行距離。",
+      "優先走四個不同壁面。三面是空間不足時的備選。",
+      "充能後下一次直接碰敵留給書，碰書前保留至少兩雷。王覺醒後切到弱點路線。",
+    ], {requiredCharges: 3, preferredCharges: 4, example: "bossBook", sourceUrl: gameWith}),
+
+    phase("6-awakened", 6, "覺醒後打弱點", "把最後一擊留給王弱點", "繞壁充能後，直接以王弱點收尾。", "bossDirect", [
+      "選擇有空間繞往不同壁面、最後能折回王弱點的方向。",
+      "選擇直接繞壁或先碰王再繞。四面充能後帶雷直擊王弱點，整手避開眼球以免分傷。",
+      "以王弱點作為最後直接碰撞目標。",
+    ], {requiredCharges: 4, requiredMines: 1, firstBoss: false, example: "bossDirect", sourceUrl: gameWith}),
+
+    phase("7-adds", 7, "交叉骷髏前", "先清交叉骷髏土偶", "用兩雷書清土偶，讓王進入可攻擊階段。", "adds", [
+      "先串起本手能穩定碰到的土偶。",
+      "進書前保留至少兩雷，再貫穿內弱點。",
+      "等交叉骷髏生效、盤面改變，再切到「交叉骷髏後」。",
+    ], {requiresBookWeakpoint: true, minTargetHits: 1, preferredTargetHits: 3, targetGroups: ["doll"], example: "dolls", sourceUrl: gameWith}),
+
+    phase("7-link", 7, "交叉骷髏後", "先碰王，再持兩雷碰書", "把地雷書的傷害連給王，並控制連結目標數。", "bossBook", [
+      "讓王成為這手第一個碰到的敵人。",
+      "進書前補足兩雷，途中避開眼球。",
+      "貫穿書的內弱點。若路線可來回兩次，可考慮帶四雷。",
+    ], {requiresBookWeakpoint: true, example: "bossTwoMines", sourceUrl: gameWith}),
+
+    phase("8-fenrir", 8, "三復活怪", "同一球處理王三的芬里爾", "先拉齊三隻的剩餘血量，再找同手收尾角度。", "fenrir", [
+      "先處理血厚的芬里爾。可帶兩雷穿內弱點，或利用王三的四面充能帶雷撞本體。",
+      "等三隻進入可擊倒範圍，再用一球串起牠們。",
+      "確認交叉骷髏開出新配置後，再安排眼球與王的路線。",
+    ], {requiredMines: 2, chargedFenrir: true, minTargetHits: 3, targetGroups: ["fenrir"], example: "fenrir", sourceUrl: gameWith}),
+
+    phase("8-eyes", 8, "清召喚眼球", "清掉擋住繞王的眼球", "把這一手用來打開可以繞場的入口。", "adds", [
+      "先碰出手路線上的眼球。",
+      "持至少兩雷打書，透過連結處理眼球。",
+      "畫面有繞行空間後，切到「覺醒前輸出」。",
+    ], {minTargetHits: 1, targetGroups: ["eye"], example: "eyes", sourceUrl: gameWith}),
+
+    phase("8-link", 8, "覺醒前輸出", "先碰王，再帶充能打書", "避開眼球，把四面充能留給地雷書。", "bossBook", [
+      "先碰王，再往遠端角落繞行。",
+      "盡量碰四個不同壁面，沿路避開眼球。",
+      "保持至少兩雷碰書。確認王覺醒後，切到直接打弱點的方案。",
+    ], {requiredCharges: 3, preferredCharges: 4, example: "bossBook", sourceUrl: gameWith}),
+
+    phase("8-awakened", 8, "覺醒後打弱點", "繞四面充能，收尾碰王弱點", "用短回合剩餘時間完成王弱點輸出。", "bossDirect", [
+      "先找順時針繞場且能碰四個不同壁面的角度。",
+      "避開眼球，以帶雷直擊王弱點收尾。先碰王身會消耗充能。",
+      "四面是推算門檻。攻略另提到王血量很低時，可考慮三面打弱點。"
+    ], {requiredCharges: 4, requiredMines: 1, firstBoss: false, example: "bossDirect", sourceUrl: gameWith}),
+  ]);
+
+  const byId = new Map(phases.map(item => [item.id, item]));
+  const entity = (id, type, label, x, y, r, target) => ({id, type, label, x, y, r, ...(target === undefined ? {} : {target})});
+  const mob = (id, label, x, y, target = true) => entity(id, "mob", label, x, y, 18, target);
+  const mine = (id, x, y) => entity(id, "mine", "地雷", x, y, 10);
+  const book = (x, y) => entity("book", "book", "書", x, y, 17);
+  const boss = (x, y, r) => entity("boss", "boss", "王", x, y, r);
+  const eye = (x, y, target = false) => mob("eye", "眼球", x, y, target);
+
+  // These editable coordinates are illustrative diagrams made for this planner.
+  function getExample(name) {
+    if (name === "zombies") return {
+      ball: {x: 54, y: 331},
+      entities: [{...mob("z1", "殭屍 A", 112, 287), targetGroup:"zombie"}, {...mob("z2", "殭屍 B", 160, 250), targetGroup:"zombie"},
+        mine("m1", 209, 213), mine("m2", 248, 184), book(307, 139), eye(254, 327)],
+    };
+    if (["gotham", "doll", "dolls"].includes(name)) return {
+      ball: {x: 285, y: 350},
+      entities: [mob("d1", name === "gotham" ? "剩餘小怪" : "土偶 A", 233, 287),
+        ...(name === "dolls" ? [mob("d2", "土偶 B", 193, 238)] : []),
+        mine("m1", 156, 192), mine("m2", 124, 154), book(77, 96), eye(73, 278)],
+    };
+    if (name === "fenrir") return {
+      ball: {x: 68, y: 375},
+      entities: [mine("m1", 108, 331), mine("m2", 137, 300),
+        entity("f1", "fenrir", "芬里爾 A", 172, 260, 22), entity("f2", "fenrir", "芬里爾 B", 224, 202, 22),
+        entity("f3", "fenrir", "芬里爾 C", 279, 140, 22), mine("m3", 202, 229), mine("m4", 259, 163)],
+    };
+    if (name === "eyes") return {
+      ball: {x: 55, y: 336},
+      entities: [eye(111, 287, true), mob("eye2", "眼球", 161, 244), mine("m1", 208, 204),
+        mine("m2", 246, 170), book(296, 127), boss(133, 143, 42)],
+    };
+    if (name === "bossTwoMines") return {
+      ball: {x: 62, y: 365},
+      entities: [boss(114, 309, 34), mine("m1", 178, 240), mine("m2", 226, 188),
+        book(298, 111), eye(241, 307)],
+    };
+    if (name === "bossDirect") return {
+      ball: {x: 144, y: 337},
+      entities: [boss(177, 257, 47), {...entity("weak", "weakpoint", "弱點", 186, 217, 13), parentId: "boss"},
+        eye(97, 215), mine("m1", 266, 62), mine("m2", 87, 366)],
+    };
+    return {
+      ball: {x: 154, y: 347},
+      entities: [boss(183, 257, 42), book(281, 162), eye(222, 307),
+        mine("m1", 288, 117), mine("m2", 309, 353), mine("m3", 78, 129), mine("m4", 103, 376)],
+    };
+  }
+
+  function get(id = defaultId) {
+    return byId.get(id);
+  }
+
+  function makeExample(id = defaultId) {
+    const selected = get(id) || get();
+    const lap = selected.requiredCharges > 0;
+    const example = getExample(selected.example);
+    const internalTargets = example.entities.filter((item) => item.type === "fenrir" ||
+      (item.type === "book" && selected.requiresBookWeakpoint));
+    for (const item of internalTargets) {
+      example.entities.push({ ...entity(`weakpoint-${item.id}`, "weakpoint", `${item.label}內弱點`, item.x, item.y, 8),
+        parentId: item.id, internal: true });
+    }
+    return {...example, mode: "pierce", initialMines: 0, strength: lap ? 88 : 58};
+  }
+
+  globalThis.RouteStages = Object.freeze({width, height, defaultId, phases, get, makeExample});
+})();
+</script>
+<script>
+/* Editable coordinates manually marked on the linked GameWith strategy screenshots. */
+(() => {
+  const imageBase = 'https://img.gamewith.jp/img/';
+  const sourceUrl = 'https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/586063';
+
+  function board(hash, imageHeight, visibleWidth, marks, mines) {
+    const placed = marks.concat(mines.map(([x, y], index) => [
+      `mine-${index + 1}`, 'mine', `地雷 ${index + 1}`, x, y, 10,
+    ]));
+    return {
+      image: `${imageBase}${hash}.png`,
+      imageWidth: 710,
+      imageHeight,
+      crop: [0, 0, 1, 1],
+      sourceUrl,
+      entities: placed.map(([id, type, label, x, y, r, parentId]) => ({
+        id, type, label,
+        targetGroup: id.split('-')[0],
+        x: Math.round(x * 360 / visibleWidth),
+        y: Math.round(y * 448 / 690),
+        r,
+        ...(parentId && { parentId, internal: true, locationSource: 'screenshot-marker' }),
+      })),
+    };
+  }
+
+  globalThis.RouteBoardsEarly = {
+    1: board('0c9eb332686ba914b0a29462d8d8e85c', 913, 536, [
+      ['zombie-right', 'mob', '右上殭屍', 482, 230, 34],
+      ['zombie-left', 'mob', '左下殭屍', 53, 419, 34],
+      ['gotham-top', 'mob', '上方哥譚', 268, 166, 36],
+      ['gotham-left', 'mob', '左上哥譚', 50, 231, 36],
+      ['gotham-right', 'mob', '右下哥譚', 483, 418, 36],
+      ['gotham-bottom', 'mob', '下方哥譚', 270, 507, 36],
+      ['book-center', 'book', '中央書本', 267, 330, 38],
+    ], [[174, 242], [357, 242], [174, 424], [357, 424]]),
+
+    2: board('c3349376f2fd57555430aedb9e3b9bfc', 911, 537, [
+      ['zombie-top', 'mob', '上方殭屍', 171, 143, 24],
+      ['zombie-bottom', 'mob', '下方殭屍', 372, 611, 24],
+      ['doll-left', 'mob', '左側土偶', 83, 411, 34],
+      ['doll-right', 'mob', '右側土偶', 455, 331, 34],
+      ['eye-top', 'mob', '右上眼球', 472, 128, 19],
+      ['eye-bottom', 'mob', '左下眼球', 66, 634, 19],
+      ['book-center', 'book', '中央書本', 267, 382, 21],
+      ['weakpoint-book-center', 'weakpoint', '中央書本內弱點', 271, 382, 8, 'book-center'],
+    ], [[364, 120], [85, 220], [414, 215], [177, 306], [365, 458], [125, 525], [179, 637]]),
+
+    3: board('42cc316c6710d778ae568762d3127cc9', 908, 539, [
+      ['fenrir-left', 'fenrir', '左上芬里爾', 80, 220, 31],
+      ['fenrir-right', 'fenrir', '右上芬里爾', 464, 220, 31],
+      ['fenrir-bottom', 'fenrir', '下方芬里爾', 269, 607, 31],
+      ['weakpoint-fenrir-left', 'weakpoint', '左上芬里爾內弱點', 76, 219, 9, 'fenrir-left'],
+      ['weakpoint-fenrir-right', 'weakpoint', '右上芬里爾內弱點', 465, 217, 9, 'fenrir-right'],
+      ['weakpoint-fenrir-bottom', 'weakpoint', '下方芬里爾內弱點', 269, 600, 9, 'fenrir-bottom'],
+    ], [[194, 316], [346, 316], [269, 375], [194, 432], [346, 432]]),
+
+    4: board('ec1f6ef186998eeb3422e4ef6dd8ea35', 908, 539, [
+      ['eye-upper-left', 'mob', '左上眼球', 59, 140, 20],
+      ['eye-upper-right', 'mob', '右上眼球', 355, 238, 19],
+      ['eye-lower-left', 'mob', '左下眼球', 169, 531, 20],
+      ['eye-lower-right', 'mob', '右下眼球', 483, 631, 20],
+      ['boss-center', 'boss', '菲洛索菲亞（中途）', 271, 385, 50],
+      ['book-upper', 'book', '左上書本', 188, 310, 23],
+      ['book-lower', 'book', '右下書本', 357, 464, 23],
+    ], [[168, 137], [280, 137], [50, 255], [50, 366], [492, 392], [492, 506], [247, 631], [358, 631]]),
+
+    5: board('5db28c2c6583b221571d425ad91e447c', 904, 542, [
+      ['doll-upper-left', 'mob', '左上土偶', 61, 287, 34],
+      ['doll-lower-left', 'mob', '左下土偶', 61, 473, 34],
+      ['doll-upper-right', 'mob', '右上土偶', 431, 190, 34],
+      ['doll-lower-right', 'mob', '右下土偶', 416, 609, 34],
+      ['book-center', 'book', '中央書本', 271, 383, 22],
+      ['weakpoint-book-center', 'weakpoint', '中央書本內弱點', 271, 380, 8, 'book-center'],
+    ], [[180, 119], [221, 267], [380, 383], [516, 385], [218, 493], [178, 644]]),
+  };
+  // Ball-center turning lines from the two broadcast layouts. Other boards
+  // keep their own marks. Entity radii above exclude the 7-unit ball.
+  globalThis.RouteBoardsEarly[1].bounds = {left:17,right:340,top:68,bottom:424};
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+
+  // Centers read from GameWith's unmodified stage images using a 690px-high view.
+  // Radii are adjustable contact estimates in planner units.
+  function board(slug, imageHeight, viewLeft, viewWidth, entities, mines, start) {
+    const position = (x, y) => ({ x: Math.round((x - viewLeft) / viewWidth * 360), y: Math.round(y / 690 * 448) });
+    return {
+      image: `https://img.gamewith.jp/img/${slug}.png`, imageWidth: 710, imageHeight,
+      crop: [0, 0, 1, 1], bounds: { left: 13, right: 347, top: 64, bottom: 429 },
+      defaultBall: position(...start),
+      entities: [
+        ...entities.map(([id, type, label, x, y, r, targetGroup, rx, ry, parentId]) => ({
+          id, type, label, ...position(x, y), r,
+          ...(targetGroup && { targetGroup }), ...(rx && { rx, ry }),
+          ...(parentId && { parentId, internal: parentId !== "boss", locationSource: "screenshot-marker" }),
+        })),
+        ...mines.map(([x, y], index) => ({ id: `mine-${index + 1}`, type: "mine", label: "地雷", ...position(x, y), r: 9 })),
+      ],
+    };
+  }
+
+  // Awakened body estimates follow the visible center-to-weak-point offsets.
+  // See rules-review.md. The artwork's square corners are not the hitbox.
+  globalThis.RouteBoardsLate = {
+    "6": board("80318d25b3706117027bb8f768388db7", 892, 457, 549, [
+      ["book-upper", "book", "左上書", 530, 154, 31], ["book-lower", "book", "右下書", 930, 600, 31],
+      ["zombie-top", "mob", "上方殭屍", 735, 132, 23, "zombie"], ["zombie-bottom", "mob", "下方殭屍", 734, 634, 24, "zombie"],
+      ["gotham-left", "mob", "左側哥譚", 491, 378, 26, "gotham"], ["gotham-right", "mob", "右側哥譚", 974, 388, 27, "gotham"],
+      ["eye-upper", "mob", "右上眼球", 873, 266, 18, "eye"], ["eye-lower", "mob", "左下眼球", 596, 477, 18, "eye"],
+    ], [[621, 129], [500, 231], [866, 118], [963, 515], [845, 628]], [652, 302]),
+    "6-link": board("ac8f3af47345e0eeae703e94d2362b9f", 898, 459, 545, [
+      ["boss", "boss", "菲洛索菲亞", 733, 378, 66, null, 74, 68],
+      ["book-upper", "book", "左上書", 535, 151, 31], ["book-lower", "book", "右下書", 927, 599, 31],
+      ["gotham-left", "mob", "左側哥譚", 493, 371, 26, "gotham"], ["gotham-right", "mob", "右側哥譚", 974, 386, 26, "gotham"],
+    ], [[621, 128], [497, 231], [862, 119], [965, 198], [965, 518], [843, 625], [605, 626], [497, 553]], [585, 255]),
+    "6-awakened": board("5c5b0350f6e82040be265ac16d3bd735", 880, 454, 556, [
+      ["boss", "boss", "覺醒菲洛索菲亞", 546, 371, 60],
+      ["weakpoint", "weakpoint", "王弱點", 634, 364, 15, null, null, null, "boss"], ["eye-top", "mob", "右上眼球", 977, 94, 17, "eye"],
+    ], [[616, 125], [860, 115], [966, 194], [497, 232], [499, 558], [603, 627], [847, 626], [968, 512]], [826, 579]),
+    "7": board("99405bf663806fd8c813710c9a73cb38", 896, 459, 546, [
+      ["book", "book", "內弱點書", 795, 285, 28],
+      ["weakpoint-book", "weakpoint", "書本內弱點", 794, 279, 8, null, null, null, "book"],
+      ["doll-ul", "mob", "左上土偶", 519, 142, 32, "doll"], ["doll-ur", "mob", "右上土偶", 949, 145, 33, "doll"],
+      ["doll-l", "mob", "左側土偶", 522, 393, 34, "doll"], ["doll-pl", "mob", "下方左土偶", 800, 502, 32, "doll"],
+      ["doll-pr", "mob", "下方右土偶", 944, 505, 32, "doll"], ["eye", "mob", "下方眼球", 596, 552, 18, "eye"],
+    ], [[637, 116], [521, 252], [640, 267], [826, 372], [969, 372], [700, 423], [520, 490], [728, 632], [855, 633]], [710, 185]),
+    "7-link": board("ee8cb9d5cb5bfb998db7c34076c312bc", 895, 458, 547, [
+      ["boss", "boss", "菲洛索菲亞", 889, 207, 68, null, 75, 69],
+      ["book", "book", "內弱點書", 603, 559, 27], ["eye", "mob", "王旁眼球", 793, 292, 18, "eye"],
+      ["weakpoint-book", "weakpoint", "書本內弱點", 594, 557, 8, null, null, null, "book"],
+    ], [[638, 115], [515, 245], [825, 371], [700, 421], [727, 631], [849, 633]], [747, 459]),
+    "8": board("c02061c5692abe59bf30c4dc96dbb257", 895, 458, 547, [
+      ["fenrir-top", "fenrir", "上方芬里爾", 732, 138, 29, "fenrir"],
+      ["fenrir-bl", "fenrir", "左下芬里爾", 525, 578, 29, "fenrir"],
+      ["fenrir-br", "fenrir", "右下芬里爾", 940, 578, 29, "fenrir"],
+      ["weakpoint-fenrir-top", "weakpoint", "上方芬里爾內弱點", 732, 127, 9, null, null, null, "fenrir-top"],
+      ["weakpoint-fenrir-bl", "weakpoint", "左下芬里爾內弱點", 522, 575, 9, null, null, null, "fenrir-bl"],
+      ["weakpoint-fenrir-br", "weakpoint", "右下芬里爾內弱點", 928, 577, 9, null, null, null, "fenrir-br"],
+    ], [[732, 235], [665, 353], [484, 456], [973, 455]], [801, 345]),
+    "8-link": board("84c22bdb061f47335265eef32da99dfa", 893, 458, 548, [
+      ["boss", "boss", "菲洛索菲亞", 731, 625, 65, null, 76, 64],
+      ["book-left", "book", "左上書", 497, 238, 29], ["book-right", "book", "右上書", 972, 238, 29],
+      ["eye-top", "mob", "上方眼球", 734, 91, 18, "eye"], ["eye-bottom", "mob", "王上方眼球", 732, 509, 18, "eye"],
+    ], [[732, 232], [665, 352], [798, 351], [974, 455]], [845, 276]),
+    "8-awakened": board("8cfdc841f514bdfb2ebcef1b15194176", 891, 457, 550, [
+      ["boss", "boss", "覺醒菲洛索菲亞", 622, 217, 54],
+      ["weakpoint", "weakpoint", "王弱點", 621, 294, 16, null, null, null, "boss"],
+      ["eye-center", "mob", "中間眼球", 735, 351, 18, "eye"], ["eye-right", "mob", "右下眼球", 962, 643, 18, "eye"],
+    ], [[733, 232], [662, 353], [802, 352], [482, 455], [976, 454]], [617, 560]),
+  };
+})();
+</script>
+<script>
+/* Bounded trajectory and quest-order estimates in a 360 by 448 playfield. */
+(() => {
+  "use strict";
+
+  const WIDTH = 360;
+  const HEIGHT = 448;
+  const BALL_RADIUS = 7;
+  const EPSILON = 0.001;
+  const TIE_DISTANCE = 0.03;
+  const MAX_EVENTS = 48;
+  const MAX_MINES = 4;
+  const MAX_BOUNCES = 18;
+  // Free travel in normalized board units, not character speed stats.
+  const distances = Object.freeze({short:1108, conservative:1652, standard:2300, long:2700, boost:3200});
+  // Ordinary pierce, excluding unmeasured/awakened layouts. Equivalent travel includes displacement on exiting a
+  // body near the end of the shot. It is not a count of elapsed video frames.
+  const replayMotion = Object.freeze({video:36, videoFast:44, laterFast:45, retention:0.60, equivalentSteps:137});
+  const angleGap = (a,b) => Math.min(wrap(a-b),wrap(b-a));
+  const sectorOf = angle => Math.round(wrap(angle)/45)%8;
+  const SIDES = ["top", "right", "bottom", "left"];
+  const RADII = { boss: 36, book: 13, mob: 15, fenrir: 16, mine: 8, weakpoint: 9, obstacle: 18 };
+  const DEFAULT_BOUNDS = Object.freeze({ left: 12, right: 348, top: 31, bottom: 417 });
+  const GOALS = {
+    targets: "clear_mobs", adds: "adds_book", bossBook: "boss_linked_book",
+    bossDirect: "boss_direct", fenrir: "revival_trio",
+  };
+  const NAMES = {
+    boss: "王", book: "書", mob: "小怪", fenrir: "芬里爾", mine: "地雷", weakpoint: "弱點", obstacle: "障礙",
+  };
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const wrap = (angle) => ((angle % 360) + 360) % 360;
+  const round = (value) => Math.round(value * 100) / 100;
+  const point = ({ x, y }) => ({ x: round(x), y: round(y) });
+  const hasCoordinates = (p) => p && Number.isFinite(p.x) && Number.isFinite(p.y);
+  const stockValue = ({ low, high }) => low === high ? low : null;
+
+  function readBounds(value) {
+    if (value && SIDES.every((side) => Number.isFinite(value[side])) &&
+        value.left >= 0 && value.right <= WIDTH && value.right - value.left > BALL_RADIUS * 4 &&
+        value.top >= 0 && value.bottom <= HEIGHT && value.bottom - value.top > BALL_RADIUS * 4) {
+      return { left: value.left, right: value.right, top: value.top, bottom: value.bottom };
+    }
+    return DEFAULT_BOUNDS;
+  }
+
+  function readEntities(items, ballRadius, metricY) {
+    const seen = new Set();
+    return (Array.isArray(items) ? items : []).flatMap((item, index) => {
+      if (!hasCoordinates(item) || !Object.hasOwn(RADII, item.type)) return [];
+      const id = String(item.id ?? `${item.type}-${index + 1}`);
+      if (seen.has(id)) return [];
+      seen.add(id);
+      const body = Number.isFinite(item.r) ? clamp(item.r, 4, 90) : RADII[item.type];
+      const padding = item.type === "mine" ? ballRadius * 3 / BALL_RADIUS : ballRadius;
+      const rx = (Number.isFinite(item.rx) ? clamp(item.rx, 4, 90) : body) + padding;
+      const ry = (Number.isFinite(item.ry) ? clamp(item.ry, 4, 90) : body / metricY) + padding / metricY;
+      const squareCore = item.type==="boss" && Number.isFinite(item.squareCore) ? clamp(item.squareCore,0,rx) : 0;
+      return [{ ...item, ...(item.type==="boss" && {squareCore}), id, x: clamp(item.x, 0, WIDTH), y: clamp(item.y, 0, HEIGHT),
+        rx, ry, label: item.label || NAMES[item.type] }];
+    });
+  }
+
+  function inside(position, body, margin = -EPSILON) {
+    const x = (position.x - body.x) / body.rx;
+    const y = (position.y - body.y) / body.ry;
+    if (body.squareCore>0 && body.type==="boss") {
+      const core=body.squareCore/body.rx;
+      const a=Math.abs(x)-core,b=Math.abs(y)-core;
+      return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)<=1-core+margin;
+    }
+    return x * x + y * y <= 1 + margin;
+  }
+
+  function move(position, direction, distance) {
+    return { x: position.x + distance * direction.x, y: position.y + distance * direction.y };
+  }
+
+  function chargeActivation(side, position, context) {
+    if (!context.chargeWalls.has(side)) return { chargeModel: "inactive", chargeEligible: false };
+    const span = context.chargeSpans.get(side);
+    const tangent = side === "top" || side === "bottom" ? position.x : position.y;
+    if (!span) {
+      const marks=context.chargeMarks?.[side];
+      if (Array.isArray(marks) && marks.length) {
+        const gap=marks.reduce((best,t)=>Number.isFinite(t)?Math.min(best,Math.abs(tangent-t)):best,Infinity);
+        if (Number.isFinite(gap)) return {
+          chargeModel:gap<=3 ? "near_observed_turn" : "full_face_assumption",
+          chargeEligible:true, nearestMarkGap:round(gap),
+        };
+      }
+      return { chargeModel:"full_face_assumption", chargeEligible:true };
+    }
+    return { chargeModel: "configured_span", chargeEligible: tangent >= span[0] && tangent <= span[1], chargeSpan: span };
+  }
+
+  function prepare(state, phase) {
+    const settings = state ?? {};
+    const rules = phase ?? {};
+    const route = rules.route ?? GOALS[rules.goal];
+    const bounds = readBounds(settings.bounds);
+    const ball = hasCoordinates(settings.ball) ? {
+      x: clamp(settings.ball.x, bounds.left + EPSILON, bounds.right - EPSILON),
+      y: clamp(settings.ball.y, bounds.top + EPSILON, bounds.bottom - EPSILON),
+    } : null;
+    const ballRadius = Number.isFinite(settings.ballRadius) ? clamp(settings.ballRadius, 1, 25) : BALL_RADIUS;
+    const canCollectMines = settings.canCollectMines !== false;
+    const nativeAspect = Number.isFinite(settings.sourceAspect) && settings.sourceAspect > 0 ? settings.sourceAspect : HEIGHT / WIDTH;
+    const metricY = clamp(nativeAspect * WIDTH / HEIGHT, 0.25, 4);
+    const entities = readEntities(settings.entities, ballRadius, metricY);
+    const boss = entities.find((item) => item.type === "boss" && item.target !== false);
+    const books = entities.filter((item) => item.type === "book" && item.target !== false);
+    const weaknesses = new Map();
+    for (const item of entities.filter((entity) => entity.type === "weakpoint" && entity.target !== false)) {
+      const owner = item.parentId == null ? boss : entities.find((entity) => entity.id === String(item.parentId));
+      if (!owner || !["boss", "book", "fenrir"].includes(owner.type)) continue;
+      const owned = weaknesses.get(owner.id) ?? [];
+      owned.push(item);
+      weaknesses.set(owner.id, owned);
+    }
+    const enemyType = route === "revival_trio" ? "fenrir" : "mob";
+    const explicitTargets = Array.isArray(rules.targets) ? new Set(rules.targets.map(String)) : null;
+    const targets = entities.filter((item) => item.type === enemyType && item.target !== false &&
+      (!explicitTargets || explicitTargets.has(item.id)));
+    if (rules.opening && !targets.length) targets.push(...entities.filter(e => e.type === "mob" && e.targetGroup === "gotham"));
+    const defaultHits = route === "revival_trio" ? 3 : Math.max(1, targets.length);
+    // Focus and generic add counts must never shrink a live revival group.
+    const zombieIds = route === "adds_book" && rules.targetGroups?.includes("zombie") ?
+      entities.filter(e => e.type === "mob" && e.targetGroup === "zombie").map(e => e.id) : [];
+    const neededTargets = zombieIds.length || (rules.opening || rules.remainingZombies ? 1 :
+      Number.isInteger(rules.minTargetHits) ? Math.max(1, rules.minTargetHits) : defaultHits);
+    const neededMines = clamp(Math.round(rules.mines ?? rules.requiredMines ?? 0), 0, MAX_MINES);
+    const neededCharge = clamp(Math.round(rules.charge ?? rules.requiredCharges ?? 0), 0, SIDES.length);
+    const needsBookWeakPoint = rules.requiresBookWeakpoint ?? (neededMines >= 2);
+    const preferredTargets = clamp(rules.preferredTargetHits ?? neededTargets, neededTargets, Math.max(neededTargets, targets.length));
+    const preferredCharge = clamp(rules.preferredCharges ?? neededCharge, neededCharge, SIDES.length);
+    const activeWalls = Array.isArray(settings.activeWalls) ? settings.activeWalls : rules.wallSides;
+    const chargeWalls = new Set(Array.isArray(activeWalls) ? activeWalls.filter((side) => SIDES.includes(side)) :
+      neededCharge > 0 ? SIDES : []);
+    const chargeSpans = new Map();
+    for (const side of chargeWalls) {
+      const span = settings.chargeSpans?.[side];
+      if (Array.isArray(span) && span.length === 2 && span.every(Number.isFinite) && span[0] <= span[1]) {
+        chargeSpans.set(side, [...span]);
+      }
+    }
+    const isReflect = settings.mode === "reflect";
+    // Keep explicit distances and older JSONL strength settings reproducible.
+    const legacy = settings.strength === 125 ? 3000 :
+      Number.isFinite(settings.strength) ? 420 + clamp(settings.strength,0,100)*16 : distances.standard;
+    const measured = [1,2,3,4,5,7,8].includes(rules.board) || rules.id === "6-link";
+    const replay = measured && rules.goal !== "bossDirect" && !isReflect && ["video","videoFast"].includes(settings.pace);
+    const launchSpeed = !replay ? null : (rules.board !== 1 && settings.pace === "videoFast" ?
+      replayMotion.laterFast : replayMotion[settings.pace]);
+    const hitRetention = replay ? replayMotion.retention : isReflect ? 0.94 : 0.85;
+    const shotDistance = Number.isFinite(settings.shotDistance) ?
+      clamp(settings.shotDistance,90,replay ? launchSpeed*replayMotion.equivalentSteps : distances.boost) :
+      replay ? launchSpeed*replayMotion.equivalentSteps :
+      Object.hasOwn(distances,settings.pace) ? distances[settings.pace] : legacy;
+    const knownMines = !canCollectMines ? 0 : Number.isInteger(settings.initialMines) ?
+      clamp(settings.initialMines, 0, MAX_MINES) : null;
+    const plan = settings.plan ?? "auto";
+    const focus = targets.find(t => t.id === settings.focusId)?.id;
+    const missing = [];
+    const warnings = [];
+    if (!ball) missing.push("點擊盤面上的目前彈珠位置。");
+    if (!Object.values(GOALS).includes(route)) missing.push("選擇要規劃的盤面階段。");
+    if ((route === "adds_book" || route === "clear_mobs" || route === "revival_trio") &&
+        (targets.length < neededTargets || (explicitTargets && targets.length < explicitTargets.size))) {
+      missing.push(`標記至少 ${neededTargets} 隻${NAMES[enemyType]}。`);
+    }
+    if ((route === "adds_book" || route === "boss_linked_book") && !books.length) missing.push("標記書的位置。");
+    if ((route === "boss_linked_book" || route === "boss_direct") && !boss) missing.push("標記王的位置。");
+    if (route === "boss_direct" && boss && !weaknesses.has(boss.id)) missing.push("標記王的弱點位置。");
+    if ((route === "adds_book" || route === "boss_linked_book") && needsBookWeakPoint && books.length &&
+        !books.some((book) => weaknesses.get(book.id)?.some((weak) => internalWeakPoint(weak, book)))) {
+      warnings.push("書的內部弱點尚未標記。碰書身只能提供接觸候選。");
+    }
+    if (ball && (Math.abs(ball.x - settings.ball.x) > EPSILON || Math.abs(ball.y - settings.ball.y) > EPSILON)) {
+      warnings.push("起點已移到可反彈的邊界內。");
+    }
+    if (ball && entities.some((item) => item.type !== "mine" && item.type !== "weakpoint" && inside(ball, item))) {
+      warnings.push("起點與標記重疊，出手前請核對第一個碰撞。");
+    }
+    if (neededCharge > chargeWalls.size) warnings.push("目前標記的充能牆面數少於這個階段的要求。");
+    if ([...chargeWalls].some((side) => !chargeSpans.has(side))) {
+      warnings.push("未設定區間的充能壁以整面估算，觸發深度仍待量測。");
+    }
+    if (neededMines && knownMines === null) warnings.push("起手持雷數未知。只採計路線可以確保的持雷下限。");
+    if (neededMines && !canCollectMines) warnings.push("目前角色無掃雷能力，地面雷與起手持雷均不計入。");
+    if ((route === "adds_book" || route === "boss_linked_book") && isReflect) {
+      warnings.push("反射型的書碰撞只估接觸順序。書有內部弱點時，另確認這一球能否直接命中。");
+    }
+    if (route === "revival_trio") warnings.push("三隻的接觸順序可規劃，擊倒與復活仍取決於實際血量和出手結果。");
+    if (route === "clear_mobs" || route === "adds_book") warnings.push("碰觸目標及接觸順序為路線估算，擊倒仍取決於實際傷害。");
+    const firstBoss = route === "boss_linked_book" || (route === "boss_direct" && rules.firstBoss !== false);
+    return { route, rules, plan, focus, bounds, ball, ballRadius, entities, boss, books, weaknesses, targets, zombieIds, neededTargets, neededMines,
+      neededCharge, needsBookWeakPoint, preferredTargets, preferredCharge, chargeWalls, chargeSpans, chargeMarks:settings.chargeMarks,
+      canCollectMines, isReflect, shotDistance, launchSpeed, hitRetention, knownMines, missing, warnings, metricY,
+      firstBoss };
+  }
+
+  // A rounded square is the Minkowski sum of a core square and a disc.
+  // The optional core is in horizontal units. Transform y into the same metric.
+  function squareEntry(position, direction, body) {
+    const m=body.rx/body.ry, a=body.squareCore, radius=body.rx-a;
+    const x=position.x-body.x,y=(position.y-body.y)*m;
+    const dx=direction.x,dy=direction.y*m;
+    let nearest=Infinity;
+    for(const sign of [-1,1]) {
+      if (sign*dx<0) {
+        const t=(sign*body.rx-x)/dx;
+        if(t>EPSILON && Math.abs(y+t*dy)<=a) nearest=Math.min(nearest,t);
+      }
+      if (sign*dy<0) {
+        const t=(sign*body.rx-y)/dy;
+        if(t>EPSILON && Math.abs(x+t*dx)<=a) nearest=Math.min(nearest,t);
+      }
+    }
+    if(radius<=0) return nearest;
+    const norm=dx*dx+dy*dy;
+    for(const sx of [-1,1]) for(const sy of [-1,1]) {
+      const u=x-sx*a, v=y-sy*a, dot=u*dx+v*dy;
+      const disc=dot*dot-norm*(u*u+v*v-radius*radius);
+      if(dot>=0||disc<=0)continue;
+      const t=(-dot-Math.sqrt(disc))/norm;
+      if(t>EPSILON&&(u+t*dx)*sx>=0&&(v+t*dy)*sy>=0) nearest=Math.min(nearest,t);
+    }
+    return nearest;
+  }
+
+  function entryDistance(position, direction, body) {
+    if (inside(position, body)) return Infinity;
+    if (body.squareCore>0 && body.type==="boss") return squareEntry(position,direction,body);
+    const x = (position.x - body.x) / body.rx;
+    const y = (position.y - body.y) / body.ry;
+    const vx = direction.x / body.rx;
+    const vy = direction.y / body.ry;
+    const a = vx * vx + vy * vy;
+    const b = x * vx + y * vy;
+    const c = x * x + y * y - 1;
+    const discriminant = b * b - a * c;
+    if (b >= 0 || discriminant <= 0) return Infinity;
+    const entry = (-b - Math.sqrt(discriminant)) / a;
+    return entry > EPSILON ? entry : Infinity;
+  }
+
+  function wallCrossing(position, direction, bounds) {
+    const vertical = direction.x < 0 ? "left" : "right";
+    const horizontal = direction.y < 0 ? "top" : "bottom";
+    const xDistance = Math.abs(direction.x) > EPSILON ? (bounds[vertical] - position.x) / direction.x : Infinity;
+    const yDistance = Math.abs(direction.y) > EPSILON ? (bounds[horizontal] - position.y) / direction.y : Infinity;
+    const distance = Math.max(0, Math.min(xDistance, yDistance));
+    const sides = [];
+    if (Math.abs(xDistance - distance) < TIE_DISTANCE) sides.push(vertical);
+    if (Math.abs(yDistance - distance) < TIE_DISTANCE) sides.push(horizontal);
+    return { distance, sides };
+  }
+
+  function closestContact(position, direction, context, pickedMines, visits) {
+    const wall = wallCrossing(position, direction, context.bounds);
+    let first = { distance: wall.distance, sides: wall.sides };
+    let tied = wall.sides.length > 1;
+    function consider(candidate) {
+      if (candidate.distance < first.distance - TIE_DISTANCE) {
+        first = candidate;
+        tied = false;
+      } else if (Math.abs(candidate.distance - first.distance) <= TIE_DISTANCE) {
+        tied = true;
+      }
+    }
+    for (const [id, visit] of visits) {
+      if (!inside(position, visit.entity, EPSILON) && !(context.weaknesses.get(id) ?? []).some(w =>
+        !internalWeakPoint(w, visit.entity) && inside(position, w, EPSILON))) visits.delete(id);
+    }
+    for (const entity of context.entities) {
+      if (entity.type === "weakpoint" || (entity.type === "mine" && (!context.canCollectMines || pickedMines.has(entity.id)))) continue;
+      if (visits.has(entity.id)) continue;
+      let distance = entryDistance(position, direction, entity);
+      let collider = entity;
+      // A protruding weak point can be the first part of the boss touched.
+      for (const weak of context.weaknesses.get(entity.id) ?? []) {
+        if (internalWeakPoint(weak, entity)) continue;
+        const toWeak = entryDistance(position, direction, weak);
+        if (toWeak < distance) { distance = toWeak; collider = weak; }
+      }
+      consider({ distance, entity, collider });
+    }
+    for (const visit of visits.values()) {
+      if (!inside(position, visit.entity, EPSILON)) continue;
+      for (const weak of context.weaknesses.get(visit.entity.id) ?? []) {
+        if (visit.hits.has(weak.id)) continue;
+        const distance = inside(position, weak) ? EPSILON : entryDistance(position, direction, weak);
+        if (Number.isFinite(distance) && inside(move(position, direction, distance), visit.entity, EPSILON)) {
+          consider({ distance, weak, visit });
+        }
+      }
+    }
+    return { ...first, tied };
+  }
+
+  function internalWeakPoint(weak, entity) {
+    return weak.internal ?? (entity.type === "book" || entity.type === "fenrir");
+  }
+
+  function reflectOff(position, direction, entity, metricY) {
+    const x = position.x-entity.x, y = position.y-entity.y;
+    const core=entity.type==="boss"?entity.squareCore||0:0;
+    const cx=Math.min(core,entity.rx-EPSILON), cy=cx*entity.ry/entity.rx;
+    const nx = (x-clamp(x,-cx,cx)) / (entity.rx * entity.rx);
+    const ny = (y-clamp(y,-cy,cy)) / (entity.ry * entity.ry * metricY);
+    const scale = 2 * (direction.x * nx + direction.y * metricY * ny) / (nx * nx + ny * ny);
+    direction.x -= scale * nx;
+    direction.y -= scale * ny / metricY;
+  }
+
+  function mineRisk(stock, neededMines) {
+    return stock.high < neededMines ? `這次接觸前的持雷不足 ${neededMines} 顆。` :
+      `這次接觸前是否有 ${neededMines} 顆雷仍取決於起手持雷數。`;
+  }
+
+  // Judge the shot chronologically. Contacts after a finish cannot improve that finish.
+  function assess(context, events, collisionRisk) {
+    const { route, neededMines, neededCharge, neededTargets, boss, rules, focus, plan } = context;
+    const linked = new Set(), hit = new Set(), cores = new Set(), chargedFenrir = new Set();
+    const targets = new Set(context.targets.map(e => e.id));
+    const groups = new Map(context.entities.map(e => [e.id, e.targetGroup]));
+    const hasBook = route === "adds_book" || route === "boss_linked_book";
+    let firstEnemy, best = null, lastBody, bestCharge = 0;
+    const minedBooks = new Set();
+    const choices = [];
+    const offer = (event, kind, success, rank, risk = null, body = event) => {
+      const entry = { kind, success, rank, risk, event, body, linked: [...linked], targets: [...hit] };
+      if (!best || rank > best.rank) best = entry;
+      if (success && hasBook) choices.push(entry);
+    };
+    const opening = rules.opening;
+    const liveMobs = opening ? context.entities.filter(e => e.type === "mob") : [];
+    const {zombieIds} = context;
+    const liveZombies = zombieIds.length;
+    const trio = route === "revival_trio";
+    const balance = trio && plan === "balance";
+    for (const event of events) {
+      if (event.type === "bounce") {
+        if (!context.firstBoss || linked.has(boss?.id)) bestCharge = Math.max(bestCharge, event.charge);
+        continue;
+      }
+      if (event.type === "weakpoint_contact") {
+        if (event.parentId !== lastBody?.id) continue;
+        if (trio && targets.has(event.parentId) && event.internal && event.bodyMinesAtLeast >= 2 && event.minesAtLeast >= 1)
+          cores.add(event.parentId);
+        if (route === "boss_direct" && event.parentId === boss?.id) {
+          const ready = event.charge >= neededCharge && event.minesAtLeast >= neededMines;
+          const clean = linked.size === 1 && (!context.firstBoss || lastBody.repeat);
+          const lowHp = rules.board === 8 && plan === "low_hp" && event.charge === 3 && event.minesAtLeast >= 1;
+          const ok = (ready || lowHp) && clean;
+          const why = !clean ? "先碰眼球會分傷，即使重新充能也要避開這條路。" :
+            !event.atBody ? "先擦到王身已用掉充能。調整入射角，讓外側弱點先接球。" :
+            event.charge < neededCharge && !lowHp ? "到弱點前沒有存滿四面充能。" :
+            "弱點前未能確認有雷。可改找帶雷角度，或依隊伍評估友情。";
+          offer(event, lowHp ? "low_hp" : lastBody.repeat ? "boss_return" : "boss_weak", ok,
+            (ok ? 10000 : 360) + event.charge * 100 + (event.minesAtLeast > 0 ? 40 : 0), ok ? null : why, lastBody);
+        }
+        if (hasBook && lastBody.bookCheck && event.internal) {
+          const check = lastBody.bookCheck;
+          if (check.valid && event.minesAtLeast >= 1)
+            offer(event, check.kind, true, check.rank, null, lastBody);
+        }
+        continue;
+      }
+      if (!["enemy_contact", "book_contact"].includes(event.type)) continue;
+      const id = event.id;
+      firstEnemy ??= id;
+      event.repeat = linked.has(id);
+      linked.add(id);
+      event.linkedIds = [...linked];
+      event.shareCount = linked.size;
+      lastBody = event;
+      if (targets.has(id)) {
+        if (route !== "clear_mobs" || (event.minesAtLeast >= neededMines && event.charge >= neededCharge)) hit.add(id);
+        if (trio && rules.chargedFenrir && event.charge === 4 && event.minesAtLeast >= 1) chargedFenrir.add(id);
+        if (route === "clear_mobs" && hit.size >= neededTargets) offer(event, "targets", true, 10000);
+      }
+      if (event.type !== "book_contact" || !hasBook) continue;
+      const coreNeeded = context.needsBookWeakPoint || context.weaknesses.get(id)?.some(w => w.internal !== false);
+      const mined = event.minesAtLeast >= neededMines;
+      const enoughCharge = event.charge >= neededCharge;
+      const chargeBonus = Math.max(0, Math.min(context.preferredCharge, event.charge) - neededCharge);
+      const validFocus = !focus || hit.has(focus);
+      const other = [...linked].filter(k => groups.get(k) === "gotham").length;
+      const allMobs = opening && liveMobs.length > 0 && liveMobs.every(e => linked.has(e.id));
+      const missedZombies = zombieIds.filter(z => !linked.has(z));
+      const isBoss = route === "boss_linked_book";
+      const priority = [...hit].filter(k => rules.priorityIds?.includes(k) ||
+        (rules.priorityGroup && groups.get(k) === rules.priorityGroup)).length;
+      const cleanBoss = firstEnemy === boss?.id && linked.size === 2;
+      const prevBook = minedBooks.has(id) && rules.board !== 7;
+      if (event.minesAtMost > 0) minedBooks.add(id);
+      let risk = null;
+      if (isBoss && !cleanBoss) risk = firstEnemy !== boss?.id ? "第一個敵人要先碰王，才能把書的傷害集中給王。" :
+        "中途碰到其他敵人，充能會歸零，書的傷害也會被分走。先清擋路怪。";
+      else if (missedZombies.length) risk = "未解互相復活。必須同一手連到所有在場殭屍，再帶兩雷打書。";
+      else if (!isBoss && hit.size < neededTargets) risk = "打書前還沒連結足夠的指定小怪。";
+      else if (!validFocus) risk = "打書前沒碰到指定目標。";
+      else if (rules.priorityGroup && context.targets.some(t => t.targetGroup === rules.priorityGroup) && !priority)
+        risk = "仍有殭屍在場，這條路只連到其他小怪。";
+      else if (prevBook) risk = "前段已可能帶雷碰書，無法保證這本書仍在。";
+      else if (!enoughCharge) risk = "碰書時只有 " + event.charge + " 面充能，至少需要 " + neededCharge + " 面。";
+      else if (!mined) risk = mineRisk({ low: event.minesAtLeast, high: event.minesAtMost }, neededMines);
+      else if (context.isReflect) risk = "書是反射限制。反射路徑只供對照，請改用貫通角色。";
+      const kind = opening ? (allMobs ? "sweep" : liveZombies === 0 ? "adds" : liveZombies === 1 ? "last_zombie" : "zombies") :
+        isBoss ? (neededCharge === 0 ? "boss_book" : event.charge === 4 ? "four_walls" : "three_walls") : "adds";
+      // When no complete route exists, prefer linking the intended target before
+      // the book, then mine stock, weak point and charge. Never certify a graze.
+      const priorTarget = isBoss ? firstEnemy === boss?.id : hit.size>0 && validFocus;
+      const partial = 80 + (priorTarget ? 330 : 0) + (mined ? 145 : event.minesAtLeast * 40) +
+        (coreNeeded && event.weakPoint ? 80 : 0) + (isBoss ? (cleanBoss ? 100 : 0) + event.charge * 40 :
+          Math.min(1,hit.size / neededTargets)*100 + (priority ? 45 : 0) + (opening ? other * 8 : 0)) -
+        (prevBook ? 400 : 0) - missedZombies.length * 320;
+      const bonus = opening ? (allMobs ? 1000 : 0) + other * 110 :
+        priority * 210 + 110 * Math.min(context.preferredTargets, hit.size) + chargeBonus * 450;
+      const rank = 10000 + bonus - (prevBook ? 300 : 0) - Math.max(0, linked.size - hit.size - 1) * (opening || isBoss ? 0 : 45);
+      if (!risk && coreNeeded) {
+        event.bookCheck = { valid: true, kind, rank };
+        risk = "碰到書身，尚未確認穿過內弱點時仍有雷。";
+      }
+      offer(event, kind, !risk, risk ? partial : rank, risk, event);
+    }
+    for (const event of events) delete event.bookCheck;
+    if (trio) {
+      const powered = new Set([...cores, ...chargedFenrir]);
+      const useful = focus ? powered.has(focus) : powered.size > 0;
+      const finish = hit.size >= 3 && useful;
+      const ok = balance ? useful : finish;
+      const powerEvent = events.find(e => (focus ? (e.parentId ?? e.id) === focus : true) &&
+        ((e.type === "weakpoint_contact" && cores.has(e.parentId) && e.bodyMinesAtLeast >= 2 && e.minesAtLeast >= 1) ||
+        (e.type === "enemy_contact" && chargedFenrir.has(e.id) && e.charge === 4 && e.minesAtLeast >= 1)));
+      const third = events.find(e => e.type === "enemy_contact" && e.linkedIds.filter(k => targets.has(k)).length === 3);
+      const last = balance || !third || third.at < (powerEvent?.at ?? 0) ? powerEvent : third;
+      const why = useful ? "只串到 " + hit.size + " 隻，可改為削血。三隻須同一手倒下且沒有復活。" :
+        "碰到身體不代表有效削血。試帶兩雷穿指定芬里爾內弱點。" + (rules.chargedFenrir ? "也可四面充能後帶雷撞本體。" : "");
+      offer(last, balance ? "balance" : "trio", ok, (ok ? 10000 : 0) +
+        (balance ? (focus && firstEnemy === focus ? 180 : 0) - (hit.size - 1) * 50 : hit.size * 120 + powered.size * 90)
+        + (useful ? 320 : 0) + (focus && firstEnemy === focus ? 100 : 0), ok ? null : why);
+    }
+    const met = !!best?.success;
+    if (rules.id === "7-link" && choices.length >= 2) best = choices[1];
+    if (trio && met && best.event) {
+      const body = events.slice(0, events.indexOf(best.event)+1).findLast(e => e.linkedIds);
+      best.linked = body?.linkedIds ?? [];
+      best.body = body ?? best.event;
+    }
+    const goal = met ? best.event : null;
+    const twoPasses = rules.id === "7-link" && choices.length >= 2;
+    const covering = best?.linked ?? [...linked];
+    const why = best?.risk || collisionRisk || (hasBook ? "這條路未完成打書。先檢查掃雷、持雷與移動距離。" :
+      route === "boss_direct" ? "未以帶雷充能命中王弱點。先確認弱點方位及沿途眼球。" : "尚未碰到指定目標。");
+    const zombieGroup = liveZombies ? {
+      required: zombieIds, linkedBeforeBook: zombieIds.filter(id => best?.linked.includes(id)),
+      missed: zombieIds.filter(id => !best?.linked.includes(id)), clearedAfterResponse: null,
+    } : null;
+    const next = met ? (trio ? (balance ? "依出手後的血量再決定是否收尾。避免先打倒殘血個體。" :
+      "只推算串三隻及有效攻擊機會。核對三隻同球擊倒，並確認沒有復活。") :
+      zombieGroup ? "整組殭屍須在這一手一起倒下。等敵方行動後確認沒有復活，再切換階段。" :
+      "出手後核對敵人是否消失，再更新盤面。") : why;
+    const rank = best?.rank ?? (hit.size * 55 + bestCharge * 45);
+    return {
+      goalMet: met, goalEvent: goal ? {type:goal.type, id:goal.id, at:goal.at, ...(goal.parentId && {parentId:goal.parentId})} : null,
+      strategy: twoPasses ? "double_book" : best?.kind ?? "partial", fallback: false, zombieGroup, risk: met ? null : why,
+      bookIndex: hasBook && best ? events.indexOf(best.body) : null,
+      next, score: rank + (twoPasses ? 300 : 0), progress: met ? 1 : round(Math.min(.95, Math.max(0,rank / 1000))),
+      targetHits: best?.targets.length ?? hit.size, qualifiedMineHits: cores.size, chargedFenrirHits: chargedFenrir.size,
+      linkedAtFinish: met ? covering : [], shareCount: met ? covering.length : null, bookHits: choices.length,
+      finishingCharge: met ? best.body.charge : null, finishMinesMin: met ? best.body.minesAtLeast : null,
+      finishMinesMax: met ? best.body.minesAtMost : null, finishingIndex: met ? events.indexOf(goal) : null,
+      ...(opening && { opening: { live: liveMobs.length, zombies: liveZombies,
+        covered: liveMobs.filter(e => covering.includes(e.id)).map(e => e.id),
+        missed: liveMobs.filter(e => !covering.includes(e.id)).map(e => e.id),
+        bookAt: best?.body.at ?? null, sweepCandidate: met && best.kind === "sweep" } }),
+      objectiveMet: met, observedClear: null,
+    };
+  }
+
+  function recordWeakPoint(game, visit, weak, arrived, at, events, atBody) {
+    const internal = internalWeakPoint(weak, visit.entity);
+    const contactStock = atBody ? visit.stock : game.stock;
+    visit.hits.add(weak.id);
+    visit.event.weakPoint = true;
+    const event = {
+      type: "weakpoint_contact", id: weak.id, label: weak.label, parentId: visit.entity.id,
+      targetType: visit.entity.type, internal, atBody, at, ...point(arrived), charge: atBody ? visit.charge : 0,
+      mines: stockValue(contactStock), minesAtLeast: contactStock.low, minesAtMost: contactStock.high,
+      bodyMines: stockValue(visit.stock), bodyMinesAtLeast: visit.stock.low, bodyCharge: visit.charge,
+    };
+    events.push(event);
+    if (internal) {
+      game.stock.low = Math.max(0, game.stock.low - 1);
+      event.minesAfterAtLeast = game.stock.low;
+      event.minesAfterAtMost = game.stock.high;
+    }
+  }
+
+  function simulate(context, initialAngle) {
+    const angle = wrap(initialAngle);
+    const radians = angle * Math.PI / 180;
+    const direction = { x: Math.cos(radians), y: -Math.sin(radians) / context.metricY };
+    const start = context.ball;
+    const points = [point(start)];
+    const events = [];
+    const known = context.knownMines;
+    const game = {
+      stock: { low: known ?? 0, high: known ?? MAX_MINES },
+      charged: new Set(), risk: null,
+    };
+    const pickedMines = new Set();
+    const visits = new Map();
+    let position = start;
+    let remaining = context.shotDistance;
+    let retained = 1, requiredDistance = 0;
+    let distanceTravelled = 0;
+    let bounces = 0;
+
+    for (let count = 0; count < MAX_EVENTS && remaining > EPSILON; count++) {
+      const collision = closestContact(position, direction, context, pickedMines, visits);
+      const length = Math.min(collision.distance, remaining);
+      const arrived = move(position, direction, length);
+      distanceTravelled += length;
+      requiredDistance += length / retained;
+      remaining -= length;
+      points.push(point(arrived));
+      if (collision.distance > length) break;
+      if (collision.tied) {
+        if (!game.risk) game.risk = "預測會同時碰到多個邊界或目標，接觸順序不明。";
+        break;
+      }
+      const eventStart = events.length;
+      const at = round(distanceTravelled);
+      if (collision.sides) {
+        const [side] = collision.sides;
+        const activation = chargeActivation(side, arrived, context);
+        const charged = activation.chargeEligible && !game.charged.has(side);
+        if (charged) game.charged.add(side);
+        if (side === "left" || side === "right") direction.x *= -1;
+        else direction.y *= -1;
+        events.push({ type: "bounce", side, at, ...point(arrived), ...activation, charged, charge: game.charged.size,
+          mines: stockValue(game.stock) });
+        bounces++;
+        if (bounces >= MAX_BOUNCES) break;
+      } else if (collision.weak) {
+        recordWeakPoint(game, collision.visit, collision.weak, arrived, at, events, false);
+      } else {
+        const { entity } = collision;
+        const fields = { id: entity.id, label: entity.label, targetType: entity.type, at, ...point(arrived) };
+        if (entity.type === "mine") {
+          const minesBefore = stockValue(game.stock);
+          pickedMines.add(entity.id);
+          game.stock.low = Math.min(MAX_MINES, game.stock.low + 1);
+          game.stock.high = Math.min(MAX_MINES, game.stock.high + 1);
+          events.push({ type: "mine_pickup", ...fields, minesBefore, mines: stockValue(game.stock),
+            minesAtLeast: game.stock.low, minesAtMost: game.stock.high });
+        } else if (entity.type === "obstacle") {
+          reflectOff(arrived, direction, entity, context.metricY);
+          events.push({ type: "obstacle_contact", ...fields, charge: game.charged.size, mines: stockValue(game.stock) });
+        } else {
+          const stock = { ...game.stock };
+          const mines = stockValue(game.stock);
+          const minesAtLeast = game.stock.low;
+          const minesAtMost = game.stock.high;
+          const charge = game.charged.size;
+          game.stock.low = Math.max(0, game.stock.low - 1);
+          game.stock.high = Math.max(0, game.stock.high - 1);
+          game.charged.clear();
+          const event = { type: entity.type === "book" ? "book_contact" : "enemy_contact", ...fields,
+            weakPoint: false, charge, mines, minesAtLeast, minesAtMost, minesAfter: stockValue(game.stock) };
+          events.push(event);
+          const owned = context.weaknesses.get(entity.id);
+          if (owned?.length) {
+            const visit = { entity, event, stock, charge, hits: new Set() };
+            for (const weak of owned) {
+              if (!internalWeakPoint(weak, entity) && inside(arrived, weak, EPSILON)) {
+                recordWeakPoint(game, visit, weak, arrived, at, events, true);
+              }
+            }
+            if (!context.isReflect) visits.set(entity.id, visit);
+          }
+          const retention = context.hitRetention;
+          if (context.launchSpeed != null) {
+            event.speedBefore = round(context.launchSpeed * retained);
+            event.speedAfter = round(context.launchSpeed * retained * retention);
+          }
+          remaining *= retention;
+          retained *= retention;
+          if (context.isReflect) reflectOff(arrived, direction, collision.collider ?? entity, context.metricY);
+        }
+      }
+      for (let i = eventStart; i < events.length; i++) {
+        events[i].pointIndex = points.length - 1;
+        events[i].distanceNeeded = round(requiredDistance);
+      }
+      position = move(arrived, direction, EPSILON);
+    }
+
+    const result = assess(context, events, game.risk);
+    const displayIndex = result.finishingIndex ?? result.bookIndex;
+    const endEvent = events[displayIndex];
+    const stop = endEvent?.at ?? distanceTravelled;
+    const approachEvent = events.find(e=>e.type!=="mine_pickup");
+    const approach = approachEvent?.type==="bounce" ? approachEvent.side :
+      approachEvent?.type==="obstacle_contact" ? "obstacle" : approachEvent ? "direct" : null;
+    const travel = endEvent ? {budget:context.shotDistance, needed:endEvent.distanceNeeded,
+      shorterReaches:endEvent.distanceNeeded<=context.shotDistance*.8} : null;
+    const turns = events.filter(e => e.type === "bounce" && e.at <= stop).length;
+    return { angle: round(angle), points, events, launchSpeed: context.launchSpeed, hitRetention: context.hitRetention, ...result, displayIndex, approach, sector:sectorOf(angle), travel,
+      score: round(result.score - turns * 4 - stop * .018 + (travel?.shorterReaches ? 65 : 0)),
+      distance: round(distanceTravelled), bounces };
+  }
+
+  // A pickup before the first wall does not turn a bank shot into a direct shot.
+  const wallFirst = c => SIDES.includes(c.approach);
+  const matches = (c,entry) => entry==="any" || (entry==="bank" ? wallFirst(c) : c.approach===entry);
+
+  function chooseRoutes(pool) {
+    if (!pool.length) return [];
+    const chosen = [pool[0]];
+    // Keep the strongest result. The next slot compares a direct with a bank
+    // when both exist. Further slots explore different bearings and wall faces.
+    while (chosen.length<4) {
+      let pick=null, best=-Infinity;
+      for (const c of pool) {
+        const gap=Math.min(...chosen.map(other=>angleGap(other.angle,c.angle)));
+        if (gap<5) continue;
+        const newClass = !chosen.some(o=>o.approach===c.approach);
+        const newSector = !chosen.some(o=>o.sector===c.sector);
+        const alternate = chosen.length===1 && ((wallFirst(c) && chosen[0].approach==="direct") ||
+          (c.approach==="direct" && wallFirst(chosen[0])));
+        const quality=Math.min(340, Math.max(0,chosen[0].score-c.score)*.48);
+        const score=(alternate ? 1200 : 0) + (newClass ? 160 : 0) + (newSector ? 210 : 0) +
+          (gap>=20 ? 190 : 0) + Math.min(115,gap) - quality;
+        if (score>best) { best=score; pick=c; }
+      }
+      if (!pick) break;
+      chosen.push(pick);
+    }
+    return chosen;
+  }
+
+  // Stop at the selected visit. Preserve repeats, exact enemy identity and side.
+  function contactOrder(events, through) {
+    const keys=[];
+    for (const event of events) {
+      if (event.type==="bounce") keys.push("wall/"+event.side);
+      else if (["enemy_contact","book_contact","obstacle_contact"].includes(event.type)) keys.push(event.type+"/"+event.id);
+      if (event===through) break;
+    }
+    return keys;
+  }
+
+  function sameContactOrder(a,b) {
+    const left=contactOrder(a.events,a.events[a.bookIndex]);
+    const right=contactOrder(b.events,b.events[b.bookIndex]);
+    return left.length===right.length && left.every((v,i)=>v===right[i]);
+  }
+
+  function recommend(state, phase) {
+    const context = prepare(state, phase);
+    const common = { missing: context.missing, warnings: context.warnings, ball: context.ball,
+      bounds: context.bounds, shotDistance: context.shotDistance, ballRadius: context.ballRadius, metricY: context.metricY };
+    if (context.missing.length) return { ...common, status: "incomplete", candidates: [] };
+    const wantsBook = context.route==="adds_book" || context.route==="boss_linked_book";
+    const entry = state.entry ?? "any", sector=state.sector ?? "any";
+    const steps = wantsBook ? 4 : 2;
+    const samples = Array.from({ length: 360 * steps }, (_, i) => simulate(context, i / steps));
+    // Never fill unused slots with a miss. Even a partial book route must
+    // actually arrive, and must be shown separately from a rules-complete hit.
+    const reachable = wantsBook ? samples.filter(c=>c.bookIndex!=null) : samples;
+    const inSector = c => sector==="any" || c.sector===Number(sector);
+    const inEntry = c => matches(c,entry);
+    const filtered = reachable.filter(c=>inSector(c) && inEntry(c));
+    const complete = filtered.filter(c=>c.goalMet);
+    const goalAngles = complete.length;
+    const counts = {reachable:reachable.length, filtered:filtered.length,
+      unfilteredGoals:reachable.filter(c=>c.goalMet).length};
+    if (!filtered.length) {
+      const message = reachable.length ? "這個方向和起手方式找不到可用路線。請放寬篩選。" :
+        "目前腳程內找不到能碰書的角度。請確認書的位置，或試算更長的移動距離。";
+      return { ...common,status:"unreachable",missing:[message],candidates:[],goalAngles,counts,sampleStep:1/steps };
+    }
+    const similar = (a, b) => b.goalMet && b.strategy===a.strategy && a.approach===b.approach &&
+      a.linkedAtFinish.length===b.linkedAtFinish.length && a.linkedAtFinish.every(id=>b.linkedAtFinish.includes(id)) && (!wantsBook || sameContactOrder(a,b));
+    for (const c of complete) {
+      c.tolerance = [-1,1].filter(offset=>similar(c,samples[wrap(c.angle+offset)*steps])).length;
+      c.score = round(c.score+30*c.tolerance);
+    }
+    const compare = (a,b) => b.score-a.score || a.angle-b.angle;
+    const pool = (goalAngles ? complete : filtered).sort(compare);
+    // Stress tests, not fitted limits. Match the same numbered book visit.
+    const alternate = [];
+    if (wantsBook && context.launchSpeed!=null) {
+      alternate.push({kind:"slower",ctx:{...context,hitRetention:0.57}});
+      if (context.boss) for (const delta of [-3,3]) {
+        const boss={...context.boss,rx:context.boss.rx+delta,ry:context.boss.ry+delta/context.metricY};
+        alternate.push({kind:delta<0?"smaller":"larger",ctx:{...context,boss,
+          entities:context.entities.map(e=>e.id===boss.id?boss:e)}});
+      }
+      if (phase.board===4 && context.boss) {
+        // N4: a barely missed early book changes the entire remaining route.
+        // Vary the two positions independently, even if the selected path
+        // went to the opposite book. Never reintroduce a removed entity.
+        // Registered DU contacts at ~45.5 and SU passes at ~47.6.
+        // Probe the wider book without treating either measurement as exact.
+        for (const [id,delta,kind] of [["book-upper",-3,"narrowUpper"],["book-upper",3,"wideUpper"],["book-lower",3,"wideLower"]]) {
+          if (!context.entities.some(e=>e.type==="book" && e.id===id)) continue;
+          const entities=context.entities.map(e=>e.id===id ? {...e,
+            rx:Math.max(1,e.rx+delta),ry:Math.max(1/context.metricY,e.ry+delta/context.metricY)}:e);
+          alternate.push({kind,ctx:{...context,entities,books:entities.filter(e=>e.type==="book" && e.target!==false)}});
+        }
+        const current=context.boss;
+        for(const [kind,dx,dy,core] of [["ellipse",3,-3,0],["rounded",-2,-2,14]]) {
+          const rx=current.rx+dx, ry=current.ry+dy/context.metricY;
+          const boss={...current,rx,ry,squareCore:Math.min(core,rx/2)};
+          alternate.push({kind,ctx:{...context,boss,entities:context.entities.map(e=>e.id===boss.id?boss:e)}});
+        }
+      }
+    }
+    const probe = c => {
+      if (c.sensitivity || c.stability) return;
+      if (alternate.length && c.bookIndex!=null) {
+        const book=c.events[c.bookIndex];
+        const ordinal=c.events.slice(0,c.bookIndex).filter(e=>e.type==="book_contact").length;
+        const order=contactOrder(c.events,book);
+        c.sensitivity=alternate.map(({kind,ctx})=>{
+          const other=simulate(ctx,c.angle);
+          const contact=other.events.filter(e=>e.type==="book_contact")[ordinal];
+          const reaches=contact?.id===book.id;
+          const retryOrder=contact?contactOrder(other.events,contact):[];
+          const sameOrder=reaches && retryOrder.length===order.length && order.every((v,i)=>retryOrder[i]===v);
+          const preserves=sameOrder && other.events[other.bookIndex]===contact &&
+            other.goalMet===c.goalMet && other.strategy===c.strategy && contact.charge===book.charge &&
+            contact.minesAtLeast===book.minesAtLeast && book.linkedIds.length===contact.linkedIds.length &&
+            book.linkedIds.every(id=>contact.linkedIds.includes(id));
+          return {kind,reaches,sameOrder,preserves};
+        });
+        if (c.goalMet) c.score=round(c.score+c.sensitivity.filter(z=>z.preserves).length*24);
+      }
+      if (!c.goalMet) return;
+      let stable=0, count=0;
+      for (const [dx,dy] of [[-2,0],[2,0],[0,-2],[0,2]]) {
+        const ball = {x: context.ball.x + dx, y: context.ball.y + dy};
+        if (ball.x <= context.bounds.left || ball.x >= context.bounds.right ||
+            ball.y <= context.bounds.top || ball.y >= context.bounds.bottom) continue;
+        count++;
+        if (similar(c, simulate({...context, ball},c.angle))) stable++;
+      }
+      c.stability={stable,count,offset:2};
+      c.score=round(c.score+stable*25);
+    };
+    // Probe the best in each direction as well as the overall leaders.
+    const leaders = new Set();
+    for (let i=0;i<pool.length && goalAngles;i++) {
+      const c=pool[i], group=c.sector+"-"+c.approach;
+      if (i<40 || !leaders.has(group)) probe(c);
+      leaders.add(group);
+    }
+    const candidates = chooseRoutes(pool.sort(compare));
+    candidates.forEach(probe);
+    // Unknown stock is not a pass. Replay each displayed angle at all five
+    // possible starting inventories. A different book or later pass does not count.
+    if (wantsBook && context.knownMines==null && !goalAngles && !context.isReflect) {
+      for (const c of candidates) {
+        const selected = c.events[c.bookIndex];
+        c.validStartingMines = [0,1,2,3,4].filter(n=>{
+          const retry=simulate({...context,knownMines:n},c.angle);
+          const book=retry.events[retry.bookIndex];
+          return retry.goalMet && book?.id===selected.id && book.at===selected.at;
+        });
+      }
+      candidates.sort((a,b)=>(b.validStartingMines.length>0)-(a.validStartingMines.length>0));
+    }
+    return { ...common,status:"ready",goalAngles,counts,sampleStep:1/steps,candidates };
+  }
+
+  function trace(state, phase, angle) {
+    const context = prepare(state, phase);
+    if (!context.ball || !Number.isFinite(angle)) return null;
+    return simulate(context, angle);
+  }
+
+  globalThis.RouteEngine = Object.freeze({ width: WIDTH, height: HEIGHT, DEFAULT_BOUNDS, distances, replayMotion, recommend, trace, contactOrder });
+})();
+</script>
+<script>
+// 360 x 448 display coordinates. Radii below exclude the default 7-unit ball.
+// Rounded red-line transitions are isolated observations, never wall endpoints.
+(() => {
+  "use strict";
+  const profiles = {
+    2:{limits:[16,341,69,428], book:38, zombie:34, doll:44},
+    3:{limits:[17,344,66,428], fenrir:44},
+    // Video registration against charge rails and warps. Midpoint is a proxy
+    // for the boss. Three ball-turn profiles, not the painted wall positions.
+    // Preserve effective radii 73/44/41. See verify-centers.cjs.
+    4:{limits:[17.01244,345.72184,64.3238,429.03832], boss:66, book:34, byId:{"book-upper":37},
+       centers:{"boss-center":[180.81090,249.15448],"book-upper":[124.08216,199.41291],"book-lower":[237.53963,298.89605]},
+       marks:{left:[98,240,250,305,365],right:[122,137],top:[268],bottom:[259]}},
+    5:{limits:[14,343,66,428], book:38, doll:44},
+    "6-link":{limits:[17,346,61,431], boss:72, book:36,
+       marks:{left:[235,275,338,422],right:[145,164,214],top:[224],bottom:[28,251]}},
+    7:{limits:[19,347,60,429], book:35, doll:41},
+    "7-link":{limits:[18,347,60,428], boss:80, book:35, tentative:true},
+    8:{limits:[16,342,64,425],fenrir:52,marks:{right:[419]}},
+    "8-link":{limits:[17,342,59,427], boss:58, book:38,
+       marks:{left:[87,137,152,343,358],right:[297,343,403],top:[94,183]}},
+  };
+  // Only the archived comparison pages use the old coordinate system.
+  const archived={limits:[16,345,68,433], boss:66, book:34, byId:{"book-upper":37},
+    marks:{left:[104,245,253,310,369],right:[125,142],top:[268],bottom:[259]}};
+  function apply(boards,{historicalB4=false}={}) {
+    const result={...boards};
+    for(const [key,profile] of Object.entries(profiles)){
+      const p=historicalB4&&key==="4"?archived:profile;
+      const b=boards[key];
+      if (!b) continue;
+      const [left,right,top,bottom]=p.limits;
+      const entities=b.entities.map(e=>{
+        const r=p.byId?.[e.id]??p[e.type==="mob" ? e.targetGroup : e.type];
+        if(!Number.isFinite(r))return e;
+        const body={...e,r};
+        if(p.centers?.[e.id]) [body.x,body.y]=p.centers[e.id];
+        // Use the same metric as the radial measurements in verify-stages.
+        delete body.rx;
+        delete body.ry;
+        return body;
+      });
+      result[key]={...b,bounds:{left,right,top,bottom},entities,chargeMarks:p.marks,calibrated:true,tentative:p.tentative};
+    }
+    return result;
+  }
+  function defaultPace(phase) {
+    return phase.board===1 ? "video" : (profiles[phase.id]||phase.id==="8-eyes"||
+      (phase.goal!=="bossDirect"&&profiles[phase.board])) ? "videoFast" : "standard";
+  }
+  globalThis.RouteCalibration=Object.freeze({profiles,apply,defaultPace});
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+
+  const stageData = globalThis.RouteStages;
+  const engine = globalThis.RouteEngine;
+  const { width, height } = engine;
+  const guideUrl = "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/586063";
+  const calibration = globalThis.RouteCalibration;
+  const boards = calibration.apply({ ...globalThis.RouteBoardsEarly, ...globalThis.RouteBoardsLate });
+  const earlyBounds = { left: 12, right: 348, top: 65, bottom: 430 };
+  const names = ["道中一", "道中二", "道中三", "道中四", "道中五", "王一", "王二", "王三"];
+  const boardKeys = {
+    "6-link": "6-link", "6-awakened": "6-awakened", "7-link": "7-link",
+    "8-eyes": "8-link", "8-link": "8-link", "8-awakened": "8-awakened",
+  };
+  const clearedGroups = { "6-eyes": ["zombie"], "1-remaining": ["zombie"], "2-dolls": ["zombie"] };
+  const sideNames = { top: "上壁", right: "右壁", bottom: "下壁", left: "左壁" };
+  const types = {
+    boss: ["王", "#ff8566", 55], book: ["書", "#fcd277", 22], mob: ["小怪", "#ff916f", 20],
+    fenrir: ["芬里爾", "#ed9ab5", 28], mine: ["地雷", "#bdeb8f", 9],
+    weakpoint: ["弱點", "#f9eb67", 13], obstacle: ["障礙", "#d9dfdf", 18],
+  };
+  const el = (id) => document.getElementById(id);
+  const ui = Object.fromEntries([
+    "entry", "sector", "clear-filters", "route-choices", "opacity", "opacity-value", "try-position", "image-link",
+    "presence", "live-list", "plan-label", "plan", "focus-label", "focus-target", "focus-title", "phase-tip", "references",
+    "boards", "battle-label", "board-title", "phase", "reference", "overlay", "playfield", "image-message",
+    "mode-hint", "position-label", "mines", "shot-mode", "distance", "result", "status",
+    "geometry", "geometry-note", "bounds-fields", "charge-fields", "bounds-message", "reset-geometry",
+    "objective-heading", "objective", "steps", "announcement",
+  ].map((id) => [id, el(id)]));
+  const ctx = ui.overlay.getContext("2d");
+  const phaseStates = new Map();
+  let phase, board, state, recommendation, chosen = 0, keyboardPoint;
+  const wallInputs = new Map();
+  const boundsInputs = new Map();
+
+  function node(tag, content, className) {
+    const item = document.createElement(tag);
+    if (content != null) item.textContent = content;
+    if (className) item.className = className;
+    return item;
+  }
+
+  function setStatus(label, kind = "idle") {
+    ui.status.textContent = label;
+    ui.status.dataset.kind = kind;
+  }
+
+  function groupFor(entity) {
+    if (!entity.targetGroup) return entity;
+    return { ...entity, target: ["mob", "fenrir"].includes(entity.type) ?
+      !!phase.targetGroups?.includes(entity.targetGroup) : entity.target };
+  }
+
+  function phaseEntities() {
+    const items = board.entities.filter(e => !clearedGroups[phase.id]?.includes(e.targetGroup)).map(e => groupFor({...e}));
+    if (phase.id === "6-eyes") items.push({...boards["6-link"].entities.find(e => e.type === "boss")});
+    return items;
+  }
+
+  function makeState() {
+    return {
+      ball: null, initialMines: null, plan:"auto", focusId:"", hiddenIds:[], mode: "pierce",
+      pace:calibration.defaultPace(phase), chargeMarks:board.chargeMarks, entry:"any", sector:"any",
+      entities: phaseEntities(), bounds: { ...(board.bounds ?? earlyBounds) },
+      canCollectMines: true, ballRadius: 7, sourceAspect: board.imageHeight / board.imageWidth,
+    };
+  }
+
+  const routes = {
+    sweep: "全場連結候選", zombies: "雙殭屍", last_zombie: "剩餘殭屍",
+    adds: "先連結再打書", boss_book: "王後穿書", double_book: "兩次穿書候選",
+    three_walls: "三壁打書備選", four_walls: "四壁打書", low_hp: "殘血三壁備選", boss_weak: "四壁帶雷打弱點",
+    boss_return: "碰王再繞回弱點", balance: "削血候選", trio: "三隻串聯候選",
+  };
+  const linkTo = (title, href) => Object.assign(node("a", title + " ↗"), {href, target:"_blank", rel:"noopener"});
+  const film = (name, id, t) => linkTo(name, "https://www.youtube.com/watch?v=" + id + "&t=" + t + "s");
+  function visibleEntities() {
+    return state.entities.filter(e => !state.hiddenIds.includes(e.id) && !state.hiddenIds.includes(e.parentId));
+  }
+  function syncStrategy() {
+    const trio = phase.goal === "fenrir";
+    const options = trio ? [["auto","同手串三隻"],["balance","先削血、調血量"]] :
+      phase.id === "8-awakened" ? [["auto","標準四壁"],["low_hp","王殘血時容許三壁"]] : [];
+    ui["plan-label"].hidden = !options.length;
+    ui.plan.replaceChildren(...options.map(([id,title]) => new Option(title,id)));
+    ui.plan.value = state.plan;
+    const targets = visibleEntities().filter(e => e.target && (trio ? e.type === "fenrir" : e.type === "mob"));
+    ui["focus-label"].hidden = !(trio || (phase.goal === "adds" && !phase.opening && phase.minTargetHits === 1));
+    ui["focus-title"].textContent = trio ? "血量最高的芬里爾" : "這球必須連結";
+    if (!targets.some(t => t.id === state.focusId)) state.focusId = "";
+    ui["focus-target"].replaceChildren(new Option(trio ? "未知" : "自動選擇",""), ...targets.map(t => new Option(t.label,t.id)));
+    ui["focus-target"].value = state.focusId;
+    const tip = ui["phase-tip"];
+    tip.replaceChildren();
+    if (phase.opening) {
+      tip.append("殭屍會互相復活。同手先連到全部殭屍，再持兩雷碰書。圖下可切換先碰敵、先反彈，或指定第一面牆。每手請核對殘怪與地雷。");
+    } else if (trio) {
+      tip.append("血量不齊先削血，收尾前確認剩餘血量。", phase.chargedFenrir ? "王三可用四壁帶雷撞本體，或兩雷穿內弱點。" : "先打血厚的內弱點，避免提前打倒殘血個體。");
+    } else if (phase.goal === "bossDirect") {
+      tip.append("覺醒後書已消失。優先帶雷碰王外側弱點，碰眼球會耗掉充能並分傷。請核對弱點所在側。");
+    } else if (phase.id === "6-eyes") tip.append(phase.steps[1]);
+    else if (phase.id === "5-dolls") tip.append(phase.steps[0]);
+    else if (phase.goal === "bossBook") tip.append(phase.requiredCharges ? "先碰王，盡量繞四面後帶兩雷進書。沿途眼球會分傷並消耗充能，難以避開時可先清眼球。" : "王二不用繞充能壁。先碰王，避開眼球，帶兩雷穿書的內弱點。");
+    else if (phase.id === "6-adds") tip.append("同一手連到所有殭屍，再持兩雷打書。王在兩隻殭屍消失後現身。首回合的地雷可能還沒放滿。");
+    else if (phase.id === "2-zombies") tip.append("殭屍會互相復活。同手連到全部殭屍，持兩雷進書並穿過內弱點。");
+    else if (phase.requiresBookWeakpoint) tip.append("進書前至少兩雷，接著必須穿過書的內弱點。只擦到外圈不算。");
+    tip.hidden = !tip.childNodes.length;
+    ui.presence.hidden = false;
+    ui["live-list"].replaceChildren();
+    for (const entity of state.entities.filter(e => ["mob","mine","book"].includes(e.type))) {
+      const label = node("label", entity.type === "mine" ? entity.label.replace(/^地雷$/, "地雷 " + entity.id.split("-").at(-1)) : entity.label);
+      const box = Object.assign(node("input"), {type:"checkbox",checked:!state.hiddenIds.includes(entity.id)});
+      box.addEventListener("change", () => {
+        state.hiddenIds = box.checked ? state.hiddenIds.filter(id => id !== entity.id) : [...state.hiddenIds,entity.id];
+        syncStrategy(); calculate();
+      });
+      label.prepend(box);
+      ui["live-list"].append(label);
+    }
+    const jp = [0, 0,114,209,363,610,663,865,1005][phase.board];
+    const tw = [0, 0,23,50,100,null,190,296,403][phase.board];
+    const refs = ui.references;
+    refs.replaceChildren(linkTo("GameWith", guideUrl), linkTo("巴哈 JW", "https://forum.gamer.com.tw/C.php?bsn=25052&snA=97077"),
+      film("アイウエオ分關", "dynvFb4pXFE", jp));
+    if (tw != null) refs.append(film("木的路線示範", "ZY9RklbsM3s", tw));
+    if (phase.opening) refs.append(film("台版左壁","D6fkcCF2_0w",1212), film("日版下壁","viQH-LxPpiU",4403), film("1P 淺角","v2VQGyiThNI",7), film("1P 直拉","TP4KHQtIbVI",6), film("2P 高低位","CeDMIOT4tA8",10));
+    else if (phase.wallSides) refs.append(film("收束和發散","0XBu-8vkhl8",180), film("三壁備選","230oGXo0U4A",8));
+  }
+
+  function syncMines() {
+    ui.mines.value = state.initialMines == null ? "" : String(state.initialMines);
+  }
+
+  function drawReference() {
+    ui["image-link"].href = board.image;
+    ui.reference.hidden = false;
+    ui["image-message"].hidden = true;
+    ui.playfield.style.aspectRatio = `${board.imageWidth}/${board.imageHeight}`;
+    if (ui.reference.getAttribute("src") !== board.image) ui.reference.src = board.image;
+    else if (ui.reference.complete && !ui.reference.naturalWidth) showImageError();
+  }
+
+  function tangentRange(side) {
+    return side === "left" || side === "right" ? [state.bounds.top, state.bounds.bottom] : [state.bounds.left, state.bounds.right];
+  }
+
+  function geometryNote() {
+    const span = (state.bounds.bottom - state.bounds.top) / height * state.sourceAspect;
+    const real = phase.board === 1 ? "道中一取台日影片球心轉向位置。" :
+      board.calibrated ? "預設值來自台日影片，未拍清的邊界採估值。" : "這個階段沿用原估值。";
+    const marks = Object.values(state.chargeMarks ?? {}).flat().length;
+    const legend = marks ? " 綠點是影片中紅線消失的 " + marks + " 個位置，上壁位置為估計。橙虛線是整面可用的假設。" : "";
+    ui["geometry-note"].textContent = `目前上下反彈跨度 ${span.toFixed(2)} 個畫面寬。${real}${legend}`;
+  }
+
+  function syncGeometry() {
+    for (const [key, input] of boundsInputs) input.value = key === "ballRadius" ? state.ballRadius : state.bounds[key];
+    const active = state.activeWalls ?? (phase.wallSides ?? []);
+    ui["charge-fields"].hidden = !phase.wallSides;
+    for (const [side, controls] of wallInputs) {
+      controls.enabled.checked = active.includes(side);
+      const [min, max] = state.chargeSpans?.[side] ?? tangentRange(side);
+      controls.lo.value = min;
+      controls.hi.value = max;
+      controls.lo.disabled = !controls.enabled.checked;
+      controls.hi.disabled = !controls.enabled.checked;
+    }
+    geometryNote();
+  }
+
+  function selectPhase(id) {
+    phase = stageData.get(id) ?? stageData.get(stageData.defaultId);
+    board = boards[boardKeys[phase.id] ?? phase.board];
+    if (!phaseStates.has(phase.id)) phaseStates.set(phase.id, makeState());
+    state = phaseStates.get(phase.id);
+    keyboardPoint = null;
+    ui.phase.replaceChildren(...stageData.phases.filter((item) => item.board === phase.board)
+      .map((item) => new Option(item.label, item.id)));
+    ui.phase.value = phase.id;
+    ui["battle-label"].textContent = `BATTLE ${String(phase.board).padStart(2, "0")}`;
+    ui["board-title"].textContent = names[phase.board - 1];
+    syncMines();
+    ui["shot-mode"].value = state.mode;
+    syncPace();
+    ui.entry.value = state.entry;
+    ui.sector.value = state.sector;
+    ui["objective-heading"].textContent = "這一階段怎麼打";
+    ui.objective.textContent = phase.objective;
+    ui.steps.replaceChildren(...phase.steps.map((step) => node("li", step)));
+    drawReference();
+    syncStrategy();
+    syncGeometry();
+    for (const tab of ui.boards.children) tab.setAttribute("aria-pressed", Number(tab.dataset.board) === phase.board);
+    calculate();
+  }
+
+  function syncPace() {
+    const enable = calibration.defaultPace(phase) !== "standard" && state.mode === "pierce";
+    for (const opt of ui.distance.options) {
+      if (!opt.value.startsWith("video")) continue;
+      opt.disabled = opt.hidden = !enable;
+    }
+    if (!enable && state.pace.startsWith("video")) state.pace = "standard";
+    ui.distance.value = state.pace;
+  }
+
+  function calculate() {
+    chosen = 0;
+    recommendation = engine.recommend({...state, entities:visibleEntities()}, phase);
+    const ball = recommendation.ball;
+    ui["position-label"].textContent = ball ? `X ${ball.x.toFixed(0)}  Y ${ball.y.toFixed(0)}` : "尚未放置彈珠";
+    updateResult();
+    draw();
+  }
+
+  function direction(angle) {
+    return ["右", "右上", "上", "左上", "左", "左下", "下", "右下"][Math.round(angle / 45) % 8];
+  }
+
+  function mineText(event) {
+    if (event.mines != null) return `${event.mines} 顆`;
+    if (event.minesAtLeast != null && event.minesAtMost != null) return `${event.minesAtLeast}–${event.minesAtMost} 顆`;
+    return "未知";
+  }
+
+  function initialMineHint(item) {
+    const counts = item.validStartingMines;
+    if (!counts?.length) return "";
+    const text = counts.length>1 && counts.at(-1)-counts[0]===counts.length-1 ?
+      counts[0]+"–"+counts.at(-1) : counts.join("、");
+    return "起手需 "+text+" 雷";
+  }
+
+  function eventText(event) {
+    if (event.type === "bounce") {
+      const text=event.chargeModel==="near_observed_turn" ? "近影片點" : event.chargeModel==="configured_span" ? "自訂" : "估計";
+      return [event.charged ? `${sideNames[event.side]}充能 · ${text}` : `${sideNames[event.side]}反彈`, event.charge ? `${event.charge} 面` : ""];
+    }
+    if (event.type === "mine_pickup") return ["撿地雷", `持有 ${mineText(event)}`];
+    if (event.type === "obstacle_contact") return [`碰${event.label}`, "障礙反彈"];
+    const label = event.type === "book_contact" ? `碰${event.label}外圈` : event.type === "weakpoint_contact" ?
+      `命中${event.label}` : `碰${event.label}`;
+    return [label, [event.charge ? `${event.charge} 面充能` : "", `碰前 ${mineText(event)}`].filter(Boolean).join(" · ")];
+  }
+
+  function updateResult() {
+    const candidate = recommendation?.candidates[chosen];
+    ui["clear-filters"].disabled = state.entry==="any" && state.sector==="any";
+    const choices = ui["route-choices"];
+    choices.hidden = !candidate;
+    choices.replaceChildren();
+    if (!candidate) {
+      setStatus(recommendation?.status==="unreachable" ? "找不到路線" : state.ball ? "需要補資料" : "等你點位置");
+      const notes = recommendation?.missing ?? [];
+      ui.result.replaceChildren(node("p", state.ball ? notes.join(" ") : phase.title, "intro"));
+      if (!state.ball) ui.result.append(node("p", "在攻略圖上點你的彈珠，並填入角色目前持雷數。", "fine-print"));
+      return;
+    }
+
+    const angle = candidate.angle;
+    const planningForFenrir = phase.goal === "fenrir";
+    const book = candidate.events[candidate.bookIndex];
+    const approachName = item => sideNames[item.approach] ? "先撞" + sideNames[item.approach] :
+      item.approach==="obstacle" ? "先碰障礙" : "先碰敵";
+    setStatus(candidate.goalMet ? routes[candidate.strategy] ?? "估算符合路線" :
+      book ? "可碰書 · 條件未齊" : "僅供對照 · 未達標",
+      candidate.goalMet && !candidate.fallback ? "match" : "partial");
+    const lead = node("div", null, "result-lead");
+    const dial = node("span", null, "angle-dial");
+    dial.setAttribute("aria-hidden", "true");
+    const arrow = node("span", "➜", "angle-arrow");
+    arrow.style.transform = `rotate(${-angle}deg)`;
+    dial.append(arrow);
+    const leadText = node("div");
+    leadText.append(node("div", `${angle}°`, "angle"),
+      node("div", `${direction(angle)}發射 · ${approachName(candidate)}`, "angle-label"));
+    lead.append(dial, leadText);
+    const directionLine = node("p", `手指朝${direction(angle+180)}拉，再放開。角度以右方為 0°、上方為 90°。`, "direction-line");
+    recommendation.candidates.forEach((item, index) => {
+      const touch = item.events[item.bookIndex];
+      const button = node("button", null, "choice");
+      const arrow = node("span", "➜","vector");
+      arrow.style.transform = `rotate(${-item.angle}deg)`;
+      arrow.setAttribute("aria-hidden","true");
+      const summary = item.goalMet ? routes[item.strategy] ?? "符合" :
+        item.zombieGroup?.missed.length ? "漏殭屍" : touch ? "僅碰書" : "未達標";
+      const detail = initialMineHint(item) || (touch ? `${summary} · ${mineText(touch)}雷` : summary);
+      const title = `${item.angle}° ${approachName(item)}`;
+      button.append(arrow,node("strong", title),node("small", detail));
+      if (!item.goalMet || item.fallback) button.dataset.kind="partial";
+      button.type = "button";
+      button.setAttribute("aria-pressed", index === chosen);
+      button.setAttribute("aria-label", `候選路線 ${index+1}，${direction(item.angle)} ${title}，${detail}`);
+      button.addEventListener("click", () => {
+        chosen = index;
+        updateResult();
+        choices.querySelectorAll(".choice")[index]?.focus({preventScroll:true});
+        draw();
+      });
+      choices.append(button);
+    });
+    const needed = initialMineHint(candidate);
+    const next = needed ? needed + " 才能按這條路線達標，請核對手上雷數。" :
+      candidate.goalMet && !planningForFenrir ? "先" + eventText(candidate.events[0])[0] + "。" + candidate.next : candidate.next;
+    const core = book && candidate.events.slice(candidate.bookIndex+1).find(event =>
+      event.type==="weakpoint_contact" || event.type==="book_contact" || event.type==="enemy_contact");
+    const bookCore = core?.type==="weakpoint_contact" && core.parentId===book.id ? core : null;
+    const finish = book ? node("p", `碰${book.label}前 ${mineText(book)} · 需 ${phase.requiredMines} 顆${phase.requiredCharges ? ` · ${book.charge} 面充能` : ""}${bookCore ? ` · 經內弱點時 ${mineText(bookCore)}` : ""}`, "finish-line") : null;
+    if (finish && !candidate.goalMet) finish.dataset.kind = "partial";
+    const events = node("ol", null, "route-list");
+    candidate.events.forEach((event, index) => {
+      const [label, meta] = eventText(event);
+      const item = node("li");
+      if (candidate.finishingIndex === index) item.className = "finish-event";
+      else if (candidate.displayIndex === index) item.className = "touch-event";
+      else if (candidate.displayIndex != null && index > candidate.displayIndex) item.className = "after-finish";
+      item.append(node("span", String(index + 1).padStart(2, "0"), "event-id"), node("span", label), node("span", meta, "event-meta"));
+      events.append(item);
+    });
+    const content = [lead, directionLine, node("p", next, candidate.goalMet ? "next-line" : "risk-note")];
+    if (!candidate.goalMet && recommendation.counts.unfilteredGoals) content.push(node("p","其他方向有符合全部條件的路線，可清除篩選查看。","fine-print"));
+    if (candidate.travel) {
+      const {budget,needed,shorterReaches}=candidate.travel;
+      const label = book ? (bookCore && candidate.goalMet ? "穿書芯" : "碰書") : "到目標";
+      const percent=Math.ceil(100*needed/budget);
+      content.push(node("p",`${label}需預估腳程的 ${percent}% · ${shorterReaches ? "縮短兩成仍可到達" : "較吃速度，腳程不足可能提早停下"}`,shorterReaches ? "fine-print" : "risk-note"));
+    }
+    if (candidate.launchSpeed != null) {
+      const hits = candidate.events.slice(0,book ? candidate.bookIndex : undefined).filter(e=>e.speedAfter!=null);
+      const description = book ? `入書前碰敵 ${hits.length} 次，剩約起速的 ${(100*candidate.hitRetention**hits.length).toFixed(1)}%。` : "";
+      content.push(node("p",`${description}貫通每撞一次保留約六成速度。未計友情加速與 SS。`,"fine-print"));
+    }
+    if (candidate.sensitivity?.length) {
+      const probes=candidate.sensitivity;
+      const labels={slower:"撞敵後保留 57%",smaller:"王半徑縮 3 格",larger:"王半徑增 3 格",ellipse:"橢圓",rounded:"圓角矩形",narrowUpper:"上書半徑縮 3 格",wideUpper:"上書半徑增 3 格",wideLower:"下書半徑增 3 格"};
+      const details=probes.map(p=>labels[p.kind]+" "+(p.preserves?"順序相同":!p.reaches?"未到同一本書":!p.sameOrder?"碰到書但途中順序改變":"順序相同但條件改變"));
+      content.push(node("p","分別試算，"+details.join("，")+"。",probes.every(p=>p.preserves)?"fine-print":"risk-note"));
+    }
+
+    if (candidate.zombieGroup) {
+      const {required, linkedBeforeBook, missed} = candidate.zombieGroup;
+      const names = missed.map(id=>state.entities.find(e=>e.id===id)?.label ?? id).join("、");
+      content.push(node("p", `入書前連結殭屍 ${linkedBeforeBook.length}／${required.length} · ` +
+        (missed.length ? "漏了" + names + "，仍可能互相復活" : "須同手擊倒，敵方行動後再確認"),
+        missed.length ? "risk-note" : "next-line"));
+    }
+    if (candidate.opening) {
+      const {covered, missed, live, sweepCandidate} = candidate.opening;
+      const labels = ids => ids.map(id => state.entities.find(e => e.id === id)?.label ?? id).join("、");
+      const desc = candidate.opening.bookAt == null ? "沿途已碰 " + covered.length + "／" + live + " 隻，尚未到書" :
+        "打書前連結 " + covered.length + "／" + live + " 隻" + (missed.length ? " · 遺漏" + labels(missed) : "");
+      content.push(node("p", desc, "next-line"));
+      if (sweepCandidate) content.push(node("p","已連結全部在場小怪。分傷、友情與血量仍會影響能否清場。","fine-print"));
+    }
+    if (planningForFenrir) content.push(node("p","觸及 " + candidate.targetHits + " 隻 · 兩雷穿弱點 " + candidate.qualifiedMineHits +
+      " 隻" + (phase.chargedFenrir ? " · 四壁帶雷撞本體 " + candidate.chargedFenrirHits + " 隻" : ""), "next-line"));
+    if (finish) content.push(finish);
+    if (book) content.push(node("p","碰書時含書共 " + book.shareCount + " 個對象均分，每個約 1/" + book.shareCount +
+      (candidate.bookHits > 1 ? "。預估兩次穿過內弱點，須確認第二次書仍在場。" : "。"),"fine-print"));
+    if (candidate.goalMet && phase.goal === "bossDirect") content.push(node("p",candidate.finishingCharge + " 面充能 · 弱點前至少 " + candidate.finishMinesMin + " 雷","finish-line"));
+    if (candidate.stability) {
+      const {stable,count} = candidate.stability;
+      content.push(node("p","起點偏移 2 格仍符合 " + stable + "／" + count + "，角度 ±1° 仍符合 " + candidate.tolerance + "／2。" + (book?"包含入書前碰怪和反彈順序。":"此為敏感度測試。"),stable < 2 ? "risk-note" : "fine-print"));
+    }
+    if (phase.goal === "bossBook" && !candidate.goalMet && phase.requiredCharges) content.push(node("p","若繞王時常被擋，這手先清眼球，下手按復活後的盤面重算。","risk-note"));
+    ui.result.replaceChildren(...content, events);
+    const note = recommendation.warnings.filter(w => !w.includes("整面估算") && !w.includes("三隻的接觸順序") && !w.includes("擊倒仍取決"));
+    if (phase.mineRuleSource === "player_observed_two_mines") note.push("兩雷為玩家觀察採用的保守門檻，本階段攻略未指定數量。");
+    if (board.tentative) note.push("王二只有一段清楚的入王畫面，擦邊時可能多算或漏算一次碰撞。");
+    const relevant = candidate.events.slice(0,candidate.displayIndex==null ? undefined : candidate.displayIndex+1);
+    if (relevant.some(e=>e.charged && e.chargeModel==="near_observed_turn")) note.push("近影片點表示沿牆相距 3 格內，實際端點仍未知。");
+    if (relevant.some((event) => event.charged && event.chargeModel === "full_face_assumption")) {
+      note.push("部分牆點按整面可充能估算，觸發深度和端點還沒量準。");
+    }
+    if (note.length) ui.result.append(node("p", note.join(" "), "fine-print"));
+    if (!candidate.goalMet && candidate.events.length === 0) ui.result.append(node("p", "可調整起點、持雷或移動距離後重算。", "risk-note"));
+  }
+
+  function mark(x, y, radius, stroke, fill, line = 1) {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = line; ctx.stroke(); }
+  }
+
+  function line(points, stroke, weight, dash = []) {
+    if (points.length < 2) return;
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    points.slice(1).forEach((point) => ctx.lineTo(point.x, point.y));
+    ctx.setLineDash(dash);
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = weight;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function drawShot(candidate) {
+    const color = candidate.goalMet ? "#ffe17a" : "#ff8c6b";
+    const limit = candidate.events[candidate.displayIndex]?.pointIndex;
+    const path = limit != null ? candidate.points.slice(0, limit + 1) : candidate.points;
+    line(path, "#192222dc", 6);
+    line(path, color, 2.6, candidate.goalMet ? [] : [5, 4]);
+    const start = candidate.points[0];
+    const radians = candidate.angle * Math.PI / 180;
+    const metricY = recommendation.metricY ?? 1;
+    const dx = Math.cos(radians), dy = -Math.sin(radians) / metricY;
+    const length = 47;
+    line([start, { x: start.x - dx * 30, y: start.y - dy * 30 }], "#f9f4e4", 1.9, [3, 5]);
+    const tip = { x: start.x + dx * length, y: start.y + dy * length };
+    line([start, tip], "#211913", 6);
+    line([start, tip], "#ffae44", 3);
+    line([{ x: tip.x - dx * 9 - dy * metricY * 5, y: tip.y - dy * 9 + dx * 5 / metricY }, tip,
+      { x: tip.x - dx * 9 + dy * metricY * 5, y: tip.y - dy * 9 - dx * 5 / metricY }], "#ffae44", 3);
+    ctx.font = "700 9px monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    candidate.events.slice(0, candidate.displayIndex == null ? 15 : candidate.displayIndex + 1).forEach((event, index) => {
+      mark(event.x, event.y, 7.4, color, "#242320", 1.4);
+      ctx.fillStyle = "#fff8df";
+      ctx.fillText(String(index + 1), event.x, event.y + .4);
+    });
+  }
+
+  function draw() {
+    const { width: w, height: h } = ui.overlay.getBoundingClientRect();
+    if (!w || !h || !state) return;
+    const dpr = window.devicePixelRatio || 1;
+    const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+    if (ui.overlay.width !== cw || ui.overlay.height !== ch) {
+      ui.overlay.width = cw;
+      ui.overlay.height = ch;
+    }
+    ctx.setTransform(cw / width, 0, 0, ch / height, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    const { left, top, right, bottom } = state.bounds;
+    ctx.setLineDash([3, 5]);
+    ctx.strokeStyle = "#fff7db9c";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(left, top, right - left, bottom - top);
+    ctx.setLineDash([]);
+    if (ui.geometry.open && phase.wallSides) {
+      const active = state.activeWalls ?? Object.keys(sideNames);
+      for (const side of active) {
+        const [a, b] = state.chargeSpans?.[side] ?? tangentRange(side);
+        const lo = Math.max(a, tangentRange(side)[0]), hi = Math.min(b, tangentRange(side)[1]);
+        if (lo > hi) continue;
+        const markers = side === "top" || side === "bottom" ?
+          [{ x: lo, y: state.bounds[side] }, { x: hi, y: state.bounds[side] }] :
+          [{ x: state.bounds[side], y: lo }, { x: state.bounds[side], y: hi }];
+        line(markers, "#ffbe5f", 3.2, state.chargeSpans?.[side] ? [] : [4, 4]);
+        for (const t of state.chargeMarks?.[side] ?? []) {
+          const horizontal = side==="top" || side==="bottom";
+          mark(horizontal?t:state.bounds[side],horizontal?state.bounds[side]:t,3.5,"#113c32","#5ff2a2",1.2);
+        }
+      }
+    }
+    for (const entity of visibleEntities()) {
+      const [, color] = types[entity.type];
+      if (ui.geometry.open || ui.reference.hidden) {
+        ctx.beginPath();
+        ctx.ellipse(entity.x, entity.y, entity.rx ?? entity.r, entity.ry ?? entity.r / (recommendation.metricY ?? 1), 0, 0, Math.PI * 2);
+        ctx.fillStyle = `${color}26`;
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      mark(entity.x, entity.y, 3.2, "#1a2123", color, .8);
+    }
+    const candidate = recommendation?.candidates[chosen];
+    if (candidate) drawShot(candidate);
+    const center = keyboardPoint ?? recommendation?.ball;
+    if (center) {
+      // The portrait is ~52 units across on the 360-unit board.
+      // This visual footprint never changes the calibrated collision radius.
+      // Use physical screen pixels for a circular marker on every screenshot.
+      ctx.save();
+      ctx.translate(center.x, center.y);
+      ctx.scale(1, cw * height / (ch * width));
+      mark(0, 0, 26, "#14202dce", null, 4.4);
+      mark(0, 0, 26, "#52fff2", "#36f6de28", 2.15);
+      mark(0, 0, 2.85, "#102332", "#fffdb4", 1.4);
+      ctx.restore();
+    }
+  }
+
+  function clickAt(position) {
+    state.ball = position;
+    calculate();
+  }
+  // Composite once so even long routes with overlapping segments stay translucent.
+  function setOpacity() {
+    const pct=Number(ui.opacity.value);
+    ui.overlay.style.opacity=String(pct/100);
+    ui["opacity-value"].textContent=pct+"%";
+    ui.opacity.setAttribute("aria-valuetext",pct ? pct+"% 不透明度" : "隱藏提示");
+  }
+  ui.opacity.addEventListener("input",setOpacity);
+  setOpacity();
+
+  names.forEach((name, index) => {
+    const button = node("button", name, "board-tab");
+    button.type = "button";
+    button.dataset.board = index + 1;
+    button.addEventListener("click", () => {
+      if (phase.board !== index + 1) selectPhase(stageData.phases.find((item) => item.board === index + 1).id);
+    });
+    ui.boards.append(button);
+  });
+  ui.phase.addEventListener("change", () => selectPhase(ui.phase.value));
+  ui.plan.addEventListener("change", () => {
+    state.plan = ui.plan.value;
+    syncStrategy(); calculate();
+  });
+  ui["focus-target"].addEventListener("change", () => {state.focusId = ui["focus-target"].value; calculate();});
+  ui.mines.addEventListener("change", () => { state.initialMines = ui.mines.value === "" ? null : Number(ui.mines.value); calculate(); });
+  ui["shot-mode"].addEventListener("change", () => {
+    if (state.mode==="pierce") state.piercePace=state.pace;
+    state.mode = ui["shot-mode"].value;
+    if (state.mode==="pierce" && state.piercePace) state.pace=state.piercePace;
+    syncPace();
+    calculate();
+  });
+  ui.distance.addEventListener("change", () => { state.pace = ui.distance.value; calculate(); });
+  ui.entry.addEventListener("change", () => { state.entry = ui.entry.value; calculate(); });
+  ui.sector.addEventListener("change", () => { state.sector = ui.sector.value; calculate(); });
+  ui["clear-filters"].addEventListener("click", () => {
+    ui.entry.value=ui.sector.value=state.entry=state.sector="any";
+    calculate();
+  });
+  ui["try-position"].addEventListener("click", () => {
+    state.ball = phase.opening ? {x:144,y:390} : board.defaultBall ?? (phase.board === 2 ? { x: 90, y: 78 } : { x: 145, y: 92 });
+    calculate();
+  });
+  ui.overlay.addEventListener("click", (event) => {
+    const rect = ui.overlay.getBoundingClientRect();
+    keyboardPoint = null;
+    clickAt({ x: (event.clientX - rect.left) / rect.width * width, y: (event.clientY - rect.top) / rect.height * height });
+  });
+  ui.overlay.addEventListener("keydown", (event) => {
+    const steps = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (event.key !== "Enter" && !steps[event.key]) return;
+    event.preventDefault();
+    keyboardPoint ??= { ...(state.ball ?? { x: width / 2, y: height / 2 }) };
+    if (event.key === "Enter") { clickAt(keyboardPoint); return; }
+    const [x, y] = steps[event.key];
+    const step = event.shiftKey ? 1 : 6;
+    keyboardPoint.x = Math.max(0, Math.min(width, keyboardPoint.x + x * step));
+    keyboardPoint.y = Math.max(0, Math.min(height, keyboardPoint.y + y * step));
+    draw();
+  });
+  ui.overlay.addEventListener("blur", () => { keyboardPoint = null; draw(); });
+  ui.reference.addEventListener("load", () => {
+    ui.reference.hidden = false;
+    ui["image-message"].hidden = true;
+    ui.playfield.style.aspectRatio = `${ui.reference.naturalWidth}/${ui.reference.naturalHeight}`;
+    state.sourceAspect = ui.reference.naturalHeight / ui.reference.naturalWidth;
+    geometryNote(); calculate();
+  });
+  function showImageError() {
+    ui.reference.hidden = true;
+    ui["image-message"].textContent = "底圖載入失敗，仍可點標記位置推算。";
+    ui["image-message"].hidden = false;
+    draw();
+  }
+  ui.reference.addEventListener("error", showImageError);
+  for (const [key, name, max] of [["top", "上界", height], ["bottom", "下界", height], ["left", "左界", width], ["right", "右界", width], ["ballRadius", "球半徑", 24]]) {
+    const label = node("label", name);
+    const input = node("input");
+    Object.assign(input, { type: "number", min: key === "ballRadius" ? "1" : "0", max: String(max), step: key==="ballRadius"?"1":"any" });
+    label.append(input);
+    ui["bounds-fields"].append(label);
+    boundsInputs.set(key, input);
+    input.addEventListener("change", () => {
+      const value = input.valueAsNumber;
+      const size = key === "ballRadius" ? value : state.ballRadius;
+      const next = key === "ballRadius" ? state.bounds : { ...state.bounds, [key]: value };
+      const gap = Math.max(28, size * 4);
+      if (!Number.isFinite(value) || !input.checkValidity() || next.bottom - next.top <= gap || next.right - next.left <= gap) {
+        ui["bounds-message"].textContent = "上下界與左右界需要按順序，並留出彈珠可移動的空間。";
+      } else {
+        state.ballRadius = size;
+        state.bounds = next;
+        ui["bounds-message"].textContent = "";
+      }
+      syncGeometry(); calculate();
+    });
+  }
+  ui["charge-fields"].append(node("p", "可設定每面牆沿邊的觸發區間。厚度與充能力場半徑仍待量測。", "geometry-note"));
+  for (const [side, name] of Object.entries(sideNames)) {
+    const row = node("div", null, "charge-row");
+    const toggle = node("label", name);
+    const enabled = node("input");
+    enabled.type = "checkbox";
+    toggle.prepend(enabled);
+    const fields = ["起點", "終點"].map((title) => {
+      const label = node("label", title);
+      const input = node("input");
+      Object.assign(input, { type: "number", min: "0", max: String(side === "left" || side === "right" ? height : width), step: "any" });
+      label.append(input);
+      return [label, input];
+    });
+    const [[start, lo], [end, hi]] = fields;
+    row.append(toggle, start, end);
+    ui["charge-fields"].append(row);
+    wallInputs.set(side, { enabled, lo, hi });
+    enabled.addEventListener("change", () => {
+      state.activeWalls = [...wallInputs].filter(([, control]) => control.enabled.checked).map(([wall]) => wall);
+      syncGeometry(); calculate();
+    });
+    const changeSpan = () => {
+      if (lo.value !== "" && hi.value !== "" && lo.checkValidity() && hi.checkValidity() && lo.valueAsNumber <= hi.valueAsNumber) {
+        state.chargeSpans = { ...state.chargeSpans, [side]: [lo.valueAsNumber, hi.valueAsNumber] };
+        ui["bounds-message"].textContent = "充能區間已更新為本球的假設。";
+      } else ui["bounds-message"].textContent = "牆面區間的起點需早於或等於終點。";
+      syncGeometry(); calculate();
+    };
+    lo.addEventListener("change", changeSpan);
+    hi.addEventListener("change", changeSpan);
+  }
+  ui.geometry.addEventListener("toggle", draw);
+  ui["reset-geometry"].addEventListener("click", () => {
+    state.bounds = { ...(board.bounds ?? earlyBounds) };
+    state.ballRadius = 7;
+    delete state.chargeSpans;
+    delete state.activeWalls;
+    ui["bounds-message"].textContent = "";
+    syncGeometry(); calculate();
+  });
+  new ResizeObserver(draw).observe(ui.playfield);
+  const query = new URLSearchParams(location.search);
+  selectPhase(query.get("phase") || stageData.defaultId);
+  // A comparison link can reproduce a board position without assuming mine stock.
+  const startX=Number(query.get("x")), startY=Number(query.get("y"));
+  if (startX>state.bounds.left && startX<state.bounds.right &&
+      startY>state.bounds.top && startY<state.bounds.bottom) {
+    state.ball={x:startX,y:startY};
+    calculate();
+  }
+})();
+</script>
+</body>
+</html>

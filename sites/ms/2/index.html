@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>二代火黎路線助手</title><meta name="referrer" content="no-referrer"><style>:root {
+  --ink: #202323;
+  --muted: #686c69;
+  --paper: #f6f5ef;
+  --white: #fffefa;
+  --line: #dfdfd6;
+  --line-dark: #cecec3;
+  --accent: #b84029;
+  --accent-deep: #91311f;
+  --accent-soft: #f7e5dd;
+  --good: #286448;
+  --good-bg: #e6f0e6;
+  --mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  --sans: "Inter", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 15px/1.52 var(--sans); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .46; }
+a { color: inherit; text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid #258083; outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+.button { min-height: 35px; border: 1px solid var(--line-dark); padding: 5px 12px; border-radius: 7px; font-weight: 700; background: var(--white); }
+.button:hover, .choice:hover { background: #f0eee6; }
+.button.secondary { color: var(--ink); }
+.text-button { border: 0; background: none; padding: 3px 0; color: var(--accent-deep); font-weight: 700; white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; }
+
+.shell { max-width: 1224px; margin-inline: auto; padding: 25px 22px 12px; }
+.workspace-title { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 17px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(34px, 4.7vw, 55px); line-height: 1.05; letter-spacing: -.06em; font-weight: 900; }
+.workspace-title p { font-size: 14px; color: var(--muted); margin-top: 7px; }
+.workspace-title p span { margin-inline: 5px; color: #98978b; }
+.workflow { display: flex; gap: 0; padding-bottom: 3px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.workflow span + span::before { content: "→"; padding: 0 8px; color: var(--accent); }
+.board-nav { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 9px; background: #ecebe3; margin-bottom: 14px; }
+.board-tab { width: 100%; min-height: 35px; border: 1px solid transparent; background: none; border-radius: 6px; font-size: 13px; font-weight: 700; white-space: nowrap; padding: 4px 8px; }
+.board-tab:hover { background: var(--white); }
+.board-tab[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--white); }
+.workspace { display: grid; grid-template-columns: minmax(380px, 1.18fr) minmax(340px, 1fr); gap: 15px; align-items: start; }
+.panel { background: var(--white); border: 1px solid var(--line); border-radius: 11px; min-width: 0; overflow: hidden; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+.panel-head h2 { font-size: 17px; font-weight: 850; line-height: 1.2; }
+.panel-head.compact { min-height: 47px; }
+.meta-label { color: var(--muted); font: 11px/1.3 var(--mono); letter-spacing: .045em; }
+.board-head .meta-label { color: var(--accent-deep); font-weight: 700; }
+.phase-label { display: flex; align-items: center; gap: 7px; max-width: 62%; white-space: nowrap; }
+label { color: var(--muted); font-size: 12px; font-weight: 700; }
+label select, label input[type=number] { display: block; width: 100%; min-width: 0; padding: 6px 8px; background: var(--white); border: 1px solid var(--line-dark); border-radius: 6px; color: var(--ink); font-size: 13px; font-weight: 650; }
+.phase-label select { min-width: 115px; }
+.playfield-wrap { background: #181b1c; display: grid; place-items: center; padding: 13px; }
+.playfield { overflow: hidden; position: relative; width: min(100%, 395px, 61svh); aspect-ratio: 360/448; background: #20262a; outline: 1px solid #79796e80; touch-action: manipulation; }
+.playfield img, .playfield canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.playfield img { pointer-events: none; user-select: none; }
+.playfield canvas { cursor: crosshair; }
+.playfield canvas:focus-visible { outline-offset: -3px; }
+.image-message { pointer-events: none; position: absolute; inset: 9px auto auto 10px; border-radius: 5px; padding: 4px 7px; background: #161918e6; color: #fff; font-size: 12px; }
+.board-footer { display: flex; align-items: center; gap: 13px; padding: 9px 14px; font-size: 12px; }
+#mode-hint { flex: 1; color: var(--muted); }
+.right-column { display: grid; gap: 12px; }
+.settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; padding: 12px 15px; }
+.settings-grid label { display: grid; gap: 4px; }
+.settings-grid label:first-child select { border-color: #d5a58f; }
+.phase-tip { font-size: 12px; color: #494d48; margin: 0 15px 12px; border-left: 3px solid #c28c49; padding: 5px 9px; background: #fbf6ea; }
+.phase-tip a { color: var(--accent-deep); }
+.live-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 5px; padding-bottom: 10px; }
+.live-list label { display: flex; align-items: center; color: var(--ink); }
+.live-list input { accent-color: var(--good); }
+.references { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 9px; color: var(--accent-deep); }
+.route-list li.finish-event { background: var(--good-bg); font-weight: 700; }
+.route-list li.after-finish { color: var(--muted); }
+.status { max-width: 195px; text-align: right; }
+.result-panel .panel-head h2 { min-width: 4em; }
+.result-panel .status { white-space: normal; }
+.editor { border-top: 1px solid var(--line); padding: 0 15px; }
+summary { padding: 8px 0; cursor: pointer; font-size: 13px; font-weight: 700; }
+.editor summary { color: var(--muted); }
+.geometry-note { color: var(--muted); font-size: 11px; margin-bottom: 6px; }
+.bounds-fields { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.bounds-fields input { padding-inline: 5px !important; }
+.charge-fields { display: grid; gap: 4px; margin-bottom: 7px; }
+.charge-row { display: grid; grid-template-columns: minmax(76px, .8fr) 1fr 1fr; gap: 6px; align-items: center; }
+.charge-row label { display: flex; align-items: center; gap: 4px; }
+.geometry-reset { font-size: 12px; margin-bottom: 8px; }
+
+.status { background: #edece4; color: #575c55; border-radius: 5px; font-size: 11px; font-weight: 800; padding: 3px 7px; white-space: nowrap; }
+.status[data-kind=match] { background: var(--good-bg); color: var(--good); }
+.status[data-kind=partial] { background: var(--accent-soft); color: var(--accent-deep); }
+.result-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.result-actions .button { min-height: 28px; padding: 3px 8px; font-size: 11px; white-space: nowrap; }
+.result-content { padding: 13px 15px 14px; min-height: 115px; }
+.intro { color: var(--muted); }
+.result-lead { display: flex; align-items: center; gap: 13px; }
+.angle-dial { background: var(--accent-soft); color: var(--accent-deep); display: grid; place-items: center; width: 43px; height: 43px; flex: 0 0 43px; border-radius: 50%; }
+.angle-arrow { font-size: 25px; line-height: 1; display: block; }
+.angle { font: 800 27px/1.1 var(--mono); letter-spacing: -.07em; }
+.angle-label { color: var(--muted); font-size: 12px; font-weight: 700; }
+.next-line { margin-top: 8px; font-size: 14px; font-weight: 700; }
+.finish-line { color: var(--good); font-size: 12px; font-weight: 800; margin-top: 5px; }
+.finish-line[data-kind=partial] { color: var(--accent-deep); }
+.direction-line { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.route-filters { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; align-items:end; gap:10px; padding:10px 14px; border-top:1px solid var(--line); }
+.route-filters select { margin-top:4px; }
+.route-filters button { font-size:12px; align-self:end; margin-bottom:4px; }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; padding:0 14px 12px; }
+.choice { border:1px solid var(--line); background:var(--white); border-radius:7px; padding:7px 9px; font:12px/1.45 var(--sans); display:grid; grid-template-columns:26px 1fr; align-items:center; text-align:left; gap:0 5px; }
+.choice .vector { grid-row:1/3; font:22px/1 var(--sans); text-align:center; color:var(--accent-deep); }
+.choice strong { font-size:13px; }
+.choice small { color:var(--muted); font-size:11px; }
+.choice[aria-pressed=true] { color:var(--good); border-color:var(--good); background:var(--good-bg); }
+.choice[data-kind=partial][aria-pressed=true] { color:var(--accent-deep); border-color:#d2a08f; background:var(--accent-soft); }
+.route-list li.touch-event { background:var(--accent-soft); font-weight:700; }
+@media (max-width:410px) {
+  .route-filters, .choices { padding-inline:8px; gap:5px; }
+  .choice { grid-template-columns:18px 1fr; padding:6px 4px; }
+  .choice strong { font-size:12px; }
+  .choice .vector { font-size:18px; }
+}
+.route-list { list-style: none; padding: 0; margin: 6px 0 0; max-height: 191px; overflow: auto; }
+.route-list li { display: grid; grid-template-columns: 23px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 29px; border-top: 1px solid #edede6; font-size: 12px; }
+.event-id { font: 700 11px/1 var(--mono); color: var(--accent-deep); }
+.event-meta { color: var(--muted); text-align: right; }
+.risk-note { color: var(--accent-deep); background: var(--accent-soft); padding: 6px 8px; border-radius: 5px; font-size: 12px; margin-top: 8px; }
+.fine-print { color: var(--muted); margin-top: 7px; font-size: 11px; }
+.phase-guide summary { padding: 9px 15px; }
+.guide-content { padding: 0 15px 12px; font-size: 13px; }
+.guide-content p { color: var(--muted); }
+.guide-content ol { margin: 6px 0 0; padding-left: 19px; }
+.guide-content li + li { margin-top: 4px; }
+.site-footer { color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 3px 12px; font-size: 11px; margin: 11px 0 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Compositing the whole guide once keeps intersections transparent. */
+.playfield canvas { opacity:.5; }
+.opacity-control { display:flex; gap:8px; min-height:40px; align-items:center; }
+.opacity-control input { accent-color:var(--good); margin:0; width:min(52%,180px); height:38px; }
+.opacity-control output { min-width:3ch; font:700 12px var(--mono); }
+@media (max-width: 795px) {
+  .workspace { grid-template-columns: minmax(0,1fr); }
+  .board-panel { max-width: 100%; }
+  .playfield { width: min(100%, 405px, 73svh); }
+  .workspace-title { align-items: center; }
+  .right-column, .settings-grid label, .route-filters label { min-width:0; }
+  .board-nav { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 500px) {
+  .shell { padding: 15px 9px 9px; }
+  .workflow { display: none; }
+  .board-nav { gap: 2px; grid-template-columns: repeat(4, 1fr); margin-bottom: 8px; }
+  .board-tab { min-height: 30px; }
+  .workspace { gap: 10px; }
+  .playfield-wrap { padding: 9px; }
+  .board-head { padding-inline: 10px; }
+  .board-footer { gap: 9px; padding-inline: 10px; }
+  .playfield { width: min(100%, 400px, 72svh); }
+  .settings-grid { gap: 5px; padding-inline: 9px; }
+  .settings-grid label { font-size: 11px; }
+  .bounds-fields { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .route-filters button { padding-inline:0; }
+  .phase-label { max-width: 70%; }
+}
+#fallback {opacity:1;pointer-events:none}
+.playfield canvas {touch-action:manipulation}
+.live-option {display:flex;align-items:center;gap:6px;min-height:36px}
+#live-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:9px}
+input[type=checkbox] {width:17px;height:17px;accent-color:var(--good)}
+.bounds-fields {grid-template-columns:repeat(4,minmax(0,1fr))}
+.route-list li {grid-template-columns:24px 1fr}
+.route-list {max-height:218px}
+.result-content .intro {font-size:14px}
+.route-key {display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 14px 7px}
+.quick-hint {display:none}
+.route-key button {padding:5px 10px;font-size:12px}
+.route-key button[aria-pressed=true] {background:var(--ink);color:white}
+#references a,#credit a {display:inline-block;margin-right:12px}
+#references {margin-top:8px;color:var(--accent-deep)}
+.board-nav {grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}
+.choice {min-height:48px}
+@media(max-width:795px){
+.quick-hint {display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:12px;padding:8px 12px;background:var(--good-bg);color:var(--good)}
+.quick-hint[data-kind=partial]{background:var(--accent-soft);color:var(--accent-deep)}
+.quick-hint div{grid-column:1/-1}
+.board-nav {grid-template-columns:repeat(4,minmax(0,1fr))}
+.board-tab {min-height:38px}
+.board-footer {padding-block:3px}
+.text-button,.route-key button {min-height:39px}
+select {min-height:40px}
+#phase {max-width:140px}
+.phase-label {max-width:64%}
+.settings-grid label select,.route-filters label select {padding-inline:4px}
+.board-footer {gap:7px}
+summary {min-height:40px}
+.route-key {padding-inline:8px}
+}
+</style></head>
+<body>
+  <main class="shell">
+    <div class="workspace-title">
+      <div>
+        <h1 id="title"></h1><p id="subtitle"></p>
+      </div>
+      <div class="workflow" aria-label="操作順序"><span>選擇階段</span><span>點彈珠</span><span>看打法</span></div>
+    </div>
+
+    <nav class="board-nav" id="boards" aria-label="關卡盤面"></nav>
+
+    <div class="workspace">
+      <section class="panel board-panel" aria-labelledby="board-title">
+        <div class="panel-head board-head">
+          <div><span class="meta-label" id="battle-label"></span><h2 id="board-title">盤面</h2></div>
+          <label class="phase-label" for="phase">階段<select id="phase"></select></label>
+        </div>
+        <div class="playfield-wrap">
+          <div class="playfield" id="playfield">
+            <canvas id="fallback" hidden aria-hidden="true"></canvas><img id="reference" referrerpolicy="no-referrer" alt="GameWith 攻略盤面">
+            <canvas id="overlay" tabindex="0" role="application" aria-label="盤面，點擊放置彈珠。可用方向鍵移動，Enter 確認。"></canvas>
+            <span id="image-message" class="image-message" hidden></span>
+          </div>
+        </div>
+        <div class="board-footer">
+          <span id="mode-hint">點一下彈珠現在的位置</span>
+          <button type="button" class="text-button" id="try-position">試用起點</button>
+          <a id="image-link" class="text-button" target="_blank" rel="noopener">原圖 ↗</a>
+        </div>
+        <div class="route-filters">
+          <label for="entry">起手方式<select id="entry">
+            <option value="any">全部走法</option><option value="direct">先碰敵</option><option value="bank">先撞牆反彈</option>
+            <option value="top">先撞上壁</option><option value="bottom">先撞下壁</option>
+            <option value="left">先撞左壁</option><option value="right">先撞右壁</option>
+          </select></label>
+          <label for="sector">發射方向<select id="sector"><option value="any">全方向</option>
+            <option value="0">→ 右</option><option value="1">↗ 右上</option><option value="2">↑ 上</option><option value="3">↖ 左上</option>
+            <option value="4">← 左</option><option value="5">↙ 左下</option><option value="6">↓ 下</option><option value="7">↘ 右下</option>
+          </select></label>
+          <button type="button" id="clear-filters" class="text-button">清除篩選</button>
+        </div>
+        <div id="route-choices" class="choices" aria-label="比較路線" role="group" hidden></div>
+      </section>
+
+      <div class="right-column">
+        <section class="panel settings-panel" aria-labelledby="settings-title">
+          <div class="panel-head compact"><h2 id="settings-title">這手的狀態</h2><span id="position-label" class="meta-label">尚未放置彈珠</span></div>
+          <div class="settings-grid" id="controls"></div>
+          <p class="phase-tip" id="phase-tip"></p>
+          <details id="presence" class="editor"><summary>核對場上剩餘物件</summary>
+            <p class="geometry-note">只勾仍可碰到的物件。復活、召喚、透明變化後請再確認一次。</p>
+            <div id="live-list"></div>
+          </details>
+          <details id="geometry" class="editor"><summary>反彈線與提示</summary>
+            <label class="opacity-control" for="opacity">提示濃度<input type="range" id="opacity" min="0" max="70" step="5" value="50"><output id="opacity-value" for="opacity">50%</output></label>
+            <p class="geometry-note">展開時顯示估計接觸範圍。下列數字是球心的反彈邊界，調整後會重算。</p>
+            <div class="bounds-fields" id="bounds-fields"></div>
+            <p role="status" id="bounds-message" class="geometry-note"></p>
+            <button type="button" class="text-button geometry-reset" id="reset-geometry">還原反彈線</button>
+          </details>
+        </section>
+        <section class="panel result-panel" aria-labelledby="result-title">
+          <div class="panel-head compact"><h2 id="result-title">出手建議</h2><span id="status" class="status" aria-live="polite">等你點位置</span></div>
+          <div id="result" class="result-content"></div>
+        </section>
+        <details class="panel phase-guide"><summary>這一階段怎麼打</summary><div class="guide-content">
+          <p id="objective"></p><ol id="steps"></ol><div id="references"></div>
+        </div></details>
+      </div>
+    </div>
+    <footer class="site-footer"><span id="credit"></span><span id="warning"></span></footer>
+  </main>
+  <script type="application/json" id="quest-data">{"title":"二代火黎","subtitle":"亞布匹薩　/　平等的信賴","warning":"圓圈、反彈線與移動距離為估計，未計入隊伍傷害及友情。","sources":[{"label":"GameWith 攻略圖","url":"https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/464339"},{"label":"巴哈 JW 攻略","url":"https://forum.gamer.com.tw/C.php?bsn=25052&snA=93784"},{"label":"Game8","url":"https://game8.jp/monst/640736"}],"controls":[{"key":"shot","label":"角色類型","persist":true,"options":[["reflect","反射"],["pierce","貫通"]]},{"key":"distance","label":"預估移動距離","persist":true,"options":[["standard","標準（估計）"],["short","短程"],["long","長程"],["boost","加速（試算）"]]},{"key":"plan","label":"打法","persist":true,"options":[["full","四反以上優先"],["finish","殘血 · 可少反彈"]]}],"phases":[{"id":"B1","group":"道中一","label":"小丑","width":360,"height":458,"bounds":[15,66,345,442],"image":"https://img.gamewith.jp/img/46ff8b684a473f8459a14ea3608a51dc.png","kind":"clown","objective":"先降防、解封，再讓砲彈打弱點","steps":["撞掉有遺言的硬梆梆，這一手還要直碰小丑的封印弱點。","優先讓砲彈多次反彈後直達弱點。角度受限時才用爆風補傷。","小丑會左右換邊。巴哈建議先找三反以上的路，四反才達最大。","小丑退場後進道中二。"],"tip":"小丑會左右換邊。巴哈建議先找三反以上的路，四反才達最大。","after":"小丑退場後進道中二。","links":[{"label":"台版 呉さん 0:09","url":"https://www.youtube.com/watch?v=2KF4vldXSLQ&t=9s"},{"label":"日版 みんとのゲーム部屋 0:00","url":"https://www.youtube.com/watch?v=bdl0EFg0sX4&t=0s"},{"label":"日版 わらび餅モンスト 0:04","url":"https://www.youtube.com/watch?v=X1iZIZ7uhGE&t=4s"}],"start":[72,395],"entities":[{"id":"hard1","name":"左硬梆梆","x":23,"y":76,"r":25,"role":"hard"},{"id":"hard2","name":"右硬梆梆","x":338,"y":76,"r":25,"role":"hard"},{"id":"robot","name":"上方機器人","x":185,"y":93,"r":32,"role":"obstacle"},{"id":"boss","name":"小丑","x":326,"y":213,"r":47,"role":"target","weak":[325,181,23]}],"controls":[{"key":"side","label":"小丑位置","persist":false,"options":[["right","右側（原圖）"],["left","左側（鏡像估計）"]]}]},{"id":"B2","group":"道中二","label":"哥布林","width":360,"height":455,"bounds":[15,65,345,441],"image":"https://img.gamewith.jp/img/e2de1ffb8f292a2cf92114cceff82861.png","kind":"goblins","objective":"先解決倒數短的左上哥布林","steps":["卡進巨人與盾之間，先讓遺言降防。留意巨人延長 SS。","首選直接打哥布林。需要借爆風時保留靠近目標的盾，從遠側清巨人。","命中盾和直擊哥布林的傷害不同。高火力或殘血可改走短線。","兩體可分開打，清完進道中三。"],"tip":"命中盾和直擊哥布林的傷害不同。高火力或殘血可改走短線。","after":"兩體可分開打，清完進道中三。","links":[{"label":"台版 呉さん 1:11","url":"https://www.youtube.com/watch?v=2KF4vldXSLQ&t=71s"},{"label":"日版 みんとのゲーム部屋 0:22","url":"https://www.youtube.com/watch?v=bdl0EFg0sX4&t=22s"},{"label":"台版 瘋瘋_AER 0:32","url":"https://www.youtube.com/watch?v=oQ_UBeKzDQY&t=32s"}],"start":[165,166],"entities":[{"id":"gob1","name":"左上哥布林","x":17,"y":116,"r":32,"role":"target"},{"id":"gob2","name":"右下哥布林","x":345,"y":360,"r":32,"role":"target"},{"id":"giant1","name":"左下巨人","x":88,"y":355,"r":65,"role":"giant"},{"id":"s1","name":"上盾牌","x":88,"y":224,"r":20,"role":"shield"},{"id":"s2","name":"下盾牌","x":220,"y":354,"r":20,"role":"shield"}],"controls":[{"key":"focus","label":"指定目標","persist":false,"options":[["any","依倒數優先"],["gob1","左上哥布林"],["gob2","右下哥布林"]]}]},{"id":"B3","group":"道中三","label":"石像鬼","width":360,"height":464,"bounds":[15,74,345,450],"image":"https://img.gamewith.jp/img/863f2069011802f52d8c4bd54fa474f0.png","kind":"seal","objective":"同一手處理上、下石像鬼","steps":["一般隊先確認本體跑得到下方，碰開封印。別只看砲線能不能過中央。","從中央比特盾反推四至七反的縱向路，讓爆風同時覆蓋兩端。","只倒一體會復活。友情或 SS 已經清場時，把該手另列，別當成砲擊命中。","兩體都退場才進道中四。"],"tip":"只倒一體會復活。友情或 SS 已經清場時，把該手另列，別當成砲擊命中。","after":"兩體都退場才進道中四。","links":[{"label":"台版 呉さん 1:50","url":"https://www.youtube.com/watch?v=2KF4vldXSLQ&t=110s"},{"label":"日版 みんとのゲーム部屋 0:35","url":"https://www.youtube.com/watch?v=bdl0EFg0sX4&t=35s"},{"label":"台版 呉さん 2:25","url":"https://www.youtube.com/watch?v=uKqvoW1hCag&t=145s"},{"label":"台版 瘋瘋_AER 0:45","url":"https://www.youtube.com/watch?v=oQ_UBeKzDQY&t=45s"},{"label":"日版 わらび餅モンスト 1:20","url":"https://www.youtube.com/watch?v=X1iZIZ7uhGE&t=80s"}],"start":[247,305],"entities":[{"id":"bit","name":"中央比特盾","x":180,"y":262,"r":22,"role":"bit"},{"id":"g1","name":"上石像鬼","x":154,"y":56,"r":39,"role":"group"},{"id":"g2","name":"下石像鬼","x":197,"y":449,"r":39,"role":"sealed","weak":[197,428,24]}],"controls":[]},{"id":"B4a","group":"道中四","label":"清怪","width":360,"height":463,"bounds":[15,72,345,448],"image":"https://img.gamewith.jp/img/d22eaa1b6c3448fef668878fe4795b83.png","kind":"goblins","objective":"巨人降防，再分別打哥布林","steps":["讓本體鑽巨人和牆的空隙，觸發降防。","優先瞄左下，再收右側。先試接近橫線或直線的小偏角。","兩體同殺是可選打法，無須為此犧牲穩定的一擊。","兩隻哥布林都倒後切換到中頭目。"],"tip":"兩體同殺是可選打法，無須為此犧牲穩定的一擊。","after":"兩隻哥布林都倒後切換到中頭目。","links":[{"label":"台版 呉さん 2:42","url":"https://www.youtube.com/watch?v=2KF4vldXSLQ&t=162s"},{"label":"日版 みんとのゲーム部屋 1:16","url":"https://www.youtube.com/watch?v=bdl0EFg0sX4&t=76s"},{"label":"日版 わらび餅モンスト 1:40","url":"https://www.youtube.com/watch?v=X1iZIZ7uhGE&t=100s"}],"start":[179,203],"entities":[{"id":"gob1","name":"左下哥布林","x":26,"y":437,"r":32,"role":"target"},{"id":"gob2","name":"右側哥布林","x":328,"y":248,"r":32,"role":"target"},{"id":"giant1","name":"左上巨人","x":54,"y":112,"r":35,"role":"giant"},{"id":"giant2","name":"右下巨人","x":294,"y":401,"r":35,"role":"giant"},{"id":"mid","name":"右上中頭目","x":310,"y":127,"r":49,"role":"obstacle"}],"controls":[{"key":"focus","label":"指定目標","persist":false,"options":[["any","依倒數優先"],["gob1","左下哥布林"],["gob2","右側哥布林"]]}]},{"id":"B4b","group":"道中四","label":"中頭目","width":360,"height":461,"bounds":[15,71,345,447],"image":"https://img.gamewith.jp/img/813927f2790a5b0b61183b8fd720f636.png","kind":"boss","objective":"清出砲線，瞄右上弱點","steps":["先打遺言怪降防，能清掉兩體就一起清掉。","直擊弱點優先。若只能清掉下方，可借上方巨人引爆。","移動完再看剩下的擋路物，別沿用剛進場的佈局。","中頭目退場後進道中五。"],"tip":"移動完再看剩下的擋路物，別沿用剛進場的佈局。","after":"中頭目退場後進道中五。","links":[{"label":"台版 呉さん 3:28","url":"https://www.youtube.com/watch?v=2KF4vldXSLQ&t=208s"},{"label":"日版 みんとのゲーム部屋 0:58","url":"https://www.youtube.com/watch?v=bdl0EFg0sX4&t=58s"},{"label":"日版 わらび餅モンスト 2:16","url":"https://www.youtube.com/watch?v=X1iZIZ7uhGE&t=136s"}],"start":[72,401],"entities":[{"id":"boss","name":"中頭目","x":310,"y":101,"r":53,"role":"target","weak":[274,93,22]},{"id":"giant1","name":"上巨人","x":175,"y":242,"r":35,"role":"giant"},{"id":"giant2","name":"下巨人","x":175,"y":330,"r":35,"role":"giant"}],"controls":[]},{"id":"B5","group":"道中五","label":"六殭屍","width":360,"height":463,"bounds":[15,73,345,449],"image":"https://img.gamewith.jp/img/d41ae624a34e7cda6edbea388f17c34a.png","kind":"zombies","objective":"中央引爆，同回合處理六隻殭屍","steps":["本體先清硬梆梆，讓中央砲線暢通並觸發遺言。","優先找左右折返的斜線，四至七反後回到中心。上、下繞都要試。","殭屍互相復活。只碰中心還要看爆風和剩餘敵人，延遲或友情另判。","同手解完復活組才進王一。"],"tip":"殭屍互相復活。只碰中心還要看爆風和剩餘敵人，延遲或友情另判。","after":"同手解完復活組才進王一。","links":[{"label":"台版 呉さん 4:42","url":"https://www.youtube.com/watch?v=2KF4vldXSLQ&t=282s"},{"label":"日版 みんとのゲーム部屋 1:26","url":"https://www.youtube.com/watch?v=bdl0EFg0sX4&t=86s"},{"label":"台版 呉さん 5:44","url":"https://www.youtube.com/watch?v=uKqvoW1hCag&t=344s"},{"label":"日版 わらび餅モンスト 3:16","url":"https://www.youtube.com/watch?v=X1iZIZ7uhGE&t=196s"}],"start":[170,146],"entities":[{"id":"bit","name":"中央比特盾","x":180,"y":261,"r":22,"role":"bit"},{"id":"hard1","name":"左硬梆梆","x":146,"y":260,"r":25,"role":"hard"},{"id":"hard2","name":"右硬梆梆","x":215,"y":260,"r":25,"role":"hard"},{"id":"z1","name":"殭屍 1","x":16,"y":152,"r":25,"role":"group"},{"id":"z2","name":"殭屍 2","x":56,"y":152,"r":25,"role":"group"},{"id":"z3","name":"殭屍 3","x":315,"y":76,"r":25,"role":"group"},{"id":"z4","name":"殭屍 4","x":301,"y":357,"r":25,"role":"group"},{"id":"z5","name":"殭屍 5","x":345,"y":357,"r":25,"role":"group"},{"id":"z6","name":"殭屍 6","x":41,"y":434,"r":25,"role":"group"}],"controls":[]},{"id":"B6a","group":"王一","label":"清怪","width":360,"height":450,"bounds":[15,59,345,435],"image":"https://img.gamewith.jp/img/8e6e3ca0df33f30c2696433ad35c635e.jpg","kind":"goblins","objective":"優先左上哥布林，留意左下王","steps":["清巨人開降防，先看左上倒數。","先排除會被左下王擋住的砲線，再找直擊或由近盾引爆的角度。","第一回合王還能被砲彈撞到。看到透明後才把這塊讓出來。","兩隻哥布林都退場後轉入輸出。"],"tip":"第一回合王還能被砲彈撞到。看到透明後才把這塊讓出來。","after":"兩隻哥布林都退場後轉入輸出。","links":[{"label":"台版 呉さん 5:15","url":"https://www.youtube.com/watch?v=2KF4vldXSLQ&t=315s"},{"label":"日版 みんとのゲーム部屋 1:50","url":"https://www.youtube.com/watch?v=bdl0EFg0sX4&t=110s"},{"label":"台版 呉さん 6:32","url":"https://www.youtube.com/watch?v=uKqvoW1hCag&t=392s"}],"start":[272,311],"entities":[{"id":"gob1","name":"左上哥布林","x":38,"y":74,"r":32,"role":"target"},{"id":"gob2","name":"右下哥布林","x":319,"y":407,"r":32,"role":"target"},{"id":"giant1","name":"中央巨人","x":175,"y":241,"r":35,"role":"giant"},{"id":"s1","name":"上盾牌","x":180,"y":162,"r":20,"role":"shield"},{"id":"s2","name":"下盾牌","x":180,"y":324,"r":20,"role":"shield"},{"id":"block","name":"王（現形時勾選）","x":52,"y":407,"r":56,"role":"obstacle"}],"controls":[{"key":"focus","label":"指定目標","persist":false,"options":[["any","依倒數優先"],["gob1","左上哥布林"],["gob2","右下哥布林"]]}]},{"id":"B6b","group":"王一","label":"對王","width":360,"height":447,"bounds":[15,58,345,434],"image":"https://img.gamewith.jp/img/b2e00fe8309167f2de141ca90198d9a0.jpg","kind":"boss","objective":"開降防，爭取砲彈直擊弱點","steps":["持續擊倒遺言怪，先確定王的弱點位置。","優先直擊弱點。走不到時可讓四反後的爆風由附近盾擴散。","能否跳血取決於隊伍、SS、守護獸與剩餘 HP。","若仍有血條則進王二或跳血，否則直接過關。"],"tip":"能否跳血取決於隊伍、SS、守護獸與剩餘 HP。","after":"若仍有血條則進王二或跳血，否則直接過關。","links":[{"label":"台版 呉さん 6:28","url":"https://www.youtube.com/watch?v=2KF4vldXSLQ&t=388s"},{"label":"日版 みんとのゲーム部屋 2:10","url":"https://www.youtube.com/watch?v=bdl0EFg0sX4&t=130s"},{"label":"台版 呉さん 10:00","url":"https://www.youtube.com/watch?v=uKqvoW1hCag&t=600s"},{"label":"日版 わらび餅モンスト 4:15","url":"https://www.youtube.com/watch?v=X1iZIZ7uhGE&t=255s"}],"start":[280,305],"entities":[{"id":"boss","name":"王","x":54,"y":400,"r":60,"role":"target","weak":[54,363,23]},{"id":"giant1","name":"右上巨人","x":230,"y":153,"r":35,"role":"giant"},{"id":"s1","name":"左盾牌","x":158,"y":155,"r":20,"role":"shield"},{"id":"s2","name":"右盾牌","x":238,"y":232,"r":20,"role":"shield"}],"controls":[]},{"id":"B7a","group":"王二","label":"四殭屍","width":360,"height":458,"bounds":[15,66,345,442],"image":"https://img.gamewith.jp/img/e9350b0a05f67847839ed273c0bb9677.png","kind":"zombies","objective":"改走縱向，讓四隻殭屍同回合退場","steps":["清硬梆梆。進場先看右下王是否還擋住砲線。","找左下或右上角附近的折返線，四至七反後在中央比特盾引爆。","道五的橫線不能原樣搬過來。接近角落時，兩面牆的先後要分開驗。","清掉復活組，等共血分身出現。"],"tip":"道五的橫線不能原樣搬過來。接近角落時，兩面牆的先後要分開驗。","after":"清掉復活組，等共血分身出現。","links":[{"label":"台版 呉さん 12:21","url":"https://www.youtube.com/watch?v=uKqvoW1hCag&t=741s"},{"label":"日版 みんとのゲーム部屋 2:24","url":"https://www.youtube.com/watch?v=bdl0EFg0sX4&t=144s"},{"label":"台版 瘋瘋_AER 2:42","url":"https://www.youtube.com/watch?v=oQ_UBeKzDQY&t=162s"},{"label":"日版 わらび餅モンスト 4:52","url":"https://www.youtube.com/watch?v=X1iZIZ7uhGE&t=292s"}],"start":[210,280],"entities":[{"id":"bit","name":"中央比特盾","x":180,"y":254,"r":22,"role":"bit"},{"id":"hard1","name":"左上硬梆梆","x":31,"y":78,"r":25,"role":"hard"},{"id":"hard2","name":"右下硬梆梆","x":326,"y":430,"r":25,"role":"hard"},{"id":"block","name":"王（現形時勾選）","x":314,"y":399,"r":56,"role":"obstacle"},{"id":"z1","name":"殭屍 1","x":265,"y":62,"r":25,"role":"group"},{"id":"z2","name":"殭屍 2","x":265,"y":119,"r":25,"role":"group"},{"id":"z3","name":"殭屍 3","x":96,"y":395,"r":25,"role":"group"},{"id":"z4","name":"殭屍 4","x":96,"y":439,"r":25,"role":"group"}],"controls":[]},{"id":"B7b","group":"王二","label":"共血","width":360,"height":462,"bounds":[15,72,345,448],"image":"https://img.gamewith.jp/img/9f18c4ba242733b34a9d9878a8d862d2.png","kind":"link","objective":"同時利用本體與分身的共血","steps":["擊倒硬梆梆開降防，先看倒數和剩餘血量。","可直打王弱點，或四反後炸中央覆蓋共血目標。","要分開記王本體、分身和 SS 傷害，不能由扣血倒推命中哪個。","視剩餘血條進王三或直接結算。"],"tip":"要分開記王本體、分身和 SS 傷害，不能由扣血倒推命中哪個。","after":"視剩餘血條進王三或直接結算。","links":[{"label":"台版 呉さん 13:07","url":"https://www.youtube.com/watch?v=uKqvoW1hCag&t=787s"},{"label":"日版 みんとのゲーム部屋 2:38","url":"https://www.youtube.com/watch?v=bdl0EFg0sX4&t=158s"},{"label":"台版 瘋瘋_AER 3:04","url":"https://www.youtube.com/watch?v=oQ_UBeKzDQY&t=184s"},{"label":"日版 わらび餅モンスト 5:16","url":"https://www.youtube.com/watch?v=X1iZIZ7uhGE&t=316s"}],"start":[160,177],"entities":[{"id":"boss","name":"王","x":181,"y":408,"r":60,"role":"target","weak":[181,363,24]},{"id":"clone1","name":"左分身","x":31,"y":109,"r":54,"role":"clone","weak":[29,130,21]},{"id":"clone2","name":"右分身","x":321,"y":107,"r":54,"role":"clone","weak":[325,130,21]},{"id":"bit","name":"中央比特盾","x":180,"y":260,"r":22,"role":"bit"},{"id":"hard1","name":"左上硬梆梆","x":151,"y":67,"r":25,"role":"hard"},{"id":"hard2","name":"右上硬梆梆","x":207,"y":67,"r":25,"role":"hard"}],"controls":[]},{"id":"B8a","group":"王三","label":"雙封印","width":360,"height":459,"bounds":[15,69,345,445],"image":"https://img.gamewith.jp/img/883f9bc52537313713c78220bc07f78d.png","kind":"seal","objective":"同手解兩個弱點，清兩隻石像鬼","steps":["本體要碰開兩個封印。速度不足時再考慮合適的 SS。","先試橫向多次反射，四至七反回到中央，兼顧兩端弱點。","這裡比道三多一個封印。第一手還要檢查左下的王是否現形。","確認石像鬼消失並出現哥布林，才切換盤面。"],"tip":"這裡比道三多一個封印。第一手還要檢查左下的王是否現形。","after":"確認石像鬼消失並出現哥布林，才切換盤面。","links":[{"label":"台版 怪物彈珠官方台灣 145:02","url":"https://www.youtube.com/watch?v=pVz9N_Jt6cc&t=8702s"},{"label":"日版 みんとのゲーム部屋 3:05","url":"https://www.youtube.com/watch?v=bdl0EFg0sX4&t=185s"},{"label":"日版 わらび餅モンスト 5:42","url":"https://www.youtube.com/watch?v=X1iZIZ7uhGE&t=342s"}],"start":[305,221],"entities":[{"id":"bit","name":"中央比特盾","x":180,"y":257,"r":22,"role":"bit"},{"id":"g1","name":"左上石像鬼","x":25,"y":157,"r":39,"role":"sealed","weak":[33,164,23]},{"id":"g2","name":"右下石像鬼","x":337,"y":359,"r":39,"role":"sealed","weak":[329,354,23]},{"id":"block","name":"王（現形時勾選）","x":44,"y":401,"r":56,"role":"obstacle"}],"controls":[]},{"id":"B8b","group":"王三","label":"哥布林","width":360,"height":459,"bounds":[15,69,345,445],"image":"https://img.gamewith.jp/img/6d4cf558417b9b9dee73754eade6a780.png","kind":"goblins","objective":"先左後右，直擊優先","steps":["先擊倒巨人，確認這手有降防。","優先直接打左側倒數短的，再瞄另一隻。","盾離目標遠，別照搬道二的借盾解法。延遲使王現形時需重算最先碰到的物體。","兩隻哥布林清完，等王解除透明。"],"tip":"盾離目標遠，別照搬道二的借盾解法。延遲使王現形時需重算最先碰到的物體。","after":"兩隻哥布林清完，等王解除透明。","links":[{"label":"台版 怪物彈珠官方台灣 147:10","url":"https://www.youtube.com/watch?v=pVz9N_Jt6cc&t=8830s"},{"label":"日版 みんとのゲーム部屋 3:29","url":"https://www.youtube.com/watch?v=bdl0EFg0sX4&t=209s"},{"label":"日版 わらび餅モンスト 6:40","url":"https://www.youtube.com/watch?v=X1iZIZ7uhGE&t=400s"}],"start":[213,165],"entities":[{"id":"gob1","name":"左哥布林","x":26,"y":86,"r":32,"role":"target"},{"id":"gob2","name":"右哥布林","x":329,"y":91,"r":32,"role":"target"},{"id":"giant1","name":"下方巨人","x":176,"y":375,"r":35,"role":"giant"},{"id":"s1","name":"左盾牌","x":101,"y":377,"r":20,"role":"shield"},{"id":"s2","name":"右盾牌","x":262,"y":377,"r":20,"role":"shield"}],"controls":[{"key":"focus","label":"指定目標","persist":false,"options":[["any","依倒數優先"],["gob1","左哥布林"],["gob2","右哥布林"]]}]},{"id":"B8c","group":"王三","label":"收尾","width":360,"height":449,"bounds":[15,60,345,436],"image":"https://img.gamewith.jp/img/4b13a098d76da8028d3d999550e96232.jpeg","kind":"boss","objective":"降防後集中打王弱點","steps":["這一手先開降防，核對王的即死倒數與剩血。","高血量以四反後直中弱點為主，殘血可比較較短的直擊路。","三反收尾有實例。殘血的結果不能套到滿血。","看到 STAGE CLEAR 再記通關。"],"tip":"三反收尾有實例。殘血的結果不能套到滿血。","after":"看到 STAGE CLEAR 再記通關。","links":[{"label":"台版 怪物彈珠官方台灣 151:25","url":"https://www.youtube.com/watch?v=pVz9N_Jt6cc&t=9085s"},{"label":"日版 みんとのゲーム部屋 3:46","url":"https://www.youtube.com/watch?v=bdl0EFg0sX4&t=226s"},{"label":"日版 わらび餅モンスト 7:40","url":"https://www.youtube.com/watch?v=X1iZIZ7uhGE&t=460s"}],"start":[267,158],"entities":[{"id":"boss","name":"王","x":183,"y":89,"r":63,"role":"target","weak":[215,96,23]},{"id":"giant1","name":"下方巨人","x":176,"y":368,"r":35,"role":"giant"},{"id":"s1","name":"左盾牌","x":102,"y":368,"r":20,"role":"shield"},{"id":"s2","name":"右盾牌","x":261,"y":368,"r":20,"role":"shield"}],"controls":[]}]}</script>
+  <script>/* Abpisher. Normalized screenshot coordinates. Effective radii include the ball.
+   Board positions, movement and blast reach are estimates for a normal shot. */
+(function(root){
+'use strict';
+const wallName={left:'左',right:'右',top:'上',bottom:'下'};
+const clampAngle=a=>Math.round((a%360+360)%360*10)/10;
+const delta=(a,b)=>Math.abs((a-b+540)%360-180);
+const sector=a=>Math.round(a/45)%8;
+const travel={short:1080,standard:1830,long:2420,boost:3020};
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function objects(p,v){
+  return p.entities.map(o=>p.kind==='clown'&&o.id==='boss'&&v.side==='left'?
+    {...o,x:p.width-o.x,weak:[p.width-o.weak[0],o.weak[1],o.weak[2]]}:o)
+}
+function circle(x,y,u,v,e){
+  const a=e.x-x,b=e.y-y,d=a*u+b*v,g=e.r*e.r-(a*v-b*u)**2;
+  if(d<0||g<0)return Infinity;
+  const t=d-Math.sqrt(g);
+  // A starting overlap is not evidence of a new contact. Only count a subsequent re-entry.
+  return t<-.001?Infinity:Math.max(t,0)
+}
+function trace(p,s,angle,obs,cannon,removed=new Set()){
+  const rad=angle*Math.PI/180;let u=Math.cos(rad),v=-Math.sin(rad),x=s.ball.x,y=s.ball.y;
+  const [l,t,r,b]=s.bounds,points=[{x,y}],events=[],walls=[],seals=new Set(),reflect=s.values.shot!=='pierce';
+  let budget=travel[s.values.distance]||travel.standard,hit=null,weak=false,corner=false,travelled=0,drop=false;
+  function event(type,text,entity=null,key=false){
+    const point={x,y};points.push(point);events.push({type,text,point,key,id:entity?.id,travelled})
+  }
+  for(let k=0;k<52;k++){
+    const tx=Math.abs(u)<1e-9?Infinity:Math.max(0,((u>0?r:l)-x)/u);
+    const ty=Math.abs(v)<1e-9?Infinity:Math.max(0,((v>0?b:t)-y)/v);
+    let len=Math.min(tx,ty),obj=null;
+    for(const o of obs){
+      if(removed.has(o.id))continue;
+      const n=circle(x,y,u,v,o);
+      if(n<len){len=n;obj=o}
+    }
+    if(!cannon&&len>budget){points.push({x:x+u*budget,y:y+v*budget});travelled+=budget;budget=0;break}
+    x+=u*len;y+=v*len;travelled+=len;budget-=len;
+    if(!obj){
+      const same=Math.abs(tx-ty)<1e-6;
+      if(Math.abs(tx-ty)<2)corner=true;
+      const sides=same?[u>0?'right':'left',v>0?'bottom':'top']:[tx<ty?(u>0?'right':'left'):(v>0?'bottom':'top')];
+      for(const side of sides){
+        if(cannon&&walls.length===7){drop=true;event('exit','第八次碰牆，砲彈穿出');break}
+        walls.push(side);event('wall:'+side,'反彈 · '+wallName[side]+'牆'+(same?'（角落先後未定）':''));
+        if(side==='left'||side==='right')u=-u;else v=-v
+      }
+      if(drop)break;
+      if(!cannon)budget*=.988;
+    }else{
+      const o=obj,kind=o.role;
+      // Assess aim against the near half of the target, allowing penetration only for pierce.
+      let aimed=false;
+      if(o.weak){
+        const [wx,wy,wr]=o.weak;
+        const depth=Math.max(0,(o.x-x)*u+(o.y-y)*v);
+        const m=Math.min((!cannon&&!reflect)?Math.min(depth*2,budget):depth,Math.max(0,(wx-x)*u+(wy-y)*v));
+        aimed=Math.hypot(x+m*u-wx,y+m*v-wy)<=wr;
+      }
+      if(cannon){
+        hit=o;weak=aimed;event('hit:'+o.id,'首碰 '+o.name+(weak?' · 朝弱點':'')+'，在此引爆',o,true);break
+      }
+      const open=aimed&&(kind==='sealed'||p.kind==='clown'&&kind==='target');
+      if(open)seals.add(o.id);
+      const clear=(kind==='hard'&&reflect)||kind==='giant'||kind==='shield';
+      const suffix=open?' · 預估解封':clear?(kind==='shield'?' · 假設破盾':' · 假設擊倒降防'):kind==='hard'?' · 貫通受阻':'';
+      event('touch:'+o.id,'碰 '+o.name+suffix,o,true);
+      if(clear)removed.add(o.id);
+      if(reflect){
+        const nx=(x-o.x)/o.r,ny=(y-o.y)/o.r,dot=u*nx+v*ny;
+        u-=2*dot*nx;v-=2*dot*ny;
+        const norm=Math.hypot(u,v);u/=norm;v/=norm
+      }
+      budget*=kind==='hard'&&!reflect ? .18 : reflect ? .87 : .68
+    }
+    if(!cannon&&budget<.02)break;
+    x+=u*.012;y+=v*.012;
+  }
+  return {points,events,hit,walls,seals,removed,weak,corner,travelled,drop}
+}
+function prepare(p,s){
+  const obs=objects(p,s.values).filter(e=>s.shown.includes(e.id));
+  const targets=obs.filter(e=>e.role==='target'&&(!s.values.focus||s.values.focus==='any'||e.id===s.values.focus));
+  const group=obs.filter(e=>['sealed','group'].includes(e.role)),multi=['zombies','seal'].includes(p.kind);
+  const needDown=p.kind!=='seal';
+  const down=obs.filter(o=>o.role==='hard'||o.role==='giant');
+  const locks=obs.filter(e=>e.role==='sealed'||p.kind==='clown'&&e.role==='target');
+  const overlap=obs.filter(e=>dist(s.ball,e)<e.r-.01);
+  return {obs,targets,group,multi,needDown,down,locks,overlap}
+}
+function simulate(p,s,angle,ctx=prepare(p,s)){
+  const {obs,targets,group,multi,needDown,down,locks}=ctx;
+  const body=trace(p,s,angle,obs,false);
+  const first=body.events[0]?.type||'none',wall=first.startsWith('wall:');
+  if(s.entry!=='any'&&!(s.entry==='direct'&&first.startsWith('touch:')||s.entry==='bank'&&wall||first==='wall:'+s.entry))return null;
+  const gun=trace(p,s,angle,obs,true,body.removed),h=gun.hit;if(!h)return null;
+  const count=gun.walls.length,max=count>=4;
+  const debuff=down.some(e=>body.removed.has(e.id)),unopened=locks.filter(o=>!body.seals.has(o.id));
+  const dmg=debuff||!needDown,center=h.role==='bit',direct=targets.includes(h)||p.kind==='link'&&h.role==='clone';
+  const reach=[56,87,121,161,242][Math.min(4,count)],end=gun.events.at(-1).point;
+  const close=e=>Math.hypot(end.x-(e.weak?.[0]??e.x),end.y-(e.weak?.[1]??e.y))<=reach+(e.weak?0:e.r*.35);
+  const affected=(multi?group:targets).filter(close);
+  const splash=!multi&&!direct&&affected.length>0;
+  const scoreLink=p.kind==='link'&&center&&max&&affected.length>0;
+  const isGroupHit=multi&&center&&max&&affected.length===group.length;
+  const location=multi?isGroupHit:direct||splash;
+  const focus=targets.find(o=>o===h)||affected[0]||targets[0];
+  const needsWeak=direct&&h.weak&&!gun.weak;
+  const enough=multi?max:max||s.values.plan==='finish'&&direct;
+  const reverse=p.kind==='clown'&&debuff&&!unopened.length&&
+    body.events.findIndex(a=>a.text.includes('預估解封'))<body.events.findIndex(a=>a.id?.startsWith('hard'));
+  const ok=Boolean(location&&dmg&&!unopened.length&&enough&&!needsWeak&&!reverse&&!gun.corner&&!body.corner&&!ctx.overlap.length);
+  let score=ok?500:0;
+  score+=multi?(center?180:0)+(isGroupHit?180:0)+affected.length*14:
+    (direct?162:scoreLink?151:splash?92:0)+(gun.weak?70:0)+(focus===targets[0]?14:0);
+  score+=(dmg?110:0)+body.seals.size*95+(max?68:count*9)-count*2;
+  if(s.values.plan==='finish'&&direct&&!multi)score+=Math.max(0,4-count)*21;
+  score-=gun.corner?28:0;score-=body.corner?17:0;
+  score-=body.events.length*.5;
+  const partial=multi?center||affected.length||body.seals.size||debuff:location||debuff||body.seals.size;
+  if(!ok&&!partial)return null;
+  const tag=gun.walls.join(',')+'|'+h.id+'|'+[...body.seals].join(',')+'|'+Number(debuff)+'|'+Number(gun.weak);
+  return {angle,ok,score,body,gun,tag,count,center,direct,splash,location,focus,unopened,dmg,affected,needsWeak,enough,first,reverse}
+}
+function describe(r,p,s,ctx){
+  const {body,gun,count}=r,h=gun.hit;
+  const asks=[];
+  if(ctx.needDown&&!r.dmg)asks.push(s.values.shot==='pierce'&&ctx.down.some(e=>e.role==='hard')?'貫通不假設能清硬梆梆':'未觸發降防');
+  if(r.unopened.length)asks.push('未解封'+r.unopened.map(e=>e.name).join('、'));
+  if(ctx.multi&&!r.center)asks.push('未到中央比特盾');
+  if(ctx.multi&&r.affected.length<ctx.group.length)asks.push('爆風未覆蓋全組');
+  if(!ctx.multi&&!r.location)asks.push('砲彈被其他物件擋下');
+  if(r.needsWeak)asks.push('未對準弱點');
+  if(r.reverse)asks.push('先解封再降防，與建議順序不同');
+  if(!r.enough)asks.push('未達四反');
+  if(ctx.overlap.length)asks.push('起點落在估計碰撞區內，請確認物件仍在場');
+  if(gun.corner||body.corner)asks.push('近牆角，反彈先後不穩');
+  const first=body.events[0];
+  const prep=!first?'本體未碰敵':first.type.startsWith('wall:')?'先撞'+wallName[first.type.slice(5)]+'牆':'先'+first.text.split(' · ')[0].replace('碰 ','碰');
+  const next=r.splash?'借'+h.name+'爆風波及'+r.focus.name:'瞄準'+h.name+(gun.weak?'弱點':'');
+  const order=gun.walls.map(side=>wallName[side]).join(' → ')||'直接命中';
+  const summary=asks.length?asks.join('、'):ctx.multi?'估計覆蓋整組 '+ctx.group.length+' 體，仍需確認同手擊殺。':count<4?'低反彈收尾候選，請確認殘血及火力。':'符合估計的出手條件，尚未計算實際傷害。';
+  const actions=body.events.filter(e=>e.text.includes('解封')||e.text.includes('假設')).map(e=>e.text.replace('碰 ','').replace(' · 假設擊倒降防','降防').replace(' · 預估解封','解封').replace(' · 假設破盾','破壞'));
+  return {angle:r.angle,ok:r.ok,title:(r.first.startsWith('wall:')?'先撞'+wallName[r.first.slice(5)]+'牆':'先碰敵'),
+    status:r.ok?(count<4?'收尾候選':'條件符合 · 估算'):'部分路線',
+    detail:count+' 反 · '+h.name+(r.ok?'':'（部分）'),action:prep+'，砲彈'+next+'。',summary,
+    risk:(r.stability<2?'角度敏感。':'')+(r.splash||ctx.multi?'爆風範圍尚未校準。':'')+'假設能處理碰到的遺言怪和盾牌。未模擬 SS、友情、傳送與實際傷害。',
+    layers:[
+      {name:'本體',color:'#59f5f2',dashed:true,caption:actions.join(' → ')||'移動順序估算',points:body.points,events:body.events},
+      {name:'加農砲',color:'#ffe17a',caption:order+' · '+count+' 反'+(count>=4?'，已達最大範圍':''),points:gun.points,events:gun.events}
+    ]}
+}
+function recommend(p,s){
+  const ctx=prepare(p,s);
+  const none=notice=>({routes:[],notice});
+  if(ctx.multi&&!ctx.group.length||!ctx.multi&&!ctx.targets.length)return none('指定目標已不在場。請改選其他目標或下一階段。');
+  if(ctx.multi&&!ctx.obs.some(e=>e.role==='bit'))return none('中央比特盾不在場，請核對盤面或切換階段。');
+  const pool=[],visited=new Set();
+  const test=a=>{
+    const angle=clampAngle(a);
+    if(visited.has(angle)||s.sector!=='any'&&sector(angle)!==+s.sector)return;
+    visited.add(angle);const item=simulate(p,s,angle,ctx);if(item)pool.push(item)
+  };
+  for(let i=0;i<1440;i++)test(i/4);
+  pool.sort((a,b)=>b.score-a.score);
+  for(const r of pool.slice(0,40))for(const a of [-.2,-.1,.1,.2])test(r.angle+a);
+  pool.sort((a,b)=>b.score-a.score);
+  if(!pool.length)return none('目前條件找不到可用路線，請檢查剩餘物件或清除篩選。');
+  const shortlist=[],sectors=new Map();
+  for(const r of pool){
+    const key=sector(r.angle);
+    if((sectors.get(key)||0)>=35)continue;
+    sectors.set(key,(sectors.get(key)||0)+1);
+    r.stability=0;
+    for(const offset of [-.4,.4,-.9,.9]){
+      const alt=simulate(p,s,clampAngle(r.angle+offset),ctx);
+      if(alt&&alt.ok===r.ok&&alt.tag===r.tag)r.stability++
+    }
+    r.score+=r.stability*10;shortlist.push(r);
+  }
+  shortlist.sort((a,b)=>b.score-a.score);
+  const picks=[];
+  for(const diverse of [true,false]){
+    for(const r of shortlist){
+      if(picks.length>=4)break;
+      if(picks.some(v=>delta(r.angle,v.angle)<3||diverse&&sector(r.angle)===sector(v.angle)||v.tag===r.tag&&delta(r.angle,v.angle)<14))continue;
+      if(diverse&&!r.ok&&shortlist.some(v=>v.ok))continue;
+      picks.push(r)
+    }
+  }
+  return {routes:picks.map(r=>describe(r,p,s,ctx))}
+}
+const api={recommend,objects,simulate,trace};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;
+else root.QuestModel=api
+})(globalThis);
+</script>
+  <script>(()=>{
+'use strict';
+const $=id=>document.getElementById(id), data=JSON.parse($('quest-data').textContent);
+const model=window.QuestModel, overlay=$('overlay'), image=$('reference');
+const entities=()=>model.objects?model.objects(phase,values):phase.entities;
+function make(tag,text,cls){const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el}
+function button(title,fn,pressed,cls='button'){const el=make('button',title,cls);el.type='button';el.onclick=fn;el.setAttribute('aria-pressed',String(pressed));return el}
+function links(id,items){$(id).replaceChildren(...items.map(({label,url})=>{
+  const a=make('a',label+' ↗');if(/^https:\/\//.test(url)){a.href=url;a.target='_blank';a.rel='noopener noreferrer'}return a
+}))}
+function option(s,values,selected){s.replaceChildren(...values.map(([id,t])=>new Option(t,id)));if(values.some(([id])=>id===selected))s.value=selected}
+const groups=[...new Set(data.phases.map(p=>p.group))];
+const key=make('div',null,'route-key');$('route-choices').before(key);
+const quick=make('div',null,'quick-hint');$('mode-hint').parentElement.after(quick);
+const sector=a=>Math.round(((a%360)+360)%360/45)%8;
+const dirs=['右','右上','上','左上','左','左下','下','右下'],arrow=a=>['→','↗','↑','↖','←','↙','↓','↘'][sector(a)];
+let phase,ball,routes=[],index=0,layer=-1,bounds,focus,shown,values={},notice='';
+$('title').textContent=data.title;$('subtitle').textContent=data.subtitle;
+$('warning').textContent=data.warning;links('credit',data.sources||[]);
+$('credit').append('Monster Strike © MIXI');
+function activate(id){
+  phase=data.phases.find(p=>p.id===id)||data.phases[0];
+  const p=phase, prev=values; values={};ball=null;focus=null;layer=-1;bounds=p.bounds.slice();shown=new Set(p.entities.filter(e=>e.on!==false).map(e=>e.id));
+  $('entry').value=$('sector').value='any';
+  $('boards').replaceChildren(...groups.map((g,i)=>{
+    const el=button(g,()=>activate(data.phases.find(a=>a.group===g).id),g===p.group,'board-tab');el.dataset.board=i+1;return el
+  }));
+  $('battle-label').textContent='BATTLE '+String(groups.indexOf(p.group)+1).padStart(2,'0');
+  $('board-title').textContent=p.group;
+  const list=data.phases.filter(a=>a.group===p.group);
+  option($('phase'),list.map(a=>[a.id,a.label]),p.id); $('phase').disabled=list.length===1;
+  $('objective').textContent=p.objective;$('phase-tip').textContent=p.tip||p.objective;
+  $('steps').replaceChildren(...p.steps.map(s=>make('li',s)));
+  links('references',p.links||[]);
+  $('controls').replaceChildren(...[...(data.controls||[]),...(p.controls||[])].map(c=>{
+    const label=make('label',c.label),s=make('select');s.id='setting-'+c.key;
+    option(s,c.options,c.persist?prev[c.key]:undefined);values[c.key]=s.value;
+    s.onchange=()=>{values[c.key]=s.value;calculate()};label.append(s);return label
+  }));
+  $('live-list').replaceChildren(...p.entities.map(e=>{
+    const l=make('label',null,'live-option'),i=make('input');i.type='checkbox';i.checked=shown.has(e.id);i.value=e.id;
+    i.onchange=()=>{if(i.checked)shown.add(e.id);else shown.delete(e.id);drawBase();calculate()};
+    l.append(i,e.name);return l
+  }));
+  $('presence').hidden=!p.entities.length;
+  $('playfield').style.aspectRatio=p.width+'/'+p.height;
+  $('image-message').hidden=false;$('image-message').textContent='載入盤面中';image.hidden=true;
+  $('fallback').hidden=false;drawBase();
+  image.onload=()=>{if(phase!==p)return;image.hidden=false;$('fallback').hidden=true;$('image-message').hidden=true};
+  image.onerror=()=>{image.hidden=true;$('fallback').hidden=false;$('image-message').hidden=false;$('image-message').textContent='原圖無法載入，顯示估計位置圖';drawBase()};
+  image.alt=p.group+' · '+p.label+' 攻略盤面';image.src=p.image;$('image-link').href=p.image;
+  if(image.complete&&image.naturalWidth)image.onload();
+  buildBounds();calculate();
+}
+function limits(b){const [l,t,r,d]=bounds;return {x:Math.max(l,Math.min(r,b.x)),y:Math.max(t,Math.min(d,b.y))}}
+function buildBounds(){
+  $('bounds-message').textContent='';
+  $('bounds-fields').replaceChildren(...bounds.map((v,j)=>{
+    const l=make('label',['左','上','右','下'][j]),i=make('input');i.type='number';i.min=0;i.max=j%2?phase.height:phase.width;i.value=v;
+    i.onchange=()=>{
+      const b=bounds.slice();b[j]=i.valueAsNumber;
+      if(!Number.isFinite(b[j])||!i.checkValidity()||b[2]-b[0]<phase.width*.5||b[3]-b[1]<phase.height*.5){
+        $('bounds-message').textContent='請檢查反彈線的位置，已保留原設定。';i.value=bounds[j];return
+      }
+      $('bounds-message').textContent='';bounds=b;if(ball)ball=limits(ball);calculate()
+    };l.append(i);return l
+  }))
+}
+function calculate(){
+  index=0;focus=null;notice='';drawBase();
+  const entry=$('entry').value,sec=$('sector').value;
+  $('clear-filters').disabled=entry==='any'&&sec==='any';
+  $('position-label').textContent=ball?'X '+Math.round(ball.x)+' · Y '+Math.round(ball.y):'尚未放置彈珠';
+  $('mode-hint').textContent=ball?'再點一下可移動彈珠':'點一下彈珠現在的位置';
+  if(ball){
+    const answer=model.recommend(phase,{ball,bounds,entry,sector:sec,shown:[...shown],values:{...values}});
+    routes=answer.routes;notice=answer.notice||''
+  }else routes=[];
+  const choices=$('route-choices');choices.hidden=!routes.length;
+  choices.replaceChildren(...routes.map((r,i)=>{
+    const btn=button('',()=>{index=i;present()},i===0,'choice');btn.dataset.kind=r.ok?'match':'partial';
+    btn.append(make('span',arrow(r.angle),'vector'),make('strong',r.angle+'° '+r.title),make('small',r.detail));
+    btn.setAttribute('aria-label','路線 '+(i+1)+' '+r.angle+'° '+r.title+' '+r.detail);
+    return btn
+  }));
+  present()
+}
+function present(){
+  const r=routes[index],res=$('result'),status=$('status');res.replaceChildren();key.replaceChildren();key.hidden=true;
+  quick.hidden=!ball;quick.dataset.kind=r?.ok?'match':'partial';quick.replaceChildren();
+  [...$('route-choices').children].forEach((e,i)=>e.setAttribute('aria-pressed',String(i===index)));
+  if(!r){
+    status.textContent=ball?'沒有合適路線':'等你點位置';status.dataset.kind=ball?'partial':'idle';
+    if(ball)quick.textContent=notice||'目前沒有候選，請調整篩選或盤面。';
+    res.append(make('p',ball?(notice||'目前篩選和盤面沒有可用候選。請核對在場物件或放寬篩選。'):phase.objective,'intro'));
+    if(!ball)res.append(make('p','點擊盤面上的角色中心，或先按「試用起點」。','direction-line'));
+    draw();return
+  }
+  if(layer>=r.layers.length)layer=-1;
+  if(r.layers.length>1){
+    key.hidden=false;
+    ['全部提示',...r.layers.map(l=>l.name)].forEach((text,i)=>{
+      const b=button(text,()=>{layer=i-1;present()},layer===i-1);
+      if(i)b.style.borderBottom='3px solid '+r.layers[i-1].color;
+      key.append(b)
+    })
+  }
+  status.dataset.kind=r.ok?'match':'partial';status.textContent=r.status;
+  quick.append(make('strong',arrow(r.angle)+' '+r.angle+'° · 朝'+dirs[sector(r.angle+180)]+'拉'),make('span',r.status));
+  quick.append(make('div',r.ok?r.action:r.summary));
+  const lead=make('div',null,'result-lead'),dial=make('div',null,'angle-dial'),ar=make('span','➜','angle-arrow');
+  ar.style.transform='rotate('+(-r.angle)+'deg)';dial.append(ar);
+  const txt=make('div');txt.append(make('div',r.angle+'°','angle'),make('div',dirs[sector(r.angle)]+'發射 · '+r.title,'angle-label'));
+  lead.append(dial,txt);res.append(lead,make('p','手指朝'+dirs[sector(r.angle+180)]+'拉（'+Math.round((r.angle+180)%360*10)/10+'°），再放開。右方為 0°，上方為 90°。','direction-line'));
+  res.append(make('p',r.action,'next-line'));
+  const goal=make('p',r.summary,'finish-line');goal.dataset.kind=status.dataset.kind;res.append(goal);
+  for(const [i,l] of r.layers.entries()){
+    if(layer!==-1&&i!==layer)continue;
+    const list=make('ol',null,'route-list');
+    res.append(make('p',l.name+' · '+l.caption,'direction-line'));
+    l.events.forEach((e,n)=>{const item=make('li');item.append(make('span',n+1,'event-id'),make('span',e.text));list.append(item)});
+    res.append(list)
+  }
+  if(r.risk)res.append(make('p',r.risk,'risk-note'));
+  res.append(make('p',phase.after,'fine-print'));draw()
+}
+function context(c){
+  const ratio=Math.max(1,window.devicePixelRatio||1),w=phase.width,h=phase.height;
+  c.width=Math.ceil((overlay.clientWidth||w)*ratio);c.height=Math.ceil((overlay.clientHeight||h)*ratio);
+  const x=c.getContext('2d');x.setTransform(c.width/w,0,0,c.height/h,0,0);x.lineJoin=x.lineCap='round';
+  return x
+}
+function ring(ctx,x,y,r,color,w,fill){
+  ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);if(fill){ctx.fillStyle=fill;ctx.fill()}
+  ctx.lineWidth=w;ctx.strokeStyle=color;ctx.stroke()
+}
+function drawBase(){
+  if(!phase||$('fallback').hidden)return;
+  const ctx=context($('fallback'));ctx.font='bold 11px sans-serif';ctx.textAlign='center';
+  for(const e of entities().filter(e=>shown.has(e.id))){
+    ring(ctx,e.x,e.y,e.r,'#d4ad70',1,'#ffffff13');ctx.fillStyle='#fff';
+    ctx.fillText(e.name,Math.max(32,Math.min(phase.width-32,e.x)),Math.min(phase.height-5,e.y+4),68)
+  }
+}
+function draw(){
+  if(!phase)return;
+  const ctx=context(overlay),[left,top,right,bottom]=bounds;
+  const poly=(pts,col,w,dash=[])=>{
+    if(!pts.length)return;ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=col;ctx.lineWidth=w;
+    pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.setLineDash([])
+  };
+  ctx.setLineDash([3,5]);ctx.strokeStyle='#fff8dfc4';ctx.strokeRect(left,top,right-left,bottom-top);ctx.setLineDash([]);
+  for(const e of entities().filter(e=>shown.has(e.id))){
+    if($('geometry').open){ring(ctx,e.x,e.y,e.r,'#ffcb81',1,'#ffd47626');if(e.weak)ring(ctx,e.weak[0],e.weak[1],e.weak[2],'#fff377',1.4)}
+    ring(ctx,e.x,e.y,2.4,'#182526',.8,'#ffcd72')
+  }
+  const r=routes[index];
+  if(r){
+    r.layers.forEach((l,i)=>{
+      if(layer!==-1&&layer!==i)return;
+      const dash=l.dashed?[6,5]:[];
+      poly(l.points,'#112026b8',4.7,dash);poly(l.points,l.color,2.35,dash);
+      let n=0;
+      for(const e of l.events){
+        n++;if(!e.point||(!e.key&&layer===-1&&l.dashed))continue;
+        ring(ctx,e.point.x,e.point.y,6.7,l.color,1.25,'#1c2d34');ctx.fillStyle='white';ctx.textBaseline='middle';ctx.textAlign='center';
+        ctx.font='bold 9px monospace';ctx.fillText(String(n),e.point.x,e.point.y)
+      }
+    });
+    const a=-r.angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+    const pt=(u,v=0)=>({x:ball.x+u*c-v*s,y:ball.y+u*s+v*c});
+    const source=[ball,pt(45),pt(36,5),pt(45),pt(36,-5)];poly(source,'#102121',5);poly(source,'#ffad46',3);
+    poly([ball,pt(-30)],'#fffbe5',2,[3,4])
+  }
+  const b=focus||ball;
+  if(b){const radius=phase.width*26/360;ring(ctx,b.x,b.y,radius,'#14202dce',4.4);ring(ctx,b.x,b.y,radius,'#52fff2',2.15,'#36f6de28');ring(ctx,b.x,b.y,2.85,'#102332',1.4,'#fffdb4')}
+}
+function place(b){ball=limits(b);calculate()}
+overlay.onclick=e=>{const r=overlay.getBoundingClientRect();place({x:(e.clientX-r.left)*phase.width/r.width,y:(e.clientY-r.top)*phase.height/r.height})};
+overlay.onkeydown=e=>{
+  if(e.key==='Enter'){place(focus||ball||{x:phase.start[0],y:phase.start[1]});return}
+  const v={ArrowDown:[0,1],ArrowUp:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!v)return;
+  e.preventDefault();const b=focus||ball||{x:phase.start[0],y:phase.start[1]},step=e.shiftKey?5:1;
+  focus=limits({x:b.x+step*v[0],y:b.y+step*v[1]});draw()
+};
+overlay.onblur=()=>{focus=null;draw()};
+$('try-position').onclick=()=>place({x:phase.start[0],y:phase.start[1]});
+$('phase').onchange=e=>activate(e.target.value);
+$('opacity').oninput=()=>{overlay.style.opacity=Number($('opacity').value)/100;$('opacity-value').textContent=$('opacity').value+'%'};
+$('opacity').oninput();$('geometry').ontoggle=draw;
+$('reset-geometry').onclick=()=>{bounds=phase.bounds.slice();if(ball)ball=limits(ball);buildBounds();calculate()};
+$('entry').onchange=$('sector').onchange=calculate;
+$('clear-filters').onclick=()=>{$('entry').value=$('sector').value='any';calculate()};
+new ResizeObserver(()=>{drawBase();draw()}).observe($('playfield'));
+activate(data.phases[0].id)
+})();
+</script>
+</body></html>
+

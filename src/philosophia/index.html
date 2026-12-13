@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>光滅絕路線助手</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="stages.js" defer></script>
+  <script src="boards-early.js" defer></script>
+  <script src="boards-late.js" defer></script>
+  <script src="engine.js" defer></script>
+  <script src="stage-calibration.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <div class="workspace-title">
+      <div>
+        <h1>光滅絕</h1>
+        <p>菲洛索菲亞 <span aria-hidden="true">/</span> 滅國的大法官</p>
+      </div>
+      <div class="workflow" aria-label="操作順序"><span>選擇階段</span><span>點彈珠</span><span>看打法</span></div>
+    </div>
+
+    <nav class="board-nav" id="boards" aria-label="關卡盤面"></nav>
+
+    <div class="workspace">
+      <section class="panel board-panel" aria-labelledby="board-title">
+        <div class="panel-head board-head">
+          <div><span class="meta-label" id="battle-label"></span><h2 id="board-title">盤面</h2></div>
+          <label class="phase-label" for="phase">階段<select id="phase"></select></label>
+        </div>
+        <div class="playfield-wrap">
+          <div class="playfield" id="playfield">
+            <img id="reference" referrerpolicy="no-referrer" alt="GameWith 攻略盤面">
+            <canvas id="overlay" tabindex="0" role="application" aria-label="盤面，點擊放置彈珠。可用方向鍵移動，Enter 確認。"></canvas>
+            <span id="image-message" class="image-message" hidden></span>
+          </div>
+        </div>
+        <div class="board-footer">
+          <span id="mode-hint">點一下彈珠現在的位置</span>
+          <button type="button" class="text-button" id="try-position">試用起點</button>
+          <a id="image-link" class="text-button" target="_blank" rel="noopener">原圖 ↗</a>
+        </div>
+        <div class="route-filters">
+          <label for="entry">起手方式<select id="entry">
+            <option value="any">全部走法</option><option value="direct">先碰敵</option><option value="bank">先撞牆反彈</option>
+            <option value="top">先撞上壁</option><option value="bottom">先撞下壁</option>
+            <option value="left">先撞左壁</option><option value="right">先撞右壁</option>
+          </select></label>
+          <label for="sector">發射方向<select id="sector"><option value="any">全方向</option>
+            <option value="0">→ 右</option><option value="1">↗ 右上</option><option value="2">↑ 上</option><option value="3">↖ 左上</option>
+            <option value="4">← 左</option><option value="5">↙ 左下</option><option value="6">↓ 下</option><option value="7">↘ 右下</option>
+          </select></label>
+          <button type="button" id="clear-filters" class="text-button">清除篩選</button>
+        </div>
+        <div id="route-choices" class="choices" aria-label="比較路線" role="group" hidden></div>
+      </section>
+
+      <div class="right-column">
+        <section class="panel settings-panel" aria-labelledby="settings-title">
+          <div class="panel-head compact"><h2 id="settings-title">這手的狀態</h2><span id="position-label" class="meta-label">尚未放置彈珠</span></div>
+          <div class="settings-grid">
+            <label for="mines">角色目前持雷<select id="mines"><option value="">未知</option><option value="0">0 顆</option><option value="1">1 顆</option><option value="2">2 顆</option><option value="3">3 顆</option><option value="4">4 顆</option></select></label>
+            <label for="shot-mode">角色類型<select id="shot-mode"><option value="pierce">貫通</option><option value="reflect">反射</option></select></label>
+            <label for="distance">預估移動距離<select id="distance"><option value="video">影片校準 · 一般</option><option value="videoFast">影片校準 · 較快</option><option value="short">短程</option><option value="conservative">保守（舊版中程）</option><option value="standard" selected>標準（加長）</option><option value="long">長程</option><option value="boost">加速長程（試算）</option></select></label>
+            <label id="plan-label" hidden>打法<select id="plan"></select></label>
+            <label id="focus-label" hidden><span id="focus-title">指定目標</span><select id="focus-target"></select></label>
+          </div>
+          <div id="phase-tip" class="phase-tip" hidden></div>
+          <details id="presence" class="editor" hidden>
+            <summary>核對場上剩餘敵人與地雷</summary>
+            <p class="geometry-note">勾選還在場的物件，取消已消失的物件。請以復活後畫面為準。</p>
+            <div id="live-list" class="live-list"></div>
+          </details>
+          <details id="geometry" class="editor geometry-editor">
+            <summary>反彈線與充能壁</summary>
+            <label class="opacity-control" for="opacity">提示濃度
+              <input type="range" id="opacity" min="0" max="70" step="5" value="50" aria-label="提示線與彈珠的不透明度">
+              <output for="opacity" id="opacity-value">50%</output>
+            </label>
+            <p class="geometry-note" id="geometry-note"></p>
+            <div class="bounds-fields" id="bounds-fields"></div>
+            <div id="charge-fields" class="charge-fields" hidden></div>
+            <p id="bounds-message" class="geometry-note" role="status"></p>
+            <button type="button" class="text-button geometry-reset" id="reset-geometry">還原盤面設定</button>
+          </details>
+        </section>
+
+        <section class="panel result-panel" aria-labelledby="result-title">
+          <div class="panel-head compact">
+            <h2 id="result-title">出手建議</h2>
+            <div class="result-actions">
+              <span class="status" id="status" aria-live="polite">等你點位置</span>
+            </div>
+          </div>
+          <div id="result" class="result-content"></div>
+        </section>
+
+        <details class="panel phase-guide" id="phase-guide">
+          <summary id="objective-heading">這一階段怎麼打</summary>
+          <div class="guide-content"><p id="objective"></p><ol id="steps"></ol><div id="references" class="references"></div></div>
+        </details>
+      </div>
+    </div>
+    <footer class="site-footer"><span>攻略圖來源 <a href="https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/586063" target="_blank" rel="noopener">GameWith ↗</a> · <a href="https://forum.gamer.com.tw/C.php?bsn=25052&amp;snA=97077" target="_blank" rel="noopener">巴哈 JW 攻略 ↗</a> · Monster Strike © MIXI</span><span>虛線標示球心反彈線。碰撞外形與觸發範圍仍是估算。</span></footer>
+    <p id="announcement" class="sr-only" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,109 @@
+{
+  "examples": 13,
+  "comparisons": 65,
+  "partialOnly": 11,
+  "sectors": [
+    12,
+    7,
+    9,
+    2,
+    12,
+    8,
+    8,
+    7
+  ],
+  "replay": [
+    {
+      "id": "t5a",
+      "first": 14,
+      "last": 23,
+      "ball": {
+        "x": 187.32203389830508,
+        "y": 199.98305084745763
+      },
+      "angle": 17.056965576617063,
+      "expected": [
+        "wall:right",
+        "wall:top",
+        "wall:left",
+        "wall:right",
+        "blast:center"
+      ],
+      "simulated": {
+        "walls": [
+          "right",
+          "top",
+          "left",
+          "right"
+        ],
+        "firstObject": "bit"
+      },
+      "deltaMinusHalf": {
+        "walls": [
+          "right",
+          "top",
+          "left",
+          "right"
+        ],
+        "firstObject": "bit"
+      },
+      "deltaPlusHalf": {
+        "walls": [
+          "right",
+          "top",
+          "left",
+          "right"
+        ],
+        "firstObject": "bit"
+      }
+    },
+    {
+      "id": "j5a",
+      "first": 16,
+      "last": 19,
+      "ball": {
+        "x": 101.40845070422536,
+        "y": 248.83098591549296
+      },
+      "angle": 164.29136217098426,
+      "expected": [
+        "wall:left",
+        "wall:right",
+        "wall:top",
+        "wall:left",
+        "wall:right",
+        "blast:center"
+      ],
+      "simulated": {
+        "walls": [
+          "left",
+          "right",
+          "top",
+          "left",
+          "right"
+        ],
+        "firstObject": "bit"
+      },
+      "deltaMinusHalf": {
+        "walls": [
+          "left",
+          "right",
+          "top",
+          "left"
+        ],
+        "firstObject": "z2"
+      },
+      "deltaPlusHalf": {
+        "walls": [
+          "left",
+          "right",
+          "top",
+          "left",
+          "right",
+          "left"
+        ],
+        "firstObject": "z4"
+      }
+    }
+  ]
+}
