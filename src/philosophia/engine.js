@@ -188,7 +188,7 @@
     if (neededMines && knownMines === null) warnings.push("起手持雷數未知。只採計路線可以確保的持雷下限。");
     if (neededMines && !canCollectMines) warnings.push("目前角色無掃雷能力，地面雷與起手持雷均不計入。");
     if ((route === "adds_book" || route === "boss_linked_book") && isReflect) {
-      warnings.push("反射型的書碰撞只估接觸順序。書有內部弱點時，另確認這一球能否直接命中。");
+      warnings.push("反射碰書後的腳程未校準。只估接觸順序，不能據此判定已穿書。");
     }
     if (route === "revival_trio") warnings.push("三隻的接觸順序可規劃，擊倒與復活仍取決於實際血量和出手結果。");
     if (route === "clear_mobs" || route === "adds_book") warnings.push("碰觸目標及接觸順序為路線估算，擊倒仍取決於實際傷害。");
@@ -552,10 +552,11 @@
         const fields = { id: entity.id, label: entity.label, targetType: entity.type, at, ...point(arrived) };
         if (entity.type === "mine") {
           const minesBefore = stockValue(game.stock);
+          const minesBeforeAtLeast = game.stock.low, minesBeforeAtMost = game.stock.high;
           pickedMines.add(entity.id);
           game.stock.low = Math.min(MAX_MINES, game.stock.low + 1);
           game.stock.high = Math.min(MAX_MINES, game.stock.high + 1);
-          events.push({ type: "mine_pickup", ...fields, minesBefore, mines: stockValue(game.stock),
+          events.push({ type: "mine_pickup", ...fields, minesBefore, minesBeforeAtLeast, minesBeforeAtMost, mines: stockValue(game.stock),
             minesAtLeast: game.stock.low, minesAtMost: game.stock.high });
         } else if (entity.type === "obstacle") {
           reflectOff(arrived, direction, entity, context.metricY);
@@ -570,7 +571,8 @@
           game.stock.high = Math.max(0, game.stock.high - 1);
           game.charged.clear();
           const event = { type: entity.type === "book" ? "book_contact" : "enemy_contact", ...fields,
-            weakPoint: false, charge, mines, minesAtLeast, minesAtMost, minesAfter: stockValue(game.stock) };
+            weakPoint: false, charge, mines, minesAtLeast, minesAtMost, minesAfter: stockValue(game.stock),
+            minesAfterAtLeast: game.stock.low, minesAfterAtMost: game.stock.high };
           events.push(event);
           const owned = context.weaknesses.get(entity.id);
           if (owned?.length) {

@@ -1,4 +1,4 @@
 interface:
   display_name: "怪物彈珠關卡研究與路線助手"
-  short_description: "比對台日實戰與攻略，分開交付研究頁和可部署的點圖出手建議網站"
-  default_prompt: "使用 $monster-strike-quest-research 研究指定關卡，交付台日影片研究頁和能像光滅絕一樣點圖放珠、切換路線的可部署網站，先不上線。"
+  short_description: "先讀怪彈共通機制，再逐關核對持雷、複合條件及台日實戰路線"
+  default_prompt: "使用 $monster-strike-quest-research 先通讀怪彈共通機制，再看三個實作範例。新關及後續調校都要逐階段測反射、貫通、持雷與機制順序。調校先重現舊版分歧，再用正反例回測。交付台日實戰研究頁和可部署的點圖路線助手，先不上線。"

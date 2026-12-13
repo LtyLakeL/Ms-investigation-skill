@@ -37,6 +37,37 @@ class EventContract(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             quest.init(path, 'Q')
 
+    def test_examples_are_bundled_and_match_all_three_demos(self):
+        skill = ROOT / 'skills' / 'monster-strike-quest-research'
+        workflow = (skill / 'SKILL.md').read_text(encoding='utf-8').split('## 工作方式')[1]
+        self.assertLess(workflow.index('references/mechanics.md'), workflow.index('references/examples.md'))
+        self.assertLess(workflow.index('references/examples.md'), workflow.index('建立證據'))
+        self.assertIn('先看範例', (skill / 'assets/mechanics-review.md').read_text(encoding='utf-8'))
+        examples = (skill / 'references/examples.md').read_text(encoding='utf-8')
+        self.assertIn('references/tuning.md', workflow)
+        tuning = (skill / 'references/tuning.md').read_text(encoding='utf-8')
+        for rule in ('examples.md', '反射', '貫通', '保留樣本', 'tests/verify-shots.cjs'):
+            self.assertIn(rule, tuning)
+        for number, test in enumerate(['philosophia/verify-engine.cjs', 'abpisher/verify.cjs',
+                                       'water-ex/mechanics.cjs'], 1):
+            for relative in ('src/' + test, f'sites/ms/{number}/index.html'):
+                self.assertIn(relative, examples)
+                self.assertTrue((ROOT / relative).is_file(), relative)
+
+    def test_init_copies_review_and_preserves_notes(self):
+        path = self.root / 'research'
+        quest.init(path, 'Q', ['abpisher'])
+        notes = path / 'mechanics-review.md'
+        template = ROOT / 'skills' / 'monster-strike-quest-research' / 'assets' / notes.name
+        self.assertEqual(notes.read_bytes(), template.read_bytes())
+        headings = [s for s in notes.read_text(encoding='utf-8').splitlines() if s.startswith('## ')]
+        self.assertIn('共通機制', headings[0])
+        self.assertIn('逐階段', headings[1])
+        notes.write_text('reviewed', encoding='utf-8')
+        with self.assertRaises(FileExistsError):
+            quest.init(path, 'Q')
+        self.assertEqual(notes.read_text(encoding='utf-8'), 'reviewed')
+
     def test_generic_quest_has_no_mine_counts(self):
         r = self.audit((self.shot, self.shot))
         self.assertEqual(r['unknown'], {'kill': 1})

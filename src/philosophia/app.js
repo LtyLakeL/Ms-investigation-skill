@@ -25,7 +25,8 @@
     "entry", "sector", "clear-filters", "route-choices", "opacity", "opacity-value", "try-position", "image-link",
     "presence", "live-list", "plan-label", "plan", "focus-label", "focus-target", "focus-title", "phase-tip", "references",
     "boards", "battle-label", "board-title", "phase", "reference", "overlay", "playfield", "image-message",
-    "mode-hint", "position-label", "mines", "shot-mode", "distance", "result", "status",
+    "mode-hint", "position-label", "shot-mode", "distance", "result", "status",
+    "mine-keys", "mine-drawer", "mine-points", "ground-toggle", "ground-all", "ground-none",
     "geometry", "geometry-note", "bounds-fields", "charge-fields", "bounds-message", "reset-geometry",
     "objective-heading", "objective", "steps", "announcement",
   ].map((id) => [id, el(id)]));
@@ -107,10 +108,11 @@
     else if (phase.id === "2-zombies") tip.append("殭屍會互相復活。同手連到全部殭屍，持兩雷進書並穿過內弱點。");
     else if (phase.requiresBookWeakpoint) tip.append("進書前至少兩雷，接著必須穿過書的內弱點。只擦到外圈不算。");
     tip.hidden = !tip.childNodes.length;
-    ui.presence.hidden = false;
+    const editable = state.entities.filter(e => ["mob","book"].includes(e.type));
+    ui.presence.hidden = !editable.length;
     ui["live-list"].replaceChildren();
-    for (const entity of state.entities.filter(e => ["mob","mine","book"].includes(e.type))) {
-      const label = node("label", entity.type === "mine" ? entity.label.replace(/^地雷$/, "地雷 " + entity.id.split("-").at(-1)) : entity.label);
+    for (const entity of editable) {
+      const label = node("label", entity.label);
       const box = Object.assign(node("input"), {type:"checkbox",checked:!state.hiddenIds.includes(entity.id)});
       box.addEventListener("change", () => {
         state.hiddenIds = box.checked ? state.hiddenIds.filter(id => id !== entity.id) : [...state.hiddenIds,entity.id];
@@ -129,8 +131,44 @@
     else if (phase.wallSides) refs.append(film("收束和發散","0XBu-8vkhl8",180), film("三壁備選","230oGXo0U4A",8));
   }
 
+  const groundMines = () => state.entities.filter(e => e.type === "mine");
   function syncMines() {
-    ui.mines.value = state.initialMines == null ? "" : String(state.initialMines);
+    for (const b of ui["mine-keys"].children)
+      b.setAttribute("aria-pressed", b.dataset.value === String(state.initialMines ?? "unknown"));
+    const points = [...ui["mine-points"].children];
+    let count = 0;
+    for (const b of points) {
+      const present = !state.hiddenIds.includes(b.dataset.id);
+      b.setAttribute("aria-pressed", present);
+      if (present) count++;
+    }
+    ui["mine-drawer"].hidden = !points.length;
+    ui["ground-toggle"].textContent = "場上雷點　" + count + " / " + points.length;
+  }
+
+  function setGround(ids, present) {
+    // Keep enemy and book edits intact, even when clearing every mine.
+    const hidden = new Set(state.hiddenIds);
+    for (const id of ids) present ? hidden.delete(id) : hidden.add(id);
+    state.hiddenIds = [...hidden];
+    syncMines();
+    calculate();
+  }
+
+  function prepareGround() {
+    ui["mine-drawer"].open = false;
+    ui["mine-points"].replaceChildren(...groundMines().map((e, i) => {
+      const row = e.y < 120 ? "頂" : e.y < 215 ? "上" : e.y > 365 ? "底" : e.y > 268 ? "下" : "中";
+      const col = e.x < 65 ? "左緣" : e.x < 150 ? "左" : e.x > 295 ? "右緣" : e.x > 210 ? "右" : "";
+      const place = col ? col + row : {頂:"頂部", 上:"上方", 中:"中央", 下:"下方", 底:"底部"}[row];
+      const b = node("button", (i + 1) + "　" + place, "mine-point");
+      b.type = "button";
+      b.dataset.id = e.id;
+      b.setAttribute("aria-label", "地雷 " + (i + 1) + "，" + place);
+      b.addEventListener("click", () => setGround([e.id], state.hiddenIds.includes(e.id)));
+      return b;
+    }));
+    syncMines();
   }
 
   function drawReference() {
@@ -181,7 +219,7 @@
     ui.phase.value = phase.id;
     ui["battle-label"].textContent = `BATTLE ${String(phase.board).padStart(2, "0")}`;
     ui["board-title"].textContent = names[phase.board - 1];
-    syncMines();
+    prepareGround();
     ui["shot-mode"].value = state.mode;
     syncPace();
     ui.entry.value = state.entry;
@@ -197,6 +235,10 @@
   }
 
   function syncPace() {
+    const book = ["adds","bossBook"].includes(phase.goal);
+    el("shot-tip").textContent = state.mode === "pierce" ?
+      (book ? "穿敵會減速，核對入書前的持雷。" : "穿敵後繼續前進，逐次扣雷並減速。") :
+      (book ? "書有反射限制，只比對碰撞順序。" : "碰敵後反彈，不能直接穿過內弱點。");
     const enable = calibration.defaultPace(phase) !== "standard" && state.mode === "pierce";
     for (const opt of ui.distance.options) {
       if (!opt.value.startsWith("video")) continue;
@@ -233,16 +275,47 @@
     return "起手需 "+text+" 雷";
   }
 
+  const stockText = (low, high) => low === high ? String(low) : low + "–" + high;
+  function mineChange(event) {
+    const at = stockText(event.minesAtLeast, event.minesAtMost);
+    if (event.type === "mine_pickup")
+      return stockText(event.minesBeforeAtLeast, event.minesBeforeAtMost) + " → " + at + " 雷";
+    if (event.minesAfterAtLeast == null) return "與本體同次 · " + at + " 雷";
+    return at + " → " + stockText(event.minesAfterAtLeast, event.minesAfterAtMost) + " 雷";
+  }
+
+  function inventoryPanel(candidate, book) {
+    // Read the same contact selected by the scorer, including a second book pass.
+    const segment = candidate.events.slice(0, candidate.displayIndex == null ? undefined : candidate.displayIndex + 1);
+    const usesBook = phase.goal === "bossBook" || phase.goal === "adds";
+    const target = usesBook ? book : segment[candidate.finishingIndex];
+    const last = segment.findLast(e => e.type === "mine_pickup" || e.minesAfterAtLeast != null);
+    const start = state.initialMines ?? "未知";
+    const end = last ? stockText(last.minesAfterAtLeast ?? last.minesAtLeast, last.minesAfterAtMost ?? last.minesAtMost) : start;
+    const box = node("div", null, "resource-box");
+    const grid = node("div", null, "reserve");
+    const title = book ? "碰" + book.label + "前" : usesBook ? "入書前" : "關鍵命中前";
+    for (const [label, count] of [["起手持雷", start], [title, target ? stockText(target.minesAtLeast, target.minesAtMost) : "—"], ["此段結束", end]]) {
+      const cell = node("div");
+      cell.append(node("small", label), node("strong", count));
+      grid.append(cell);
+    }
+    box.append(grid);
+    if (segment.some(e => e.type === "weakpoint_contact" && e.internal && e.minesAfterAtLeast !== e.minesAfterAtMost))
+      box.append(node("p", "穿內弱點是否另耗一雷待確認，餘量按範圍估算。"));
+    return box;
+  }
+
   function eventText(event) {
     if (event.type === "bounce") {
       const text=event.chargeModel==="near_observed_turn" ? "近影片點" : event.chargeModel==="configured_span" ? "自訂" : "估計";
       return [event.charged ? `${sideNames[event.side]}充能 · ${text}` : `${sideNames[event.side]}反彈`, event.charge ? `${event.charge} 面` : ""];
     }
-    if (event.type === "mine_pickup") return ["撿地雷", `持有 ${mineText(event)}`];
+    if (event.type === "mine_pickup") return ["撿地雷 " + event.id.split("-").at(-1), mineChange(event)];
     if (event.type === "obstacle_contact") return [`碰${event.label}`, "障礙反彈"];
     const label = event.type === "book_contact" ? `碰${event.label}外圈` : event.type === "weakpoint_contact" ?
       `命中${event.label}` : `碰${event.label}`;
-    return [label, [event.charge ? `${event.charge} 面充能` : "", `碰前 ${mineText(event)}`].filter(Boolean).join(" · ")];
+    return [label, [event.charge ? `${event.charge} 面充能` : "", mineChange(event)].filter(Boolean).join(" · ")];
   }
 
   function updateResult() {
@@ -275,7 +348,7 @@
     dial.append(arrow);
     const leadText = node("div");
     leadText.append(node("div", `${angle}°`, "angle"),
-      node("div", `${direction(angle)}發射 · ${approachName(candidate)}`, "angle-label"));
+      node("div", `${state.mode === "pierce" ? "貫通" : "反射"} · ${direction(angle)}發射 · ${approachName(candidate)}`, "angle-label"));
     lead.append(dial, leadText);
     const directionLine = node("p", `手指朝${direction(angle+180)}拉，再放開。角度以右方為 0°、上方為 90°。`, "direction-line");
     recommendation.candidates.forEach((item, index) => {
@@ -319,7 +392,7 @@
       item.append(node("span", String(index + 1).padStart(2, "0"), "event-id"), node("span", label), node("span", meta, "event-meta"));
       events.append(item);
     });
-    const content = [lead, directionLine, node("p", next, candidate.goalMet ? "next-line" : "risk-note")];
+    const content = [lead, directionLine, inventoryPanel(candidate, book), node("p", next, candidate.goalMet ? "next-line" : "risk-note")];
     if (!candidate.goalMet && recommendation.counts.unfilteredGoals) content.push(node("p","其他方向有符合全部條件的路線，可清除篩選查看。","fine-print"));
     if (candidate.travel) {
       const {budget,needed,shorterReaches}=candidate.travel;
@@ -416,6 +489,8 @@
     line([start, tip], "#ffae44", 3);
     line([{ x: tip.x - dx * 9 - dy * metricY * 5, y: tip.y - dy * 9 + dx * 5 / metricY }, tip,
       { x: tip.x - dx * 9 + dy * metricY * 5, y: tip.y - dy * 9 - dx * 5 / metricY }], "#ffae44", 3);
+    // The ground editor uses the numbers for mine IDs, not event order.
+    if (ui["mine-drawer"].open) return;
     ctx.font = "700 9px monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -474,6 +549,20 @@
     }
     const candidate = recommendation?.candidates[chosen];
     if (candidate) drawShot(candidate);
+    if (ui["mine-drawer"].open) {
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "bold 14px monospace";
+      groundMines().forEach((e, i) => {
+        const off = state.hiddenIds.includes(e.id);
+        ctx.setLineDash(off ? [3, 3] : []);
+        mark(e.x, e.y, 12, off ? "#d8dada" : "#70ffc3", "#122b27", 2);
+        ctx.fillStyle = "#fff";
+        ctx.fillText(String(i + 1), e.x, e.y);
+      });
+      ctx.restore();
+    }
     const center = keyboardPoint ?? recommendation?.ball;
     if (center) {
       // The portrait is ~52 units across on the 360-unit board.
@@ -518,7 +607,21 @@
     syncStrategy(); calculate();
   });
   ui["focus-target"].addEventListener("change", () => {state.focusId = ui["focus-target"].value; calculate();});
-  ui.mines.addEventListener("change", () => { state.initialMines = ui.mines.value === "" ? null : Number(ui.mines.value); calculate(); });
+  for (const count of [null, 0, 1, 2, 3, 4]) {
+    const b = node("button", count ?? "未知", "mine-key");
+    b.type = "button";
+    b.dataset.value = count ?? "unknown";
+    b.setAttribute("aria-label", count == null ? "起手持雷未知" : "起手持雷 " + count + " 顆");
+    b.addEventListener("click", () => {
+      state.initialMines = count;
+      syncMines();
+      calculate();
+    });
+    ui["mine-keys"].append(b);
+  }
+  ui["ground-all"].addEventListener("click", () => setGround(groundMines().map(e => e.id), true));
+  ui["ground-none"].addEventListener("click", () => setGround(groundMines().map(e => e.id), false));
+  ui["mine-drawer"].addEventListener("toggle", draw);
   ui["shot-mode"].addEventListener("change", () => {
     if (state.mode==="pierce") state.piercePace=state.pace;
     state.mode = ui["shot-mode"].value;

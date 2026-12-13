@@ -123,6 +123,11 @@ function simulate(p,s,angle,ctx=prepare(p,s)){
   const tag=gun.walls.join(',')+'|'+h.id+'|'+[...body.seals].join(',')+'|'+Number(debuff)+'|'+Number(gun.weak);
   return {angle,ok,score,body,gun,tag,count,center,direct,splash,location,focus,unopened,dmg,affected,needsWeak,enough,first,reverse}
 }
+function shotHint(p,v,shown){
+  if(v.shot!=='pierce')return '本體碰敵反彈。加農砲另計反彈。';
+  return p.entities.some(e=>e.role==='hard'&&shown.has(e.id))?
+    '碰硬梆梆會大幅減速，不預設擊倒降防。':'本體穿敵減速。加農砲仍在首碰引爆。';
+}
 function describe(r,p,s,ctx){
   const {body,gun,count}=r,h=gun.hit;
   const asks=[];
@@ -137,14 +142,14 @@ function describe(r,p,s,ctx){
   if(ctx.overlap.length)asks.push('起點落在估計碰撞區內，請確認物件仍在場');
   if(gun.corner||body.corner)asks.push('近牆角，反彈先後不穩');
   const first=body.events[0];
-  const prep=!first?'本體未碰敵':first.type.startsWith('wall:')?'先撞'+wallName[first.type.slice(5)]+'牆':'先'+first.text.split(' · ')[0].replace('碰 ','碰');
+  const prep=!first?'未碰敵':first.type.startsWith('wall:')?'先撞'+wallName[first.type.slice(5)]+'牆':'先'+first.text.split(' · ')[0].replace('碰 ','碰');
   const next=r.splash?'借'+h.name+'爆風波及'+r.focus.name:'瞄準'+h.name+(gun.weak?'弱點':'');
   const order=gun.walls.map(side=>wallName[side]).join(' → ')||'直接命中';
   const summary=asks.length?asks.join('、'):ctx.multi?'估計覆蓋整組 '+ctx.group.length+' 體，仍需確認同手擊殺。':count<4?'低反彈收尾候選，請確認殘血及火力。':'符合估計的出手條件，尚未計算實際傷害。';
   const actions=body.events.filter(e=>e.text.includes('解封')||e.text.includes('假設')).map(e=>e.text.replace('碰 ','').replace(' · 假設擊倒降防','降防').replace(' · 預估解封','解封').replace(' · 假設破盾','破壞'));
   return {angle:r.angle,ok:r.ok,title:(r.first.startsWith('wall:')?'先撞'+wallName[r.first.slice(5)]+'牆':'先碰敵'),
     status:r.ok?(count<4?'收尾候選':'條件符合 · 估算'):'部分路線',
-    detail:count+' 反 · '+h.name+(r.ok?'':'（部分）'),action:prep+'，砲彈'+next+'。',summary,
+    detail:count+' 反 · '+h.name+(r.ok?'':'（部分）'),action:(s.values.shot==='pierce'?'貫通':'反射')+'本體'+prep+'，砲彈'+next+'。',summary,
     risk:(r.stability<2?'角度敏感。':'')+(r.splash||ctx.multi?'爆風範圍尚未校準。':'')+'假設能處理碰到的遺言怪和盾牌。未模擬 SS、友情、傳送與實際傷害。',
     layers:[
       {name:'本體',color:'#59f5f2',dashed:true,caption:actions.join(' → ')||'移動順序估算',points:body.points,events:body.events},
@@ -191,7 +196,7 @@ function recommend(p,s){
   }
   return {routes:picks.map(r=>describe(r,p,s,ctx))}
 }
-const api={recommend,objects,simulate,trace};
+const api={recommend,objects,simulate,trace,shotHint};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else root.QuestModel=api
 })(globalThis);

@@ -1,0 +1,4845 @@
+{
+ "title": "水星墓 EX",
+ "subtitle": "希斯特莉西亞　/　星墓的破壞者",
+ "warning": "一般掃雷直毆。角度、腳程與拾雷範圍為估計。未計 SS、友情、隊友接觸及實際傷害。",
+ "sources": [
+  {
+   "label": "GameWith 盤面及攻略",
+   "url": "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"
+  },
+  {
+   "label": "巴哈姆特 · JW",
+   "url": "https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"
+  },
+  {
+   "label": "觸壁反擊說明",
+   "url": "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/552986"
+  },
+  {
+   "label": "掃雷與消耗",
+   "url": "https://game8.jp/monst/67149"
+  }
+ ],
+ "controls": [
+  {
+   "key": "shot",
+   "label": "起手擊種",
+   "options": [
+    [
+     "reflect",
+     "反射"
+    ],
+    [
+     "pierce",
+     "貫通"
+    ]
+   ],
+   "persist": true
+  },
+  {
+   "key": "distance",
+   "label": "預估腳程",
+   "options": [
+    [
+     "regular",
+     "標準"
+    ],
+    [
+     "short",
+     "較短"
+    ],
+    [
+     "long",
+     "較長"
+    ]
+   ],
+   "persist": true
+  }
+ ],
+ "phases": [
+  {
+   "id": "n1",
+   "group": "道中一",
+   "stage": 1,
+   "label": "清理硬梆梆",
+   "mode": "clear",
+   "width": 360,
+   "height": 455.83,
+   "bounds": [
+    16,
+    67,
+    344,
+    440
+   ],
+   "start": [
+    72,
+    398
+   ],
+   "objective": "先碰三面不同的牆，降防後用反射打硬梆梆。",
+   "tip": "進場時兩側水天使倒數都是 3。先碰到會鎖住數字，至少留一隻可觸發。",
+   "steps": [
+    "從角色中心點圖，優先看能避開天使的反彈線。",
+    "水天使歸零會降防並透明化，再用反射碰硬梆梆。",
+    "清掉幾隻就取消勾選幾隻，重新找角度。"
+   ],
+   "after": "四隻都退場後，切至調整天使。",
+   "image": "https://img.gamewith.jp/img/628435bf5a48796437da83592e7a9dc4.png",
+   "links": [
+    {
+     "label": "GameWith 盤面及攻略",
+     "url": "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"
+    },
+    {
+     "label": "巴哈姆特 · JW",
+     "url": "https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"
+    }
+   ],
+   "controls": [
+    {
+     "key": "mines",
+     "label": "起手持雷",
+     "options": [
+      [
+       "unknown",
+       "未知"
+      ],
+      [
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "ground",
+     "label": "場上地雷",
+     "options": [
+      [
+       "on",
+       "依勾選位置"
+      ],
+      [
+       "off",
+       "全部移除"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "goal",
+     "label": "清怪目標",
+     "options": [
+      [
+       "step",
+       "分手處理"
+      ],
+      [
+       "all",
+       "同手全中"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-wl",
+     "label": "左水天使倒數",
+     "options": [
+      [
+       "3",
+       "3"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-wr",
+     "label": "右水天使倒數",
+     "options": [
+      [
+       "3",
+       "3"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ]
+     ],
+     "persist": false
+    }
+   ],
+   "entities": [
+    {
+     "id": "wl",
+     "name": "左水天使",
+     "kind": "water",
+     "x": 87,
+     "y": 244,
+     "r": 31,
+     "count": 3
+    },
+    {
+     "id": "wr",
+     "name": "右水天使",
+     "kind": "water",
+     "x": 273,
+     "y": 244,
+     "r": 31,
+     "count": 3
+    },
+    {
+     "id": "boss",
+     "name": "中頭目",
+     "kind": "boss",
+     "x": 180,
+     "y": 243,
+     "r": 49
+    },
+    {
+     "id": "h0",
+     "name": "上硬梆梆",
+     "kind": "hard",
+     "x": 180,
+     "y": 180,
+     "r": 31
+    },
+    {
+     "id": "h1",
+     "name": "左硬梆梆",
+     "kind": "hard",
+     "x": 124,
+     "y": 243,
+     "r": 31
+    },
+    {
+     "id": "h2",
+     "name": "右硬梆梆",
+     "kind": "hard",
+     "x": 236,
+     "y": 243,
+     "r": 31
+    },
+    {
+     "id": "h3",
+     "name": "下硬梆梆",
+     "kind": "hard",
+     "x": 180,
+     "y": 305,
+     "r": 31
+    },
+    {
+     "id": "m0",
+     "kind": "mine",
+     "x": 123,
+     "y": 182,
+     "r": 23,
+     "name": "地雷 1 · 左上"
+    },
+    {
+     "id": "m1",
+     "kind": "mine",
+     "x": 237,
+     "y": 182,
+     "r": 23,
+     "name": "地雷 2 · 右上"
+    },
+    {
+     "id": "m2",
+     "kind": "mine",
+     "x": 34,
+     "y": 243,
+     "r": 23,
+     "name": "地雷 3 · 左側"
+    },
+    {
+     "id": "m3",
+     "kind": "mine",
+     "x": 326,
+     "y": 243,
+     "r": 23,
+     "name": "地雷 4 · 右側"
+    },
+    {
+     "id": "m4",
+     "kind": "mine",
+     "x": 123,
+     "y": 305,
+     "r": 23,
+     "name": "地雷 5 · 左下"
+    },
+    {
+     "id": "m5",
+     "kind": "mine",
+     "x": 237,
+     "y": 305,
+     "r": 23,
+     "name": "地雷 6 · 右下"
+    }
+   ],
+   "lateMines": false,
+   "mineNote": "逐隻核對降防和反射。雷可增傷，沒有證據顯示每隻都必須帶雷。"
+  },
+  {
+   "id": "n1p",
+   "group": "道中一",
+   "stage": 1,
+   "label": "調整天使倒數",
+   "mode": "tune",
+   "width": 360,
+   "height": 455.83,
+   "bounds": [
+    16,
+    67,
+    344,
+    440
+   ],
+   "start": [
+    153,
+    400
+   ],
+   "objective": "把一側水天使固定在 1 或 2，另一側歸零。",
+   "tip": "實際數字請照遊戲填。底圖沿用進場圖，已從計算移除四隻硬梆梆。",
+   "steps": [
+    "選定下一手想卡的那側，保留較大的數字。",
+    "先碰牆，再碰另一隻水天使，把它鎖在 1 或 2。",
+    "繼續碰其他牆，讓預定卡位側歸零，下一手重看數字。"
+   ],
+   "after": "下一手切到卡點，按實際倒數重算。",
+   "image": "https://img.gamewith.jp/img/628435bf5a48796437da83592e7a9dc4.png",
+   "links": [
+    {
+     "label": "GameWith 盤面及攻略",
+     "url": "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"
+    },
+    {
+     "label": "巴哈姆特 · JW",
+     "url": "https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"
+    }
+   ],
+   "controls": [
+    {
+     "key": "mines",
+     "label": "起手持雷",
+     "options": [
+      [
+       "unknown",
+       "未知"
+      ],
+      [
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "ground",
+     "label": "場上地雷",
+     "options": [
+      [
+       "on",
+       "依勾選位置"
+      ],
+      [
+       "off",
+       "全部移除"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "aim",
+     "label": "下一手卡位",
+     "options": [
+      [
+       "any",
+       "自動選擇"
+      ],
+      [
+       "wl",
+       "左側"
+      ],
+      [
+       "wr",
+       "右側"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-wl",
+     "label": "左水天使倒數",
+     "options": [
+      [
+       "3",
+       "3"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-wr",
+     "label": "右水天使倒數",
+     "options": [
+      [
+       "3",
+       "3"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ]
+     ],
+     "persist": false
+    }
+   ],
+   "entities": [
+    {
+     "id": "wl",
+     "name": "左水天使",
+     "kind": "water",
+     "x": 87,
+     "y": 244,
+     "r": 31,
+     "count": 3
+    },
+    {
+     "id": "wr",
+     "name": "右水天使",
+     "kind": "water",
+     "x": 273,
+     "y": 244,
+     "r": 31,
+     "count": 3
+    },
+    {
+     "id": "boss",
+     "name": "中頭目",
+     "kind": "boss",
+     "x": 180,
+     "y": 243,
+     "r": 49
+    },
+    {
+     "id": "m0",
+     "kind": "mine",
+     "x": 123,
+     "y": 182,
+     "r": 23,
+     "name": "地雷 1 · 左上"
+    },
+    {
+     "id": "m1",
+     "kind": "mine",
+     "x": 237,
+     "y": 182,
+     "r": 23,
+     "name": "地雷 2 · 右上"
+    },
+    {
+     "id": "m2",
+     "kind": "mine",
+     "x": 34,
+     "y": 243,
+     "r": 23,
+     "name": "地雷 3 · 左側"
+    },
+    {
+     "id": "m3",
+     "kind": "mine",
+     "x": 326,
+     "y": 243,
+     "r": 23,
+     "name": "地雷 4 · 右側"
+    },
+    {
+     "id": "m4",
+     "kind": "mine",
+     "x": 123,
+     "y": 305,
+     "r": 23,
+     "name": "地雷 5 · 左下"
+    },
+    {
+     "id": "m5",
+     "kind": "mine",
+     "x": 237,
+     "y": 305,
+     "r": 23,
+     "name": "地雷 6 · 右下"
+    }
+   ],
+   "lateMines": false,
+   "mineNote": "這手調整倒數，保留下一手的卡點。碰天使仍可能消耗雷。"
+  },
+  {
+   "id": "n1g",
+   "group": "道中一",
+   "stage": 1,
+   "label": "卡中頭目",
+   "mode": "gap",
+   "width": 360,
+   "height": 455.83,
+   "bounds": [
+    16,
+    67,
+    344,
+    440
+   ],
+   "start": [
+    153,
+    400
+   ],
+   "objective": "一側降防透明，反射卡進另一側天使與中頭目之間。",
+   "tip": "沿用進場圖，四隻硬梆梆已排除。這裡示範左 1、右 3，實戰請依兩側倒數修改。",
+   "steps": [
+    "按實際盤面設定兩側天使倒數。",
+    "先讓小數字天使觸發降防。",
+    "以反射進入仍在場的天使與目標之間。"
+   ],
+   "after": "未擊倒就重新讀取兩側的倒數，必要時再調整一手。",
+   "image": "https://img.gamewith.jp/img/628435bf5a48796437da83592e7a9dc4.png",
+   "links": [
+    {
+     "label": "GameWith 盤面及攻略",
+     "url": "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"
+    },
+    {
+     "label": "巴哈姆特 · JW",
+     "url": "https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"
+    }
+   ],
+   "controls": [
+    {
+     "key": "mines",
+     "label": "起手持雷",
+     "options": [
+      [
+       "unknown",
+       "未知"
+      ],
+      [
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "ground",
+     "label": "場上地雷",
+     "options": [
+      [
+       "on",
+       "依勾選位置"
+      ],
+      [
+       "off",
+       "全部移除"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "aim",
+     "label": "卡位側",
+     "options": [
+      [
+       "any",
+       "自動選擇"
+      ],
+      [
+       "wl",
+       "左側"
+      ],
+      [
+       "wr",
+       "右側"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-wl",
+     "label": "左水天使倒數",
+     "options": [
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-wr",
+     "label": "右水天使倒數",
+     "options": [
+      [
+       "3",
+       "3"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ]
+     ],
+     "persist": false
+    }
+   ],
+   "entities": [
+    {
+     "id": "wl",
+     "name": "左水天使",
+     "kind": "water",
+     "x": 87,
+     "y": 244,
+     "r": 31,
+     "count": 1,
+     "max": 3
+    },
+    {
+     "id": "wr",
+     "name": "右水天使",
+     "kind": "water",
+     "x": 273,
+     "y": 244,
+     "r": 31,
+     "count": 3
+    },
+    {
+     "id": "boss",
+     "name": "中頭目",
+     "kind": "boss",
+     "x": 180,
+     "y": 243,
+     "r": 49
+    },
+    {
+     "id": "m0",
+     "kind": "mine",
+     "x": 123,
+     "y": 182,
+     "r": 23,
+     "name": "地雷 1 · 左上"
+    },
+    {
+     "id": "m1",
+     "kind": "mine",
+     "x": 237,
+     "y": 182,
+     "r": 23,
+     "name": "地雷 2 · 右上"
+    },
+    {
+     "id": "m2",
+     "kind": "mine",
+     "x": 34,
+     "y": 243,
+     "r": 23,
+     "name": "地雷 3 · 左側"
+    },
+    {
+     "id": "m3",
+     "kind": "mine",
+     "x": 326,
+     "y": 243,
+     "r": 23,
+     "name": "地雷 4 · 右側"
+    },
+    {
+     "id": "m4",
+     "kind": "mine",
+     "x": 123,
+     "y": 305,
+     "r": 23,
+     "name": "地雷 5 · 左下"
+    },
+    {
+     "id": "m5",
+     "kind": "mine",
+     "x": 237,
+     "y": 305,
+     "r": 23,
+     "name": "地雷 6 · 右下"
+    }
+   ],
+   "lateMines": false,
+   "mineNote": "卡點時檢查打到本體前的雷，先撞實體天使可能耗掉最後一雷。"
+  },
+  {
+   "id": "n2",
+   "group": "道中二",
+   "stage": 2,
+   "label": "上下成對處理",
+   "mode": "pair",
+   "width": 360,
+   "height": 458.37,
+   "bounds": [
+    16,
+    69,
+    344,
+    442
+   ],
+   "start": [
+    286,
+    421
+   ],
+   "objective": "先讓暗天使升防，再靠水天使降防，卡進同一組。",
+   "tip": "預設暗 2、水 4。碰四面不同的牆才夠，別先把水天使鎖住。",
+   "steps": [
+    "先確認上下組，優先有雷射護罩的一組。每組殭屍與硬梆梆要同手處理。",
+    "斜穿中央，讓降防晚於升防。",
+    "同一手以反射攻擊一組的兩隻，更新剩餘目標。"
+   ],
+   "after": "若有復活，核對同組的兩隻是否在場。",
+   "image": "https://img.gamewith.jp/img/300edf936539479d9f36d38d911eddc4.png",
+   "links": [
+    {
+     "label": "GameWith 盤面及攻略",
+     "url": "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"
+    },
+    {
+     "label": "巴哈姆特 · JW",
+     "url": "https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"
+    }
+   ],
+   "controls": [
+    {
+     "key": "mines",
+     "label": "起手持雷",
+     "options": [
+      [
+       "unknown",
+       "未知"
+      ],
+      [
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "ground",
+     "label": "場上地雷",
+     "options": [
+      [
+       "on",
+       "依勾選位置"
+      ],
+      [
+       "off",
+       "全部移除"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "aim",
+     "label": "目標組",
+     "options": [
+      [
+       "any",
+       "自動選擇"
+      ],
+      [
+       "u",
+       "上組"
+      ],
+      [
+       "d",
+       "下組"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-d",
+     "label": "暗天使倒數",
+     "options": [
+      [
+       "2",
+       "2"
+      ],
+      [
+       "1",
+       "1"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-wl",
+     "label": "左水天使倒數",
+     "options": [
+      [
+       "4",
+       "4"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-wr",
+     "label": "右水天使倒數",
+     "options": [
+      [
+       "4",
+       "4"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ]
+     ],
+     "persist": false
+    }
+   ],
+   "entities": [
+    {
+     "id": "zu",
+     "name": "上殭屍",
+     "kind": "zombie",
+     "x": 180,
+     "y": 78,
+     "r": 32,
+     "weak": [
+      180,
+      92,
+      24
+     ]
+    },
+    {
+     "id": "hu",
+     "name": "上硬梆梆",
+     "kind": "hard",
+     "x": 180,
+     "y": 161,
+     "r": 31
+    },
+    {
+     "id": "hd",
+     "name": "下硬梆梆",
+     "kind": "hard",
+     "x": 180,
+     "y": 349,
+     "r": 31
+    },
+    {
+     "id": "zd",
+     "name": "下殭屍",
+     "kind": "zombie",
+     "x": 180,
+     "y": 430,
+     "r": 32,
+     "weak": [
+      180,
+      417,
+      24
+     ]
+    },
+    {
+     "id": "d",
+     "name": "暗天使",
+     "kind": "dark",
+     "x": 180,
+     "y": 256,
+     "r": 31,
+     "count": 2
+    },
+    {
+     "id": "wl",
+     "name": "左水天使",
+     "kind": "water",
+     "x": 34,
+     "y": 255,
+     "r": 31,
+     "count": 4
+    },
+    {
+     "id": "wr",
+     "name": "右水天使",
+     "kind": "water",
+     "x": 326,
+     "y": 255,
+     "r": 31,
+     "count": 4
+    },
+    {
+     "id": "m0",
+     "kind": "mine",
+     "x": 61,
+     "y": 128,
+     "r": 23,
+     "name": "地雷 1 · 左上"
+    },
+    {
+     "id": "m1",
+     "kind": "mine",
+     "x": 299,
+     "y": 128,
+     "r": 23,
+     "name": "地雷 2 · 右上"
+    },
+    {
+     "id": "m2",
+     "kind": "mine",
+     "x": 107,
+     "y": 256,
+     "r": 23,
+     "name": "地雷 3 · 左側"
+    },
+    {
+     "id": "m3",
+     "kind": "mine",
+     "x": 253,
+     "y": 256,
+     "r": 23,
+     "name": "地雷 4 · 右側"
+    },
+    {
+     "id": "m4",
+     "kind": "mine",
+     "x": 61,
+     "y": 387,
+     "r": 23,
+     "name": "地雷 5 · 左下"
+    },
+    {
+     "id": "m5",
+     "kind": "mine",
+     "x": 299,
+     "y": 387,
+     "r": 23,
+     "name": "地雷 6 · 右下"
+    }
+   ],
+   "lateMines": false,
+   "mineNote": "分開核對兩次命中前的持雷，降防與同組連碰都要成立。"
+  },
+  {
+   "id": "n3",
+   "group": "道中三",
+   "stage": 3,
+   "label": "繞行三道力量壁",
+   "mode": "charge",
+   "width": 360,
+   "height": 460.9,
+   "bounds": [
+    16,
+    72,
+    344,
+    445
+   ],
+   "start": [
+    235,
+    358
+   ],
+   "objective": "先讓中頭目降防，集滿三段力量壁，帶雷回撞。",
+   "tip": "上中、左下、右下各算一段。先鎖升防，或讓水天使晚一步降防。回撞前保守留一雷，非固定傷害門檻。",
+   "steps": [
+    "由藍色方塊側切入，先碰中頭目鎖住升防。",
+    "讓左上天使降防，繞紅方塊，分別觸及上中、左下、右下的力量壁。",
+    "任何實體敵人都會消耗充能。看最後一擊前的持雷，首撞也可能耗雷。"
+   ],
+   "after": "沒有繞行空間時，先調整下回合的方塊顏色。",
+   "image": "https://img.gamewith.jp/img/6af3458dcd190ab592b8962d6a5c2c03.png",
+   "links": [
+    {
+     "label": "GameWith 盤面及攻略",
+     "url": "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"
+    },
+    {
+     "label": "巴哈姆特 · JW",
+     "url": "https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"
+    }
+   ],
+   "controls": [
+    {
+     "key": "mines",
+     "label": "起手持雷",
+     "options": [
+      [
+       "unknown",
+       "未知"
+      ],
+      [
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "ground",
+     "label": "場上地雷",
+     "options": [
+      [
+       "on",
+       "依勾選位置"
+      ],
+      [
+       "off",
+       "全部移除"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-wl",
+     "label": "左上水天使倒數",
+     "options": [
+      [
+       "1",
+       "1"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-wr",
+     "label": "右上水天使倒數",
+     "options": [
+      [
+       "8",
+       "8"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ],
+      [
+       "5",
+       "5"
+      ],
+      [
+       "6",
+       "6"
+      ],
+      [
+       "7",
+       "7"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-boss",
+     "label": "茵澤姆妮亞倒數",
+     "options": [
+      [
+       "3",
+       "3"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "box-u",
+     "label": "上方塊",
+     "options": [
+      [
+       "r",
+       "紅 · 貫通可過"
+      ],
+      [
+       "b",
+       "藍 · 反射可過"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "box-l",
+     "label": "下方塊",
+     "options": [
+      [
+       "b",
+       "藍 · 反射可過"
+      ],
+      [
+       "r",
+       "紅 · 貫通可過"
+      ]
+     ],
+     "persist": false
+    }
+   ],
+   "entities": [
+    {
+     "id": "wl",
+     "name": "左上水天使",
+     "kind": "water",
+     "x": 17,
+     "y": 62,
+     "r": 31,
+     "count": 1
+    },
+    {
+     "id": "wr",
+     "name": "右上水天使",
+     "kind": "water",
+     "x": 343,
+     "y": 62,
+     "r": 31,
+     "count": 8
+    },
+    {
+     "id": "boss",
+     "name": "茵澤姆妮亞",
+     "kind": "boss",
+     "x": 180,
+     "y": 248,
+     "r": 62,
+     "count": 3
+    },
+    {
+     "id": "u",
+     "name": "上方塊",
+     "kind": "box",
+     "x": 180,
+     "y": 213,
+     "r": 18,
+     "rect": [
+      103,
+      166,
+      257,
+      252
+     ],
+     "color": "r"
+    },
+    {
+     "id": "l",
+     "name": "下方塊",
+     "kind": "box",
+     "x": 180,
+     "y": 288,
+     "r": 18,
+     "rect": [
+      103,
+      244,
+      257,
+      337
+     ],
+     "color": "b"
+    },
+    {
+     "id": "m0",
+     "kind": "mine",
+     "x": 90,
+     "y": 157,
+     "r": 23,
+     "name": "地雷 1 · 左上"
+    },
+    {
+     "id": "m1",
+     "kind": "mine",
+     "x": 271,
+     "y": 157,
+     "r": 23,
+     "name": "地雷 2 · 右上"
+    },
+    {
+     "id": "m2",
+     "kind": "mine",
+     "x": 52,
+     "y": 377,
+     "r": 23,
+     "name": "地雷 3 · 左下外"
+    },
+    {
+     "id": "m3",
+     "kind": "mine",
+     "x": 95,
+     "y": 414,
+     "r": 23,
+     "name": "地雷 4 · 左下內"
+    },
+    {
+     "id": "m4",
+     "kind": "mine",
+     "x": 266,
+     "y": 414,
+     "r": 23,
+     "name": "地雷 5 · 右下內"
+    },
+    {
+     "id": "m5",
+     "kind": "mine",
+     "x": 310,
+     "y": 377,
+     "r": 23,
+     "name": "地雷 6 · 右下外"
+    }
+   ],
+   "puw": [
+    [
+     "top",
+     110,
+     250
+    ],
+    [
+     "bottom",
+     0,
+     119
+    ],
+    [
+     "bottom",
+     241,
+     360
+    ]
+   ],
+   "lateMines": false,
+   "mineNote": "以關鍵一擊帶雷為保守條件。無雷或依賴擦邊拾雷時只列部分路線，不代表一定無傷。"
+  },
+  {
+   "id": "n4",
+   "group": "道中四",
+   "stage": 4,
+   "label": "同手處理雙翠龍",
+   "mode": "dragon",
+   "width": 360,
+   "height": 459.38,
+   "bounds": [
+    16,
+    70,
+    344,
+    443
+   ],
+   "start": [
+    106,
+    136
+   ],
+   "objective": "兩隻翠龍都要先降防，並在同一手碰到兩個弱點。",
+   "tip": "在上半部橫向薄彈，兩側翠龍都要等倒數歸零。",
+   "steps": [
+    "別先鎖住翠龍，先讓兩隻的觸壁反擊發動。",
+    "劍板和手上地雷都會影響實際傷害。",
+    "避免打破水晶，漏一隻就確認是否復活。"
+   ],
+   "after": "確認兩隻都退場後切換到共血水晶。",
+   "image": "https://img.gamewith.jp/img/3ac0b31109bf5e9539d0add6149e5c00.png",
+   "links": [
+    {
+     "label": "GameWith 盤面及攻略",
+     "url": "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"
+    },
+    {
+     "label": "巴哈姆特 · JW",
+     "url": "https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"
+    }
+   ],
+   "controls": [
+    {
+     "key": "mines",
+     "label": "起手持雷",
+     "options": [
+      [
+       "unknown",
+       "未知"
+      ],
+      [
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "ground",
+     "label": "場上地雷",
+     "options": [
+      [
+       "off",
+       "尚未出現"
+      ],
+      [
+       "on",
+       "後續雷點估計"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-cr1",
+     "label": "共血水晶倒數",
+     "options": [
+      [
+       "3",
+       "3"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-dl",
+     "label": "左翠龍倒數",
+     "options": [
+      [
+       "2",
+       "2"
+      ],
+      [
+       "1",
+       "1"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-dr",
+     "label": "右翠龍倒數",
+     "options": [
+      [
+       "2",
+       "2"
+      ],
+      [
+       "1",
+       "1"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "balloons",
+     "label": "手上氣球",
+     "options": [
+      [
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ]
+     ],
+     "persist": false
+    }
+   ],
+   "entities": [
+    {
+     "id": "cr1",
+     "name": "共血水晶",
+     "kind": "crystal",
+     "x": 180,
+     "y": 166,
+     "r": 34,
+     "count": 3
+    },
+    {
+     "id": "tur",
+     "name": "風扇",
+     "kind": "turret",
+     "x": 225,
+     "y": 303,
+     "r": 31
+    },
+    {
+     "id": "boss",
+     "name": "阿姆涅蒂亞",
+     "kind": "body",
+     "x": 178,
+     "y": 339,
+     "r": 71
+    },
+    {
+     "id": "sword1",
+     "name": "劍板1",
+     "kind": "sword",
+     "x": 55,
+     "y": 164,
+     "r": 17
+    },
+    {
+     "id": "sword2",
+     "name": "劍板2",
+     "kind": "sword",
+     "x": 112,
+     "y": 237,
+     "r": 17
+    },
+    {
+     "id": "sword3",
+     "name": "劍板3",
+     "kind": "sword",
+     "x": 248,
+     "y": 237,
+     "r": 17
+    },
+    {
+     "id": "sword4",
+     "name": "劍板4",
+     "kind": "sword",
+     "x": 304,
+     "y": 164,
+     "r": 17
+    },
+    {
+     "id": "dl",
+     "name": "左翠龍",
+     "kind": "dragon",
+     "x": 22,
+     "y": 88,
+     "r": 38,
+     "weak": [
+      42,
+      86,
+      24
+     ],
+     "count": 2
+    },
+    {
+     "id": "dr",
+     "name": "右翠龍",
+     "kind": "dragon",
+     "x": 338,
+     "y": 88,
+     "r": 38,
+     "weak": [
+      318,
+      86,
+      24
+     ],
+     "count": 2
+    },
+    {
+     "id": "m0",
+     "kind": "mine",
+     "x": 112,
+     "y": 133,
+     "r": 23,
+     "name": "地雷 1 · 左上"
+    },
+    {
+     "id": "m1",
+     "kind": "mine",
+     "x": 248,
+     "y": 133,
+     "r": 23,
+     "name": "地雷 2 · 右上"
+    },
+    {
+     "id": "m2",
+     "kind": "mine",
+     "x": 159,
+     "y": 231,
+     "r": 23,
+     "name": "地雷 3 · 左側"
+    },
+    {
+     "id": "m3",
+     "kind": "mine",
+     "x": 201,
+     "y": 231,
+     "r": 23,
+     "name": "地雷 4 · 右側"
+    },
+    {
+     "id": "m4",
+     "kind": "mine",
+     "x": 82,
+     "y": 387,
+     "r": 23,
+     "name": "地雷 5 · 左下"
+    },
+    {
+     "id": "m5",
+     "kind": "mine",
+     "x": 278,
+     "y": 387,
+     "r": 23,
+     "name": "地雷 6 · 右下"
+    },
+    {
+     "id": "heal1",
+     "name": "回復氣球1",
+     "kind": "heal",
+     "x": 180,
+     "y": 92,
+     "r": 21,
+     "on": false
+    },
+    {
+     "id": "heal2",
+     "name": "回復氣球2",
+     "kind": "heal",
+     "x": 68,
+     "y": 224,
+     "r": 21,
+     "on": false
+    },
+    {
+     "id": "heal3",
+     "name": "回復氣球3",
+     "kind": "heal",
+     "x": 292,
+     "y": 224,
+     "r": 21,
+     "on": false
+    },
+    {
+     "id": "heal4",
+     "name": "回復氣球4",
+     "kind": "heal",
+     "x": 57,
+     "y": 290,
+     "r": 21,
+     "on": false
+    },
+    {
+     "id": "heal5",
+     "name": "回復氣球5",
+     "kind": "heal",
+     "x": 303,
+     "y": 290,
+     "r": 21,
+     "on": false
+    },
+    {
+     "id": "heal6",
+     "name": "回復氣球6",
+     "kind": "heal",
+     "x": 45,
+     "y": 358,
+     "r": 21,
+     "on": false
+    },
+    {
+     "id": "heal7",
+     "name": "回復氣球7",
+     "kind": "heal",
+     "x": 315,
+     "y": 358,
+     "r": 21,
+     "on": false
+    }
+   ],
+   "lateMines": true,
+   "mineNote": "先確認兩隻都降防，同手命中弱點。分別記錄劍板和持雷，留意氣球會回復敵人。"
+  },
+  {
+   "id": "n4c",
+   "group": "道中四",
+   "stage": 4,
+   "label": "共血水晶",
+   "mode": "crystal",
+   "width": 360,
+   "height": 459.38,
+   "bounds": [
+    16,
+    70,
+    344,
+    443
+   ],
+   "start": [
+    113,
+    384
+   ],
+   "objective": "踩劍板，等水晶降防後攻擊共血目標。",
+   "tip": "水晶破裂會加快敵方攻擊。氣球與後續地雷請按實況啟用。進場圖的翠龍已排除。",
+   "steps": [
+    "要輸出就多踩不同劍板，再打已降防的水晶。",
+    "水晶殘血時可改選回血，先碰它鎖防，再帶氣球回去。",
+    "碰其他敵人會消耗氣球，隊友位置請自行確認。"
+   ],
+   "after": "依水晶剩餘血量決定再輸出或補血。",
+   "image": "https://img.gamewith.jp/img/3ac0b31109bf5e9539d0add6149e5c00.png",
+   "links": [
+    {
+     "label": "GameWith 盤面及攻略",
+     "url": "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"
+    },
+    {
+     "label": "巴哈姆特 · JW",
+     "url": "https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"
+    }
+   ],
+   "controls": [
+    {
+     "key": "mines",
+     "label": "起手持雷",
+     "options": [
+      [
+       "unknown",
+       "未知"
+      ],
+      [
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "ground",
+     "label": "場上地雷",
+     "options": [
+      [
+       "off",
+       "尚未出現"
+      ],
+      [
+       "on",
+       "後續雷點估計"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "style",
+     "label": "這手目標",
+     "options": [
+      [
+       "damage",
+       "輸出到水晶"
+      ],
+      [
+       "heal",
+       "讓水晶回血"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "balloons",
+     "label": "起手氣球",
+     "options": [
+      [
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-cr1",
+     "label": "共血水晶倒數",
+     "options": [
+      [
+       "3",
+       "3"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ]
+     ],
+     "persist": false
+    }
+   ],
+   "entities": [
+    {
+     "id": "cr1",
+     "name": "共血水晶",
+     "kind": "crystal",
+     "x": 180,
+     "y": 166,
+     "r": 34,
+     "count": 3
+    },
+    {
+     "id": "tur",
+     "name": "風扇",
+     "kind": "turret",
+     "x": 225,
+     "y": 303,
+     "r": 31
+    },
+    {
+     "id": "boss",
+     "name": "阿姆涅蒂亞",
+     "kind": "body",
+     "x": 178,
+     "y": 339,
+     "r": 71
+    },
+    {
+     "id": "sword1",
+     "name": "劍板1",
+     "kind": "sword",
+     "x": 55,
+     "y": 164,
+     "r": 17
+    },
+    {
+     "id": "sword2",
+     "name": "劍板2",
+     "kind": "sword",
+     "x": 112,
+     "y": 237,
+     "r": 17
+    },
+    {
+     "id": "sword3",
+     "name": "劍板3",
+     "kind": "sword",
+     "x": 248,
+     "y": 237,
+     "r": 17
+    },
+    {
+     "id": "sword4",
+     "name": "劍板4",
+     "kind": "sword",
+     "x": 304,
+     "y": 164,
+     "r": 17
+    },
+    {
+     "id": "heal1",
+     "name": "回復氣球1",
+     "kind": "heal",
+     "x": 180,
+     "y": 92,
+     "r": 21,
+     "on": false
+    },
+    {
+     "id": "heal2",
+     "name": "回復氣球2",
+     "kind": "heal",
+     "x": 68,
+     "y": 224,
+     "r": 21,
+     "on": false
+    },
+    {
+     "id": "heal3",
+     "name": "回復氣球3",
+     "kind": "heal",
+     "x": 292,
+     "y": 224,
+     "r": 21,
+     "on": false
+    },
+    {
+     "id": "heal4",
+     "name": "回復氣球4",
+     "kind": "heal",
+     "x": 57,
+     "y": 290,
+     "r": 21,
+     "on": false
+    },
+    {
+     "id": "heal5",
+     "name": "回復氣球5",
+     "kind": "heal",
+     "x": 303,
+     "y": 290,
+     "r": 21,
+     "on": false
+    },
+    {
+     "id": "heal6",
+     "name": "回復氣球6",
+     "kind": "heal",
+     "x": 45,
+     "y": 358,
+     "r": 21,
+     "on": false
+    },
+    {
+     "id": "heal7",
+     "name": "回復氣球7",
+     "kind": "heal",
+     "x": 315,
+     "y": 358,
+     "r": 21,
+     "on": false
+    },
+    {
+     "id": "m0",
+     "kind": "mine",
+     "x": 112,
+     "y": 133,
+     "r": 23,
+     "name": "地雷 1 · 左上"
+    },
+    {
+     "id": "m1",
+     "kind": "mine",
+     "x": 248,
+     "y": 133,
+     "r": 23,
+     "name": "地雷 2 · 右上"
+    },
+    {
+     "id": "m2",
+     "kind": "mine",
+     "x": 159,
+     "y": 231,
+     "r": 23,
+     "name": "地雷 3 · 左側"
+    },
+    {
+     "id": "m3",
+     "kind": "mine",
+     "x": 201,
+     "y": 231,
+     "r": 23,
+     "name": "地雷 4 · 右側"
+    },
+    {
+     "id": "m4",
+     "kind": "mine",
+     "x": 82,
+     "y": 387,
+     "r": 23,
+     "name": "地雷 5 · 左下"
+    },
+    {
+     "id": "m5",
+     "kind": "mine",
+     "x": 278,
+     "y": 387,
+     "r": 23,
+     "name": "地雷 6 · 右下"
+    }
+   ],
+   "lateMines": true,
+   "mineNote": "水晶輸出看降防、劍板、持雷與氣球。補血時優先避開增傷，未估算淨回復量。"
+  },
+  {
+   "id": "n5",
+   "group": "道中五",
+   "stage": 5,
+   "label": "連續處理銀河龍",
+   "mode": "snake",
+   "width": 360,
+   "height": 459.89,
+   "bounds": [
+    16,
+    71,
+    344,
+    444
+   ],
+   "start": [
+    102,
+    190
+   ],
+   "objective": "先讓銀河龍自行降防，再從外側打弱點。",
+   "tip": "進場倒數 4，先走四面不同的牆。擊倒可延遲面具的致命攻擊，下一手重新核對場上敵人。",
+   "steps": [
+    "先查看各自倒數，別太早碰到預定目標。",
+    "歸零後從牆邊打外側弱點，反射時盡量卡入。",
+    "每回合更新仍存活或復活的銀河龍。"
+   ],
+   "after": "以實際擊倒和復活結果更新盤面。",
+   "image": "https://img.gamewith.jp/img/0e583bc158177daf5a7bc3f578fb35aa.png",
+   "links": [
+    {
+     "label": "GameWith 盤面及攻略",
+     "url": "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"
+    },
+    {
+     "label": "巴哈姆特 · JW",
+     "url": "https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"
+    }
+   ],
+   "controls": [
+    {
+     "key": "mines",
+     "label": "起手持雷",
+     "options": [
+      [
+       "unknown",
+       "未知"
+      ],
+      [
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "ground",
+     "label": "場上地雷",
+     "options": [
+      [
+       "on",
+       "依勾選位置"
+      ],
+      [
+       "off",
+       "全部移除"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "aim",
+     "label": "優先處理",
+     "options": [
+      [
+       "any",
+       "自動選擇"
+      ],
+      [
+       "sl",
+       "左銀河龍"
+      ],
+      [
+       "sr",
+       "右銀河龍"
+      ],
+      [
+       "sd",
+       "下銀河龍"
+      ],
+      [
+       "su",
+       "上銀河龍"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-sl",
+     "label": "左銀河龍倒數",
+     "options": [
+      [
+       "4",
+       "4"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-sr",
+     "label": "右銀河龍倒數",
+     "options": [
+      [
+       "4",
+       "4"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-sd",
+     "label": "下銀河龍倒數",
+     "options": [
+      [
+       "4",
+       "4"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-su",
+     "label": "上銀河龍倒數",
+     "options": [
+      [
+       "4",
+       "4"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ]
+     ],
+     "persist": false
+    }
+   ],
+   "entities": [
+    {
+     "id": "sl",
+     "name": "左銀河龍",
+     "kind": "snake",
+     "x": 69,
+     "y": 256,
+     "r": 48,
+     "weak": [
+      47,
+      256,
+      23
+     ],
+     "side": "left",
+     "count": 4
+    },
+    {
+     "id": "sr",
+     "name": "右銀河龍",
+     "kind": "snake",
+     "x": 290,
+     "y": 256,
+     "r": 48,
+     "weak": [
+      314,
+      256,
+      23
+     ],
+     "side": "right",
+     "count": 4
+    },
+    {
+     "id": "sd",
+     "name": "下銀河龍",
+     "kind": "snake",
+     "x": 180,
+     "y": 388,
+     "r": 48,
+     "weak": [
+      180,
+      413,
+      23
+     ],
+     "side": "bottom",
+     "count": 4
+    },
+    {
+     "id": "su",
+     "name": "上銀河龍",
+     "kind": "snake",
+     "x": 180,
+     "y": 123,
+     "r": 48,
+     "weak": [
+      180,
+      99,
+      23
+     ],
+     "side": "top",
+     "count": 4
+    },
+    {
+     "id": "m0",
+     "kind": "mine",
+     "x": 44,
+     "y": 182,
+     "r": 23,
+     "name": "地雷 1 · 左上"
+    },
+    {
+     "id": "m1",
+     "kind": "mine",
+     "x": 316,
+     "y": 182,
+     "r": 23,
+     "name": "地雷 2 · 右上"
+    },
+    {
+     "id": "m2",
+     "kind": "mine",
+     "x": 136,
+     "y": 256,
+     "r": 23,
+     "name": "地雷 3 · 左側"
+    },
+    {
+     "id": "m3",
+     "kind": "mine",
+     "x": 224,
+     "y": 256,
+     "r": 23,
+     "name": "地雷 4 · 右側"
+    },
+    {
+     "id": "m4",
+     "kind": "mine",
+     "x": 44,
+     "y": 329,
+     "r": 23,
+     "name": "地雷 5 · 左下"
+    },
+    {
+     "id": "m5",
+     "kind": "mine",
+     "x": 316,
+     "y": 329,
+     "r": 23,
+     "name": "地雷 6 · 右下"
+    }
+   ],
+   "lateMines": false,
+   "mineNote": "外側弱點出手前檢查地雷，牆面計數與升降防先後另外判。"
+  },
+  {
+   "id": "b1",
+   "group": "王一",
+   "stage": 6,
+   "label": "兩回合內清限制怪",
+   "mode": "limit",
+   "width": 360,
+   "height": 461.92,
+   "bounds": [
+    16,
+    73,
+    344,
+    446
+   ],
+   "start": [
+    159,
+    306
+   ],
+   "objective": "反射打硬梆梆，貫通打軟趴趴。優先防止 SS 延遲。",
+   "tip": "中央分身尚未實體化。藍通反射，紅通貫通。硬梆梆兩回合後會延遲 SS，先處理。",
+   "steps": [
+    "先看起手擊種，決定要不要踩轉換板。",
+    "優先處理即將施放延遲的限制怪。",
+    "優先處理硬梆梆。核對換型板、剩雷和下手方塊顏色，清完才切至分身。"
+   ],
+   "after": "限制怪退場、中央分身實體化後切換階段。",
+   "image": "https://img.gamewith.jp/img/b7c234238cb634cd354571e0a4030f14.png",
+   "links": [
+    {
+     "label": "GameWith 盤面及攻略",
+     "url": "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"
+    },
+    {
+     "label": "巴哈姆特 · JW",
+     "url": "https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"
+    }
+   ],
+   "controls": [
+    {
+     "key": "mines",
+     "label": "起手持雷",
+     "options": [
+      [
+       "unknown",
+       "未知"
+      ],
+      [
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "ground",
+     "label": "場上地雷",
+     "options": [
+      [
+       "on",
+       "依勾選位置"
+      ],
+      [
+       "off",
+       "全部移除"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "goal",
+     "label": "清怪目標",
+     "options": [
+      [
+       "step",
+       "分手處理"
+      ],
+      [
+       "all",
+       "同手全中"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "box-u",
+     "label": "上方塊",
+     "options": [
+      [
+       "r",
+       "紅 · 貫通可過"
+      ],
+      [
+       "b",
+       "藍 · 反射可過"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "box-d",
+     "label": "下方塊",
+     "options": [
+      [
+       "r",
+       "紅 · 貫通可過"
+      ],
+      [
+       "b",
+       "藍 · 反射可過"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "box-l",
+     "label": "左方塊",
+     "options": [
+      [
+       "b",
+       "藍 · 反射可過"
+      ],
+      [
+       "r",
+       "紅 · 貫通可過"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "box-r",
+     "label": "右方塊",
+     "options": [
+      [
+       "b",
+       "藍 · 反射可過"
+      ],
+      [
+       "r",
+       "紅 · 貫通可過"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-wr",
+     "label": "右上水天使倒數",
+     "options": [
+      [
+       "1",
+       "1"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-wl",
+     "label": "左下水天使倒數",
+     "options": [
+      [
+       "8",
+       "8"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ],
+      [
+       "5",
+       "5"
+      ],
+      [
+       "6",
+       "6"
+      ],
+      [
+       "7",
+       "7"
+      ]
+     ],
+     "persist": false
+    }
+   ],
+   "entities": [
+    {
+     "id": "u",
+     "name": "上方塊",
+     "kind": "box",
+     "x": 180,
+     "y": 128,
+     "r": 18,
+     "rect": [
+      146,
+      55,
+      214,
+      199
+     ],
+     "color": "r"
+    },
+    {
+     "id": "d",
+     "name": "下方塊",
+     "kind": "box",
+     "x": 180,
+     "y": 384,
+     "r": 18,
+     "rect": [
+      146,
+      315,
+      214,
+      453
+     ],
+     "color": "r"
+    },
+    {
+     "id": "l",
+     "name": "左方塊",
+     "kind": "box",
+     "x": 70,
+     "y": 255,
+     "r": 18,
+     "rect": [
+      14,
+      220,
+      130,
+      292
+     ],
+     "color": "b"
+    },
+    {
+     "id": "r",
+     "name": "右方塊",
+     "kind": "box",
+     "x": 290,
+     "y": 255,
+     "r": 18,
+     "rect": [
+      230,
+      220,
+      346,
+      292
+     ],
+     "color": "b"
+    },
+    {
+     "id": "swap1",
+     "name": "轉換板1",
+     "kind": "swap",
+     "x": 118,
+     "y": 94,
+     "r": 17
+    },
+    {
+     "id": "swap2",
+     "name": "轉換板2",
+     "kind": "swap",
+     "x": 325,
+     "y": 190,
+     "r": 17
+    },
+    {
+     "id": "swap3",
+     "name": "轉換板3",
+     "kind": "swap",
+     "x": 35,
+     "y": 323,
+     "r": 17
+    },
+    {
+     "id": "swap4",
+     "name": "轉換板4",
+     "kind": "swap",
+     "x": 242,
+     "y": 421,
+     "r": 17
+    },
+    {
+     "id": "hu",
+     "name": "右上硬梆梆",
+     "kind": "hard",
+     "x": 242,
+     "y": 190,
+     "r": 31
+    },
+    {
+     "id": "hd",
+     "name": "左下硬梆梆",
+     "kind": "hard",
+     "x": 118,
+     "y": 324,
+     "r": 31
+    },
+    {
+     "id": "pu",
+     "name": "左上軟趴趴",
+     "kind": "soft",
+     "x": 118,
+     "y": 190,
+     "r": 31
+    },
+    {
+     "id": "pd",
+     "name": "右下軟趴趴",
+     "kind": "soft",
+     "x": 242,
+     "y": 324,
+     "r": 31
+    },
+    {
+     "id": "wr",
+     "name": "右上水天使",
+     "kind": "water",
+     "x": 344,
+     "y": 63,
+     "r": 31,
+     "count": 1
+    },
+    {
+     "id": "wl",
+     "name": "左下水天使",
+     "kind": "water",
+     "x": 16,
+     "y": 440,
+     "r": 31,
+     "count": 8
+    },
+    {
+     "id": "m0",
+     "kind": "mine",
+     "x": 180,
+     "y": 128,
+     "r": 23,
+     "name": "地雷 1 · 上方塊"
+    },
+    {
+     "id": "m1",
+     "kind": "mine",
+     "x": 67,
+     "y": 257,
+     "r": 23,
+     "name": "地雷 2 · 左方塊"
+    },
+    {
+     "id": "m2",
+     "kind": "mine",
+     "x": 293,
+     "y": 257,
+     "r": 23,
+     "name": "地雷 3 · 右方塊"
+    },
+    {
+     "id": "m3",
+     "kind": "mine",
+     "x": 180,
+     "y": 388,
+     "r": 23,
+     "name": "地雷 4 · 下方塊"
+    }
+   ],
+   "lateMines": false,
+   "mineNote": "依擊種打限制怪。換型板和方塊本身不耗雷，分身另算。"
+  },
+  {
+   "id": "b1c",
+   "group": "王一",
+   "stage": 6,
+   "label": "中央分身實體化",
+   "mode": "charge",
+   "width": 360,
+   "height": 459.38,
+   "bounds": [
+    16,
+    70,
+    344,
+    443
+   ],
+   "start": [
+    92,
+    319
+   ],
+   "objective": "先讓中央分身降防，集滿三段力量壁，帶雷回撞。",
+   "tip": "確認缺壁方向與四塊顏色。先鎖升防，或讓水天使晚一步降防。回撞前保守留一雷，非固定傷害門檻。",
+   "steps": [
+    "填入目前的倒數和方塊顏色。",
+    "避免升防覆蓋降防，碰不同力量壁後再撞分身。",
+    "任何實體敵人都會消耗充能。看最後一擊前的持雷，首撞也可能耗雷。"
+   ],
+   "after": "避免拖到左上本體的致命攻擊。",
+   "image": "https://img.gamewith.jp/img/3c9b8591740dc1d24233787d0e134dc6.png",
+   "links": [
+    {
+     "label": "GameWith 盤面及攻略",
+     "url": "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"
+    },
+    {
+     "label": "巴哈姆特 · JW",
+     "url": "https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"
+    }
+   ],
+   "controls": [
+    {
+     "key": "mines",
+     "label": "起手持雷",
+     "options": [
+      [
+       "unknown",
+       "未知"
+      ],
+      [
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "ground",
+     "label": "場上地雷",
+     "options": [
+      [
+       "on",
+       "依勾選位置"
+      ],
+      [
+       "off",
+       "全部移除"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "missing",
+     "label": "沒有力量壁的一面",
+     "options": [
+      [
+       "right",
+       "右"
+      ],
+      [
+       "left",
+       "左"
+      ],
+      [
+       "bottom",
+       "下"
+      ],
+      [
+       "top",
+       "上"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "box-u",
+     "label": "上方塊",
+     "options": [
+      [
+       "r",
+       "紅 · 貫通可過"
+      ],
+      [
+       "b",
+       "藍 · 反射可過"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "box-d",
+     "label": "下方塊",
+     "options": [
+      [
+       "r",
+       "紅 · 貫通可過"
+      ],
+      [
+       "b",
+       "藍 · 反射可過"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "box-l",
+     "label": "左方塊",
+     "options": [
+      [
+       "b",
+       "藍 · 反射可過"
+      ],
+      [
+       "r",
+       "紅 · 貫通可過"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "box-r",
+     "label": "右方塊",
+     "options": [
+      [
+       "r",
+       "紅 · 貫通可過"
+      ],
+      [
+       "b",
+       "藍 · 反射可過"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-wr",
+     "label": "右上水天使倒數",
+     "options": [
+      [
+       "1",
+       "1"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-wl",
+     "label": "左下水天使倒數",
+     "options": [
+      [
+       "4",
+       "4"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "5",
+       "5"
+      ],
+      [
+       "6",
+       "6"
+      ],
+      [
+       "7",
+       "7"
+      ],
+      [
+       "8",
+       "8"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-boss",
+     "label": "中央分身倒數",
+     "options": [
+      [
+       "3",
+       "3"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ]
+     ],
+     "persist": false
+    }
+   ],
+   "entities": [
+    {
+     "id": "u",
+     "name": "上方塊",
+     "kind": "box",
+     "x": 180,
+     "y": 128,
+     "r": 18,
+     "rect": [
+      146,
+      55,
+      214,
+      199
+     ],
+     "color": "r"
+    },
+    {
+     "id": "d",
+     "name": "下方塊",
+     "kind": "box",
+     "x": 180,
+     "y": 384,
+     "r": 18,
+     "rect": [
+      146,
+      315,
+      214,
+      453
+     ],
+     "color": "r"
+    },
+    {
+     "id": "l",
+     "name": "左方塊",
+     "kind": "box",
+     "x": 70,
+     "y": 255,
+     "r": 18,
+     "rect": [
+      14,
+      220,
+      130,
+      292
+     ],
+     "color": "b"
+    },
+    {
+     "id": "r",
+     "name": "右方塊",
+     "kind": "box",
+     "x": 290,
+     "y": 255,
+     "r": 18,
+     "rect": [
+      230,
+      220,
+      346,
+      292
+     ],
+     "color": "r"
+    },
+    {
+     "id": "swap1",
+     "name": "轉換板1",
+     "kind": "swap",
+     "x": 118,
+     "y": 94,
+     "r": 17
+    },
+    {
+     "id": "swap2",
+     "name": "轉換板2",
+     "kind": "swap",
+     "x": 325,
+     "y": 190,
+     "r": 17
+    },
+    {
+     "id": "swap3",
+     "name": "轉換板3",
+     "kind": "swap",
+     "x": 35,
+     "y": 323,
+     "r": 17
+    },
+    {
+     "id": "swap4",
+     "name": "轉換板4",
+     "kind": "swap",
+     "x": 242,
+     "y": 421,
+     "r": 17
+    },
+    {
+     "id": "wr",
+     "name": "右上水天使",
+     "kind": "water",
+     "x": 344,
+     "y": 63,
+     "r": 31,
+     "count": 1
+    },
+    {
+     "id": "wl",
+     "name": "左下水天使",
+     "kind": "water",
+     "x": 16,
+     "y": 440,
+     "r": 31,
+     "count": 4,
+     "max": 8
+    },
+    {
+     "id": "boss",
+     "name": "中央分身",
+     "kind": "boss",
+     "x": 180,
+     "y": 250,
+     "r": 70,
+     "count": 3
+    },
+    {
+     "id": "m0",
+     "kind": "mine",
+     "x": 180,
+     "y": 128,
+     "r": 23,
+     "name": "地雷 1 · 上方塊"
+    },
+    {
+     "id": "m1",
+     "kind": "mine",
+     "x": 67,
+     "y": 257,
+     "r": 23,
+     "name": "地雷 2 · 左方塊"
+    },
+    {
+     "id": "m2",
+     "kind": "mine",
+     "x": 293,
+     "y": 257,
+     "r": 23,
+     "name": "地雷 3 · 右方塊"
+    },
+    {
+     "id": "m3",
+     "kind": "mine",
+     "x": 180,
+     "y": 388,
+     "r": 23,
+     "name": "地雷 4 · 下方塊"
+    }
+   ],
+   "lateMines": false,
+   "mineNote": "以關鍵一擊帶雷為保守條件。無雷或依賴擦邊拾雷時只列部分路線，不代表一定無傷。"
+  },
+  {
+   "id": "b2",
+   "group": "王二",
+   "stage": 7,
+   "label": "同手處理雙翠龍",
+   "mode": "dragon",
+   "width": 360,
+   "height": 464.45,
+   "bounds": [
+    16,
+    75,
+    344,
+    448
+   ],
+   "start": [
+    288,
+    318
+   ],
+   "objective": "踩劍板、讓上下翠龍降防，同一手穿過兩處弱點。",
+   "tip": "由中央磚塊左邊薄彈。保守路線要求打每隻弱點前至少踩過一塊劍板。",
+   "steps": [
+    "別先鎖住翠龍，先讓兩隻的觸壁反擊發動。",
+    "劍板和手上地雷都會影響實際傷害。",
+    "避免打破水晶，漏一隻就確認是否復活。"
+   ],
+   "after": "確認兩隻都退場後切換到共血水晶。",
+   "image": "https://img.gamewith.jp/img/5fedbcb6d536107a662168b851b0f942.png",
+   "links": [
+    {
+     "label": "GameWith 盤面及攻略",
+     "url": "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"
+    },
+    {
+     "label": "巴哈姆特 · JW",
+     "url": "https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"
+    }
+   ],
+   "controls": [
+    {
+     "key": "mines",
+     "label": "起手持雷",
+     "options": [
+      [
+       "unknown",
+       "未知"
+      ],
+      [
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "ground",
+     "label": "場上地雷",
+     "options": [
+      [
+       "off",
+       "尚未出現"
+      ],
+      [
+       "on",
+       "後續雷點估計"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-cr1",
+     "label": "上水晶倒數",
+     "options": [
+      [
+       "3",
+       "3"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-cr2",
+     "label": "下水晶倒數",
+     "options": [
+      [
+       "3",
+       "3"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-du",
+     "label": "右上翠龍倒數",
+     "options": [
+      [
+       "2",
+       "2"
+      ],
+      [
+       "1",
+       "1"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-dd",
+     "label": "右下翠龍倒數",
+     "options": [
+      [
+       "2",
+       "2"
+      ],
+      [
+       "1",
+       "1"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "balloons",
+     "label": "手上氣球",
+     "options": [
+      [
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ]
+     ],
+     "persist": false
+    }
+   ],
+   "entities": [
+    {
+     "id": "cr1",
+     "name": "上水晶",
+     "kind": "crystal",
+     "x": 231,
+     "y": 176,
+     "r": 34,
+     "count": 3
+    },
+    {
+     "id": "cr2",
+     "name": "下水晶",
+     "kind": "crystal",
+     "x": 231,
+     "y": 343,
+     "r": 34,
+     "count": 3
+    },
+    {
+     "id": "tur",
+     "name": "風扇",
+     "kind": "turret",
+     "x": 163,
+     "y": 182,
+     "r": 31
+    },
+    {
+     "id": "boss",
+     "name": "希斯特莉西亞",
+     "kind": "body",
+     "x": 197,
+     "y": 263,
+     "r": 76
+    },
+    {
+     "id": "block",
+     "name": "中央磚塊",
+     "kind": "block",
+     "x": 180,
+     "y": 269,
+     "r": 35,
+     "rect": [
+      123,
+      146,
+      231,
+      393
+     ]
+    },
+    {
+     "id": "sword1",
+     "name": "劍板1",
+     "kind": "sword",
+     "x": 106,
+     "y": 101,
+     "r": 17
+    },
+    {
+     "id": "sword2",
+     "name": "劍板2",
+     "kind": "sword",
+     "x": 231,
+     "y": 101,
+     "r": 17
+    },
+    {
+     "id": "sword3",
+     "name": "劍板3",
+     "kind": "sword",
+     "x": 40,
+     "y": 259,
+     "r": 17
+    },
+    {
+     "id": "sword4",
+     "name": "劍板4",
+     "kind": "sword",
+     "x": 106,
+     "y": 417,
+     "r": 17
+    },
+    {
+     "id": "sword5",
+     "name": "劍板5",
+     "kind": "sword",
+     "x": 231,
+     "y": 417,
+     "r": 17
+    },
+    {
+     "id": "du",
+     "name": "右上翠龍",
+     "kind": "dragon",
+     "x": 340,
+     "y": 91,
+     "r": 38,
+     "weak": [
+      321,
+      89,
+      24
+     ],
+     "count": 2
+    },
+    {
+     "id": "dd",
+     "name": "右下翠龍",
+     "kind": "dragon",
+     "x": 340,
+     "y": 430,
+     "r": 38,
+     "weak": [
+      324,
+      428,
+      24
+     ],
+     "count": 2
+    },
+    {
+     "id": "m0",
+     "kind": "mine",
+     "x": 46,
+     "y": 102,
+     "r": 23,
+     "name": "地雷 1 · 左上"
+    },
+    {
+     "id": "m1",
+     "kind": "mine",
+     "x": 70,
+     "y": 218,
+     "r": 23,
+     "name": "地雷 2 · 左中上"
+    },
+    {
+     "id": "m2",
+     "kind": "mine",
+     "x": 329,
+     "y": 218,
+     "r": 23,
+     "name": "地雷 3 · 右中上"
+    },
+    {
+     "id": "m3",
+     "kind": "mine",
+     "x": 70,
+     "y": 301,
+     "r": 23,
+     "name": "地雷 4 · 左中下"
+    },
+    {
+     "id": "m4",
+     "kind": "mine",
+     "x": 329,
+     "y": 301,
+     "r": 23,
+     "name": "地雷 5 · 右中下"
+    },
+    {
+     "id": "m5",
+     "kind": "mine",
+     "x": 46,
+     "y": 412,
+     "r": 23,
+     "name": "地雷 6 · 左下"
+    },
+    {
+     "id": "heal1",
+     "name": "回復氣球1",
+     "kind": "heal",
+     "x": 180,
+     "y": 99,
+     "r": 21,
+     "on": false
+    },
+    {
+     "id": "heal2",
+     "name": "回復氣球2",
+     "kind": "heal",
+     "x": 285,
+     "y": 175,
+     "r": 21,
+     "on": false
+    },
+    {
+     "id": "heal3",
+     "name": "回復氣球3",
+     "kind": "heal",
+     "x": 285,
+     "y": 341,
+     "r": 21,
+     "on": false
+    },
+    {
+     "id": "heal4",
+     "name": "回復氣球4",
+     "kind": "heal",
+     "x": 180,
+     "y": 416,
+     "r": 21,
+     "on": false
+    }
+   ],
+   "lateMines": true,
+   "mineNote": "先確認兩隻都降防，同手命中弱點。分別記錄劍板和持雷，留意氣球會回復敵人。"
+  },
+  {
+   "id": "b2c",
+   "group": "王二",
+   "stage": 7,
+   "label": "共血水晶",
+   "mode": "crystal",
+   "width": 360,
+   "height": 464.45,
+   "bounds": [
+    16,
+    75,
+    344,
+    448
+   ],
+   "start": [
+    40,
+    272
+   ],
+   "objective": "踩劍板，等水晶降防後攻擊共血目標。",
+   "tip": "水晶破裂會加快敵方攻擊。氣球與後續地雷請按實況啟用。王二破晶會把攻擊倒數縮至 1。",
+   "steps": [
+    "要輸出就多踩不同劍板，再打已降防的水晶。",
+    "水晶殘血時可改選回血，先碰它鎖防，再帶氣球回去。",
+    "碰其他敵人會消耗氣球，隊友位置請自行確認。"
+   ],
+   "after": "依水晶剩餘血量決定再輸出或補血。",
+   "image": "https://img.gamewith.jp/img/5fedbcb6d536107a662168b851b0f942.png",
+   "links": [
+    {
+     "label": "GameWith 盤面及攻略",
+     "url": "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"
+    },
+    {
+     "label": "巴哈姆特 · JW",
+     "url": "https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"
+    }
+   ],
+   "controls": [
+    {
+     "key": "mines",
+     "label": "起手持雷",
+     "options": [
+      [
+       "unknown",
+       "未知"
+      ],
+      [
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "ground",
+     "label": "場上地雷",
+     "options": [
+      [
+       "off",
+       "尚未出現"
+      ],
+      [
+       "on",
+       "後續雷點估計"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "aim",
+     "label": "目標水晶",
+     "options": [
+      [
+       "any",
+       "自動選擇"
+      ],
+      [
+       "cr1",
+       "上水晶"
+      ],
+      [
+       "cr2",
+       "下水晶"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "style",
+     "label": "這手目標",
+     "options": [
+      [
+       "damage",
+       "輸出到水晶"
+      ],
+      [
+       "heal",
+       "讓水晶回血"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "balloons",
+     "label": "起手氣球",
+     "options": [
+      [
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-cr1",
+     "label": "上水晶倒數",
+     "options": [
+      [
+       "3",
+       "3"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-cr2",
+     "label": "下水晶倒數",
+     "options": [
+      [
+       "3",
+       "3"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ]
+     ],
+     "persist": false
+    }
+   ],
+   "entities": [
+    {
+     "id": "cr1",
+     "name": "上水晶",
+     "kind": "crystal",
+     "x": 231,
+     "y": 176,
+     "r": 34,
+     "count": 3
+    },
+    {
+     "id": "cr2",
+     "name": "下水晶",
+     "kind": "crystal",
+     "x": 231,
+     "y": 343,
+     "r": 34,
+     "count": 3
+    },
+    {
+     "id": "tur",
+     "name": "風扇",
+     "kind": "turret",
+     "x": 163,
+     "y": 182,
+     "r": 31
+    },
+    {
+     "id": "boss",
+     "name": "希斯特莉西亞",
+     "kind": "body",
+     "x": 197,
+     "y": 263,
+     "r": 76
+    },
+    {
+     "id": "block",
+     "name": "中央磚塊",
+     "kind": "block",
+     "x": 180,
+     "y": 269,
+     "r": 35,
+     "rect": [
+      123,
+      146,
+      231,
+      393
+     ]
+    },
+    {
+     "id": "sword1",
+     "name": "劍板1",
+     "kind": "sword",
+     "x": 106,
+     "y": 101,
+     "r": 17
+    },
+    {
+     "id": "sword2",
+     "name": "劍板2",
+     "kind": "sword",
+     "x": 231,
+     "y": 101,
+     "r": 17
+    },
+    {
+     "id": "sword3",
+     "name": "劍板3",
+     "kind": "sword",
+     "x": 40,
+     "y": 259,
+     "r": 17
+    },
+    {
+     "id": "sword4",
+     "name": "劍板4",
+     "kind": "sword",
+     "x": 106,
+     "y": 417,
+     "r": 17
+    },
+    {
+     "id": "sword5",
+     "name": "劍板5",
+     "kind": "sword",
+     "x": 231,
+     "y": 417,
+     "r": 17
+    },
+    {
+     "id": "heal1",
+     "name": "回復氣球1",
+     "kind": "heal",
+     "x": 180,
+     "y": 99,
+     "r": 21,
+     "on": false
+    },
+    {
+     "id": "heal2",
+     "name": "回復氣球2",
+     "kind": "heal",
+     "x": 285,
+     "y": 175,
+     "r": 21,
+     "on": false
+    },
+    {
+     "id": "heal3",
+     "name": "回復氣球3",
+     "kind": "heal",
+     "x": 285,
+     "y": 341,
+     "r": 21,
+     "on": false
+    },
+    {
+     "id": "heal4",
+     "name": "回復氣球4",
+     "kind": "heal",
+     "x": 180,
+     "y": 416,
+     "r": 21,
+     "on": false
+    },
+    {
+     "id": "m0",
+     "kind": "mine",
+     "x": 46,
+     "y": 102,
+     "r": 23,
+     "name": "地雷 1 · 左上"
+    },
+    {
+     "id": "m1",
+     "kind": "mine",
+     "x": 70,
+     "y": 218,
+     "r": 23,
+     "name": "地雷 2 · 左中上"
+    },
+    {
+     "id": "m2",
+     "kind": "mine",
+     "x": 329,
+     "y": 218,
+     "r": 23,
+     "name": "地雷 3 · 右中上"
+    },
+    {
+     "id": "m3",
+     "kind": "mine",
+     "x": 70,
+     "y": 301,
+     "r": 23,
+     "name": "地雷 4 · 左中下"
+    },
+    {
+     "id": "m4",
+     "kind": "mine",
+     "x": 329,
+     "y": 301,
+     "r": 23,
+     "name": "地雷 5 · 右中下"
+    },
+    {
+     "id": "m5",
+     "kind": "mine",
+     "x": 46,
+     "y": 412,
+     "r": 23,
+     "name": "地雷 6 · 左下"
+    }
+   ],
+   "lateMines": true,
+   "mineNote": "水晶輸出看降防、劍板、持雷與氣球。補血時優先避開增傷，未估算淨回復量。"
+  },
+  {
+   "id": "b3",
+   "group": "王三",
+   "stage": 8,
+   "label": "清三隻銀河龍",
+   "mode": "snake",
+   "width": 360,
+   "height": 459.89,
+   "bounds": [
+    16,
+    71,
+    344,
+    444
+   ],
+   "start": [
+    312,
+    365
+   ],
+   "objective": "讓暗天使先發動，再打已降防的銀河龍弱點。",
+   "tip": "暗天使先升防，銀河龍後降防。能反射就卡外側，轉成貫通則穿弱點。",
+   "steps": [
+    "先查看各自倒數，別太早碰到預定目標。",
+    "歸零後從牆邊打外側弱點，反射時盡量卡入。",
+    "每回合更新仍存活或復活的銀河龍。"
+   ],
+   "after": "全清後改選調整天使倒數。",
+   "image": "https://img.gamewith.jp/img/ca1f3133c5456c68832e78a832b88ebd.png",
+   "links": [
+    {
+     "label": "GameWith 盤面及攻略",
+     "url": "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"
+    },
+    {
+     "label": "巴哈姆特 · JW",
+     "url": "https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"
+    }
+   ],
+   "controls": [
+    {
+     "key": "mines",
+     "label": "起手持雷",
+     "options": [
+      [
+       "unknown",
+       "未知"
+      ],
+      [
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "ground",
+     "label": "場上地雷",
+     "options": [
+      [
+       "on",
+       "依勾選位置"
+      ],
+      [
+       "off",
+       "全部移除"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "aim",
+     "label": "優先處理",
+     "options": [
+      [
+       "any",
+       "自動選擇"
+      ],
+      [
+       "sl",
+       "左銀河龍"
+      ],
+      [
+       "sr",
+       "右銀河龍"
+      ],
+      [
+       "sd",
+       "下銀河龍"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-sl",
+     "label": "左銀河龍倒數",
+     "options": [
+      [
+       "4",
+       "4"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-sr",
+     "label": "右銀河龍倒數",
+     "options": [
+      [
+       "4",
+       "4"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-sd",
+     "label": "下銀河龍倒數",
+     "options": [
+      [
+       "4",
+       "4"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-d",
+     "label": "上暗天使倒數",
+     "options": [
+      [
+       "2",
+       "2"
+      ],
+      [
+       "1",
+       "1"
+      ]
+     ],
+     "persist": false
+    }
+   ],
+   "entities": [
+    {
+     "id": "sl",
+     "name": "左銀河龍",
+     "kind": "snake",
+     "x": 69,
+     "y": 282,
+     "r": 48,
+     "weak": [
+      47,
+      282,
+      23
+     ],
+     "side": "left",
+     "count": 4
+    },
+    {
+     "id": "sr",
+     "name": "右銀河龍",
+     "kind": "snake",
+     "x": 290,
+     "y": 282,
+     "r": 48,
+     "weak": [
+      314,
+      282,
+      23
+     ],
+     "side": "right",
+     "count": 4
+    },
+    {
+     "id": "sd",
+     "name": "下銀河龍",
+     "kind": "snake",
+     "x": 180,
+     "y": 388,
+     "r": 48,
+     "weak": [
+      180,
+      413,
+      23
+     ],
+     "side": "bottom",
+     "count": 4
+    },
+    {
+     "id": "d",
+     "name": "上暗天使",
+     "kind": "dark",
+     "x": 180,
+     "y": 168,
+     "r": 31,
+     "count": 2
+    },
+    {
+     "id": "swap1",
+     "name": "轉換板1",
+     "kind": "swap",
+     "x": 37,
+     "y": 178,
+     "r": 17
+    },
+    {
+     "id": "swap2",
+     "name": "轉換板2",
+     "kind": "swap",
+     "x": 324,
+     "y": 178,
+     "r": 17
+    },
+    {
+     "id": "swap3",
+     "name": "轉換板3",
+     "kind": "swap",
+     "x": 67,
+     "y": 368,
+     "r": 17
+    },
+    {
+     "id": "swap4",
+     "name": "轉換板4",
+     "kind": "swap",
+     "x": 292,
+     "y": 368,
+     "r": 17
+    },
+    {
+     "id": "m0",
+     "kind": "mine",
+     "x": 84,
+     "y": 144,
+     "r": 23,
+     "name": "地雷 1 · 左上"
+    },
+    {
+     "id": "m1",
+     "kind": "mine",
+     "x": 276,
+     "y": 144,
+     "r": 23,
+     "name": "地雷 2 · 右上"
+    },
+    {
+     "id": "m2",
+     "kind": "mine",
+     "x": 135,
+     "y": 267,
+     "r": 23,
+     "name": "地雷 3 · 左側"
+    },
+    {
+     "id": "m3",
+     "kind": "mine",
+     "x": 225,
+     "y": 267,
+     "r": 23,
+     "name": "地雷 4 · 右側"
+    },
+    {
+     "id": "m4",
+     "kind": "mine",
+     "x": 109,
+     "y": 426,
+     "r": 23,
+     "name": "地雷 5 · 左下"
+    },
+    {
+     "id": "m5",
+     "kind": "mine",
+     "x": 251,
+     "y": 426,
+     "r": 23,
+     "name": "地雷 6 · 右下"
+    }
+   ],
+   "lateMines": false,
+   "mineNote": "外側弱點出手前檢查地雷，牆面計數與升降防先後另外判。"
+  },
+  {
+   "id": "b3p",
+   "group": "王三",
+   "stage": 8,
+   "label": "調整天使倒數",
+   "mode": "tune",
+   "width": 360,
+   "height": 459.38,
+   "bounds": [
+    16,
+    70,
+    344,
+    443
+   ],
+   "start": [
+    186,
+    326
+   ],
+   "objective": "把一側水天使固定在 3，另一側歸零。",
+   "tip": "實際數字請照遊戲填。兩隻暗天使會先升防，水天使須較晚歸零。",
+   "steps": [
+    "選定下一手想卡的那側，保留較大的數字。",
+    "先碰牆，再碰另一隻水天使，把它鎖在 3。",
+    "繼續碰其他牆，讓預定卡位側歸零，下一手重看數字。"
+   ],
+   "after": "下一手切到卡點，按實際倒數重算。",
+   "image": "https://img.gamewith.jp/img/8c037452b03b5716225b9d0f96a4e065.png",
+   "links": [
+    {
+     "label": "GameWith 盤面及攻略",
+     "url": "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"
+    },
+    {
+     "label": "巴哈姆特 · JW",
+     "url": "https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"
+    }
+   ],
+   "controls": [
+    {
+     "key": "mines",
+     "label": "起手持雷",
+     "options": [
+      [
+       "unknown",
+       "未知"
+      ],
+      [
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "ground",
+     "label": "場上地雷",
+     "options": [
+      [
+       "on",
+       "依勾選位置"
+      ],
+      [
+       "off",
+       "全部移除"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "aim",
+     "label": "下一手卡位",
+     "options": [
+      [
+       "any",
+       "自動選擇"
+      ],
+      [
+       "wl",
+       "左側"
+      ],
+      [
+       "wr",
+       "右側"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-wl",
+     "label": "左水天使倒數",
+     "options": [
+      [
+       "4",
+       "4"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-wr",
+     "label": "右水天使倒數",
+     "options": [
+      [
+       "4",
+       "4"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-d",
+     "label": "上暗天使倒數",
+     "options": [
+      [
+       "2",
+       "2"
+      ],
+      [
+       "1",
+       "1"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-ds",
+     "label": "下暗天使倒數",
+     "options": [
+      [
+       "1",
+       "1"
+      ]
+     ],
+     "persist": false
+    }
+   ],
+   "entities": [
+    {
+     "id": "wl",
+     "name": "左水天使",
+     "kind": "water",
+     "x": 64,
+     "y": 85,
+     "r": 31,
+     "count": 4
+    },
+    {
+     "id": "wr",
+     "name": "右水天使",
+     "kind": "water",
+     "x": 296,
+     "y": 85,
+     "r": 31,
+     "count": 4
+    },
+    {
+     "id": "d",
+     "name": "上暗天使",
+     "kind": "dark",
+     "x": 180,
+     "y": 167,
+     "r": 31,
+     "count": 2
+    },
+    {
+     "id": "ds",
+     "name": "下暗天使",
+     "kind": "dark",
+     "x": 180,
+     "y": 386,
+     "r": 31,
+     "count": 1
+    },
+    {
+     "id": "boss",
+     "name": "希斯特莉西亞",
+     "kind": "boss",
+     "x": 180,
+     "y": 84,
+     "r": 76,
+     "weak": [
+      132,
+      84,
+      24
+     ]
+    },
+    {
+     "id": "swap1",
+     "name": "轉換板1",
+     "kind": "swap",
+     "x": 37,
+     "y": 178,
+     "r": 17
+    },
+    {
+     "id": "swap2",
+     "name": "轉換板2",
+     "kind": "swap",
+     "x": 324,
+     "y": 178,
+     "r": 17
+    },
+    {
+     "id": "swap3",
+     "name": "轉換板3",
+     "kind": "swap",
+     "x": 67,
+     "y": 368,
+     "r": 17
+    },
+    {
+     "id": "swap4",
+     "name": "轉換板4",
+     "kind": "swap",
+     "x": 292,
+     "y": 368,
+     "r": 17
+    },
+    {
+     "id": "m0",
+     "kind": "mine",
+     "x": 84,
+     "y": 144,
+     "r": 23,
+     "name": "地雷 1 · 左上"
+    },
+    {
+     "id": "m1",
+     "kind": "mine",
+     "x": 276,
+     "y": 144,
+     "r": 23,
+     "name": "地雷 2 · 右上"
+    },
+    {
+     "id": "m2",
+     "kind": "mine",
+     "x": 135,
+     "y": 267,
+     "r": 23,
+     "name": "地雷 3 · 左側"
+    },
+    {
+     "id": "m3",
+     "kind": "mine",
+     "x": 225,
+     "y": 267,
+     "r": 23,
+     "name": "地雷 4 · 右側"
+    },
+    {
+     "id": "m4",
+     "kind": "mine",
+     "x": 109,
+     "y": 426,
+     "r": 23,
+     "name": "地雷 5 · 左下"
+    },
+    {
+     "id": "m5",
+     "kind": "mine",
+     "x": 251,
+     "y": 426,
+     "r": 23,
+     "name": "地雷 6 · 右下"
+    }
+   ],
+   "lateMines": false,
+   "mineNote": "這手調整倒數，保留下一手的卡點。碰天使仍可能消耗雷。"
+  },
+  {
+   "id": "b3g",
+   "group": "王三",
+   "stage": 8,
+   "label": "卡王與水天使",
+   "mode": "gap",
+   "width": 360,
+   "height": 459.38,
+   "bounds": [
+    16,
+    70,
+    344,
+    443
+   ],
+   "start": [
+    186,
+    326
+   ],
+   "objective": "一側降防透明，反射卡進另一側天使與王之間。",
+   "tip": "暗天使先升防，讓倒數 3 的水天使後降防，卡向仍實體的另一側。兩側都 4 就先調整。",
+   "steps": [
+    "按實際盤面設定兩側天使倒數。",
+    "優先考慮下角轉側牆，讓暗天使先升防、水天使後降防。",
+    "以反射進入仍在場的天使與目標之間。"
+   ],
+   "after": "未擊倒就重新讀取兩側的倒數，必要時再調整一手。",
+   "image": "https://img.gamewith.jp/img/8c037452b03b5716225b9d0f96a4e065.png",
+   "links": [
+    {
+     "label": "GameWith 盤面及攻略",
+     "url": "https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"
+    },
+    {
+     "label": "巴哈姆特 · JW",
+     "url": "https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"
+    }
+   ],
+   "controls": [
+    {
+     "key": "mines",
+     "label": "起手持雷",
+     "options": [
+      [
+       "unknown",
+       "未知"
+      ],
+      [
+       "0",
+       "0"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ],
+      [
+       "4",
+       "4"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "ground",
+     "label": "場上地雷",
+     "options": [
+      [
+       "on",
+       "依勾選位置"
+      ],
+      [
+       "off",
+       "全部移除"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "aim",
+     "label": "卡位側",
+     "options": [
+      [
+       "any",
+       "自動選擇"
+      ],
+      [
+       "wl",
+       "左側"
+      ],
+      [
+       "wr",
+       "右側"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "weak",
+     "label": "弱點側",
+     "options": [
+      [
+       "right",
+       "右側"
+      ],
+      [
+       "left",
+       "左側"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-wl",
+     "label": "左水天使倒數",
+     "options": [
+      [
+       "3",
+       "3"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "4",
+       "4"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-wr",
+     "label": "右水天使倒數",
+     "options": [
+      [
+       "4",
+       "4"
+      ],
+      [
+       "1",
+       "1"
+      ],
+      [
+       "2",
+       "2"
+      ],
+      [
+       "3",
+       "3"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-d",
+     "label": "上暗天使倒數",
+     "options": [
+      [
+       "2",
+       "2"
+      ],
+      [
+       "1",
+       "1"
+      ]
+     ],
+     "persist": false
+    },
+    {
+     "key": "n-ds",
+     "label": "下暗天使倒數",
+     "options": [
+      [
+       "1",
+       "1"
+      ]
+     ],
+     "persist": false
+    }
+   ],
+   "entities": [
+    {
+     "id": "wl",
+     "name": "左水天使",
+     "kind": "water",
+     "x": 64,
+     "y": 85,
+     "r": 31,
+     "count": 3,
+     "max": 4
+    },
+    {
+     "id": "wr",
+     "name": "右水天使",
+     "kind": "water",
+     "x": 296,
+     "y": 85,
+     "r": 31,
+     "count": 4
+    },
+    {
+     "id": "d",
+     "name": "上暗天使",
+     "kind": "dark",
+     "x": 180,
+     "y": 167,
+     "r": 31,
+     "count": 2
+    },
+    {
+     "id": "ds",
+     "name": "下暗天使",
+     "kind": "dark",
+     "x": 180,
+     "y": 386,
+     "r": 31,
+     "count": 1
+    },
+    {
+     "id": "boss",
+     "name": "希斯特莉西亞",
+     "kind": "boss",
+     "x": 180,
+     "y": 84,
+     "r": 76,
+     "weak": [
+      132,
+      84,
+      24
+     ]
+    },
+    {
+     "id": "swap1",
+     "name": "轉換板1",
+     "kind": "swap",
+     "x": 37,
+     "y": 178,
+     "r": 17
+    },
+    {
+     "id": "swap2",
+     "name": "轉換板2",
+     "kind": "swap",
+     "x": 324,
+     "y": 178,
+     "r": 17
+    },
+    {
+     "id": "swap3",
+     "name": "轉換板3",
+     "kind": "swap",
+     "x": 67,
+     "y": 368,
+     "r": 17
+    },
+    {
+     "id": "swap4",
+     "name": "轉換板4",
+     "kind": "swap",
+     "x": 292,
+     "y": 368,
+     "r": 17
+    },
+    {
+     "id": "m0",
+     "kind": "mine",
+     "x": 84,
+     "y": 144,
+     "r": 23,
+     "name": "地雷 1 · 左上"
+    },
+    {
+     "id": "m1",
+     "kind": "mine",
+     "x": 276,
+     "y": 144,
+     "r": 23,
+     "name": "地雷 2 · 右上"
+    },
+    {
+     "id": "m2",
+     "kind": "mine",
+     "x": 135,
+     "y": 267,
+     "r": 23,
+     "name": "地雷 3 · 左側"
+    },
+    {
+     "id": "m3",
+     "kind": "mine",
+     "x": 225,
+     "y": 267,
+     "r": 23,
+     "name": "地雷 4 · 右側"
+    },
+    {
+     "id": "m4",
+     "kind": "mine",
+     "x": 109,
+     "y": 426,
+     "r": 23,
+     "name": "地雷 5 · 左下"
+    },
+    {
+     "id": "m5",
+     "kind": "mine",
+     "x": 251,
+     "y": 426,
+     "r": 23,
+     "name": "地雷 6 · 右下"
+    }
+   ],
+   "lateMines": false,
+   "mineNote": "卡點時檢查打到本體前的雷，先撞實體天使可能耗掉最後一雷。"
+  }
+ ]
+}

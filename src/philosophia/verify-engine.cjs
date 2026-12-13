@@ -30,6 +30,22 @@ assert.equal(core.bodyMines, 2);
 assert.equal(core.mines, 1);
 assert.deepEqual([core.minesAfterAtLeast, core.minesAfterAtMost], [0, 1]);
 
+// Changing initial stock or a single floor mine must change the same trace.
+const pickupSettings = { ball: { x: 30, y: 180 }, initialMines: 2,
+  entities: [...entities, {id:"mine-1", type:"mine", x:62, y:180, r:8}] };
+assert(!trace({...pickupSettings,entities}).goalMet);
+const supplied = trace(pickupSettings);
+assert(supplied.goalMet);
+const supply = supplied.events[0], bookHit = supplied.events[supplied.bookIndex];
+assert.equal(supply.type,"mine_pickup");
+assert.deepEqual([supply.minesBeforeAtLeast,supply.minesBeforeAtMost,supply.mines],[2,2,3]);
+assert.deepEqual([bookHit.mines,bookHit.minesAfterAtLeast,bookHit.minesAfterAtMost],[2,1,1]);
+const uncertain = trace({...pickupSettings,initialMines:null});
+assert(!uncertain.goalMet);
+const item = uncertain.events[0];
+assert.deepEqual([item.minesBeforeAtLeast,item.minesBeforeAtMost,item.minesAtLeast,item.minesAtMost],[0,4,1,4]);
+assert.equal(trace({...pickupSettings,initialMines:4}).events[0].mines,4);
+
 const noWeak = trace({ ball: { x: 30, y: 180 }, entities: entities.slice(0, 2) });
 assert(!noWeak.goalMet);
 const noSweep = trace({ ball: { x: 30, y: 180 }, canCollectMines: false });

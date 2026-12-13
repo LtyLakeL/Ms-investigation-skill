@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>水星墓 EX路線助手</title><meta name="referrer" content="no-referrer"><style>.shot-strip:not([hidden]) { display: flex; gap: 12px; align-items: center; border-bottom: 1px solid var(--line); padding: 7px 14px; }
+.shot-strip label { display: flex; align-items: center; gap: 7px; white-space: nowrap; color: var(--ink); font-weight: 750; font-size: 13px; }
+.shot-strip select { width: 80px; min-height: 40px; padding: 5px; }
+#shot-tip { flex: 1; color: var(--muted); font-size: 12px; line-height: 1.45; }
+@media (max-width: 480px) {
+  .shot-strip:not([hidden]) { gap: 9px; padding: 6px 9px; }
+  .shot-strip label { font-size: 12px; }
+  .shot-strip select { width: 68px; }
+}
+:root {
+  --ink: #202323;
+  --muted: #686c69;
+  --paper: #f6f5ef;
+  --white: #fffefa;
+  --line: #dfdfd6;
+  --line-dark: #cecec3;
+  --accent: #b84029;
+  --accent-deep: #91311f;
+  --accent-soft: #f7e5dd;
+  --good: #286448;
+  --good-bg: #e6f0e6;
+  --mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  --sans: "Inter", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 15px/1.52 var(--sans); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .46; }
+a { color: inherit; text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid #258083; outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+.button { min-height: 35px; border: 1px solid var(--line-dark); padding: 5px 12px; border-radius: 7px; font-weight: 700; background: var(--white); }
+.button:hover, .choice:hover { background: #f0eee6; }
+.button.secondary { color: var(--ink); }
+.text-button { border: 0; background: none; padding: 3px 0; color: var(--accent-deep); font-weight: 700; white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; }
+
+.shell { max-width: 1224px; margin-inline: auto; padding: 25px 22px 12px; }
+.workspace-title { display: flex; align-items: end; justify-content: space-between; gap: 18px; margin-bottom: 17px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(34px, 4.7vw, 55px); line-height: 1.05; letter-spacing: -.06em; font-weight: 900; }
+.workspace-title p { font-size: 14px; color: var(--muted); margin-top: 7px; }
+.workspace-title p span { margin-inline: 5px; color: #98978b; }
+.workflow { display: flex; gap: 0; padding-bottom: 3px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.workflow span + span::before { content: "→"; padding: 0 8px; color: var(--accent); }
+.board-nav { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 9px; background: #ecebe3; margin-bottom: 14px; }
+.board-tab { width: 100%; min-height: 35px; border: 1px solid transparent; background: none; border-radius: 6px; font-size: 13px; font-weight: 700; white-space: nowrap; padding: 4px 8px; }
+.board-tab:hover { background: var(--white); }
+.board-tab[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--white); }
+.workspace { display: grid; grid-template-columns: minmax(380px, 1.18fr) minmax(340px, 1fr); gap: 15px; align-items: start; }
+.panel { background: var(--white); border: 1px solid var(--line); border-radius: 11px; min-width: 0; overflow: hidden; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+.panel-head h2 { font-size: 17px; font-weight: 850; line-height: 1.2; }
+.panel-head.compact { min-height: 47px; }
+.meta-label { color: var(--muted); font: 11px/1.3 var(--mono); letter-spacing: .045em; }
+.board-head .meta-label { color: var(--accent-deep); font-weight: 700; }
+.phase-label { display: flex; align-items: center; gap: 7px; max-width: 62%; white-space: nowrap; }
+label { color: var(--muted); font-size: 12px; font-weight: 700; }
+label select, label input[type=number] { display: block; width: 100%; min-width: 0; padding: 6px 8px; background: var(--white); border: 1px solid var(--line-dark); border-radius: 6px; color: var(--ink); font-size: 13px; font-weight: 650; }
+.phase-label select { min-width: 115px; }
+.playfield-wrap { background: #181b1c; display: grid; place-items: center; padding: 13px; }
+.playfield { overflow: hidden; position: relative; width: min(100%, 395px, 61svh); aspect-ratio: 360/448; background: #20262a; outline: 1px solid #79796e80; touch-action: manipulation; }
+.playfield img, .playfield canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.playfield img { pointer-events: none; user-select: none; }
+.playfield canvas { cursor: crosshair; }
+.playfield canvas:focus-visible { outline-offset: -3px; }
+.image-message { pointer-events: none; position: absolute; inset: 9px auto auto 10px; border-radius: 5px; padding: 4px 7px; background: #161918e6; color: #fff; font-size: 12px; }
+.board-footer { display: flex; align-items: center; gap: 13px; padding: 9px 14px; font-size: 12px; }
+#mode-hint { flex: 1; color: var(--muted); }
+.right-column { display: grid; gap: 12px; }
+.settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; padding: 12px 15px; }
+.settings-grid label { display: grid; gap: 4px; }
+.settings-grid label:first-child select { border-color: #d5a58f; }
+.phase-tip { font-size: 12px; color: #494d48; margin: 0 15px 12px; border-left: 3px solid #c28c49; padding: 5px 9px; background: #fbf6ea; }
+.phase-tip a { color: var(--accent-deep); }
+.live-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 5px; padding-bottom: 10px; }
+.live-list label { display: flex; align-items: center; color: var(--ink); }
+.live-list input { accent-color: var(--good); }
+.references { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 9px; color: var(--accent-deep); }
+.route-list li.finish-event { background: var(--good-bg); font-weight: 700; }
+.route-list li.after-finish { color: var(--muted); }
+.status { max-width: 195px; text-align: right; }
+.result-panel .panel-head h2 { min-width: 4em; }
+.result-panel .status { white-space: normal; }
+.editor { border-top: 1px solid var(--line); padding: 0 15px; }
+summary { padding: 8px 0; cursor: pointer; font-size: 13px; font-weight: 700; }
+.editor summary { color: var(--muted); }
+.geometry-note { color: var(--muted); font-size: 11px; margin-bottom: 6px; }
+.bounds-fields { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.bounds-fields input { padding-inline: 5px !important; }
+.charge-fields { display: grid; gap: 4px; margin-bottom: 7px; }
+.charge-row { display: grid; grid-template-columns: minmax(76px, .8fr) 1fr 1fr; gap: 6px; align-items: center; }
+.charge-row label { display: flex; align-items: center; gap: 4px; }
+.geometry-reset { font-size: 12px; margin-bottom: 8px; }
+
+.status { background: #edece4; color: #575c55; border-radius: 5px; font-size: 11px; font-weight: 800; padding: 3px 7px; white-space: nowrap; }
+.status[data-kind=match] { background: var(--good-bg); color: var(--good); }
+.status[data-kind=partial] { background: var(--accent-soft); color: var(--accent-deep); }
+.result-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.result-actions .button { min-height: 28px; padding: 3px 8px; font-size: 11px; white-space: nowrap; }
+.result-content { padding: 13px 15px 14px; min-height: 115px; }
+.intro { color: var(--muted); }
+.result-lead { display: flex; align-items: center; gap: 13px; }
+.angle-dial { background: var(--accent-soft); color: var(--accent-deep); display: grid; place-items: center; width: 43px; height: 43px; flex: 0 0 43px; border-radius: 50%; }
+.angle-arrow { font-size: 25px; line-height: 1; display: block; }
+.angle { font: 800 27px/1.1 var(--mono); letter-spacing: -.07em; }
+.angle-label { color: var(--muted); font-size: 12px; font-weight: 700; }
+.next-line { margin-top: 8px; font-size: 14px; font-weight: 700; }
+.finish-line { color: var(--good); font-size: 12px; font-weight: 800; margin-top: 5px; }
+.finish-line[data-kind=partial] { color: var(--accent-deep); }
+.direction-line { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.route-filters { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; align-items:end; gap:10px; padding:10px 14px; border-top:1px solid var(--line); }
+.route-filters select { margin-top:4px; }
+.route-filters button { font-size:12px; align-self:end; margin-bottom:4px; }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; padding:0 14px 12px; }
+.choice { border:1px solid var(--line); background:var(--white); border-radius:7px; padding:7px 9px; font:12px/1.45 var(--sans); display:grid; grid-template-columns:26px 1fr; align-items:center; text-align:left; gap:0 5px; }
+.choice .vector { grid-row:1/3; font:22px/1 var(--sans); text-align:center; color:var(--accent-deep); }
+.choice strong { font-size:13px; }
+.choice small { color:var(--muted); font-size:11px; }
+.choice[aria-pressed=true] { color:var(--good); border-color:var(--good); background:var(--good-bg); }
+.choice[data-kind=partial][aria-pressed=true] { color:var(--accent-deep); border-color:#d2a08f; background:var(--accent-soft); }
+.route-list li.touch-event { background:var(--accent-soft); font-weight:700; }
+@media (max-width:410px) {
+  .route-filters, .choices { padding-inline:8px; gap:5px; }
+  .choice { grid-template-columns:18px 1fr; padding:6px 4px; }
+  .choice strong { font-size:12px; }
+  .choice .vector { font-size:18px; }
+}
+.route-list { list-style: none; padding: 0; margin: 6px 0 0; max-height: 191px; overflow: auto; }
+.route-list li { display: grid; grid-template-columns: 23px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 29px; border-top: 1px solid #edede6; font-size: 12px; }
+.event-id { font: 700 11px/1 var(--mono); color: var(--accent-deep); }
+.event-meta { color: var(--muted); text-align: right; }
+.risk-note { color: var(--accent-deep); background: var(--accent-soft); padding: 6px 8px; border-radius: 5px; font-size: 12px; margin-top: 8px; }
+.fine-print { color: var(--muted); margin-top: 7px; font-size: 11px; }
+.phase-guide summary { padding: 9px 15px; }
+.guide-content { padding: 0 15px 12px; font-size: 13px; }
+.guide-content p { color: var(--muted); }
+.guide-content ol { margin: 6px 0 0; padding-left: 19px; }
+.guide-content li + li { margin-top: 4px; }
+.site-footer { color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 3px 12px; font-size: 11px; margin: 11px 0 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Compositing the whole guide once keeps intersections transparent. */
+.playfield canvas { opacity:.5; }
+.opacity-control { display:flex; gap:8px; min-height:40px; align-items:center; }
+.opacity-control input { accent-color:var(--good); margin:0; width:min(52%,180px); height:38px; }
+.opacity-control output { min-width:3ch; font:700 12px var(--mono); }
+@media (max-width: 795px) {
+  .workspace { grid-template-columns: minmax(0,1fr); }
+  .board-panel { max-width: 100%; }
+  .playfield { width: min(100%, 405px, 73svh); }
+  .workspace-title { align-items: center; }
+  .right-column, .settings-grid label, .route-filters label { min-width:0; }
+  .board-nav { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 500px) {
+  .shell { padding: 15px 9px 9px; }
+  .workflow { display: none; }
+  .board-nav { gap: 2px; grid-template-columns: repeat(4, 1fr); margin-bottom: 8px; }
+  .board-tab { min-height: 30px; }
+  .workspace { gap: 10px; }
+  .playfield-wrap { padding: 9px; }
+  .board-head { padding-inline: 10px; }
+  .board-footer { gap: 9px; padding-inline: 10px; }
+  .playfield { width: min(100%, 400px, 72svh); }
+  .settings-grid { gap: 5px; padding-inline: 9px; }
+  .settings-grid label { font-size: 11px; }
+  .bounds-fields { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .route-filters button { padding-inline:0; }
+  .phase-label { max-width: 70%; }
+}
+#fallback {opacity:1;pointer-events:none}
+.playfield canvas {touch-action:manipulation}
+.live-option {display:flex;align-items:center;gap:6px;min-height:36px}
+#live-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-bottom:9px}
+input[type=checkbox] {width:17px;height:17px;accent-color:var(--good)}
+.bounds-fields {grid-template-columns:repeat(4,minmax(0,1fr))}
+.route-list li {grid-template-columns:24px 1fr}
+.route-list {max-height:218px}
+.result-content .intro {font-size:14px}
+.route-key {display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 14px 7px}
+.quick-hint {display:none}
+.route-key button {padding:5px 10px;font-size:12px}
+.route-key button[aria-pressed=true] {background:var(--ink);color:white}
+#references a,#credit a {display:inline-block;margin-right:12px}
+#references {margin-top:8px;color:var(--accent-deep)}
+.board-nav {grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}
+.choice {min-height:48px}
+@media(max-width:795px){
+.quick-hint {display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:12px;padding:8px 12px;background:var(--good-bg);color:var(--good)}
+.quick-hint[data-kind=partial]{background:var(--accent-soft);color:var(--accent-deep)}
+.quick-hint div{grid-column:1/-1}
+.board-nav {grid-template-columns:repeat(4,minmax(0,1fr))}
+.board-tab {min-height:38px}
+.board-footer {padding-block:3px}
+.text-button,.route-key button {min-height:39px}
+select {min-height:40px}
+#phase {max-width:140px}
+.phase-label {max-width:64%}
+.settings-grid label select,.route-filters label select {padding-inline:4px}
+.board-footer {gap:7px}
+summary {min-height:40px}
+.route-key {padding-inline:8px}
+}
+
+:root{--ink:#122c47;--muted:#516c85;--accent:#087998;--accent-deep:#086687;--accent-soft:#e4f5fc;--white:#fff;--paper:#eef4fa;--line:#dbe6ef;--line-dark:#c3d5e3;--good:#046954;--good-bg:#e2f8f1}
+body{background:radial-gradient(ellipse at 70% 0%,#e0f1fa,transparent 60%),#eef4fa;min-height:100vh}
+.shell{max-width:1150px;padding:23px 24px 25px}
+.workspace-title{align-items:center;margin:0 0 17px;gap:15px}
+.mark{display:block;width:63px;height:63px;flex:none;filter:drop-shadow(0 3px 4px #14548b21)}
+h1{font-size:clamp(31px,3.8vw,40px);letter-spacing:-.035em;line-height:1.18;font-weight:900}
+.workspace-title p{font-size:13px;letter-spacing:.04em;margin-top:3px}
+.workflow{margin-left:auto;align-items:center;font-size:13px;gap:20px;counter-reset:step}
+.workflow span+span:before,.workflow span:before{content:counter(step);counter-increment:step;margin-right:6px;background:#d5e9f5;color:#155a83;border-radius:50%;font:bold 13px/24px var(--mono);display:inline-block;width:24px;text-align:center;padding:0}
+.board-nav{padding:5px;gap:5px;border:1px solid #d9e5ef;background:#ffffffcf;box-shadow:0 3px 15px #19405b07;border-radius:14px}
+.board-tab{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;color:#36536d;font-size:14px;min-height:43px}
+.board-tab:before{content:'0' attr(data-board);font:600 12px var(--mono);color:#7c97ae}
+.board-tab:nth-child(n+6):before{content:'♛';color:#b78337;font-size:18px}
+.board-tab:hover,.choice:hover{background:#e9f6ff}
+.board-tab[aria-pressed=true]{background:#103c63;border-color:#103c63;color:#fff;box-shadow:0 2px 5px #07364f13}
+.board-tab[aria-pressed=true]:before{color:#58ddfc}
+.workspace{grid-template-columns:minmax(0,1.13fr) minmax(370px,1fr);gap:18px}
+.panel{border-radius:16px;box-shadow:0 5px 19px #16395608;border-color:#d7e4ef}
+.panel-head{padding:12px 18px}.panel-head h2{letter-spacing:.02em;font-size:17px}
+.board-head>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.board-head .meta-label{padding:5px 8px;background:#e4f3f9;border-radius:6px;color:#087497;font-weight:700;letter-spacing:.075em}
+.panel-head.compact h2:before{content:'';display:inline-block;width:4px;height:16px;border-radius:2px;background:#109dc1;margin-right:9px;vertical-align:-2px}
+.meta-label{font-size:12px}.phase-label{font-size:13px}
+.playfield-wrap{position:relative;padding:10px;background:radial-gradient(circle at 4px 5px,#a9e9ff46 0 1px,transparent 1.4px) 0 0/37px 37px,radial-gradient(circle at center,#204870,#091e36);isolation:isolate;overflow:hidden}
+.playfield-wrap:before,.playfield-wrap:after{position:absolute;pointer-events:none;content:'';inset:50% auto auto 50%;width:85%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);border:1px solid #53b9eb45;z-index:-1;box-shadow:0 0 0 15px #6ec9fe0a,0 0 0 70px #69c6fc06}
+.playfield-wrap:after{width:98%;border-style:dashed;border-color:#70d7fc30}
+.playfield{width:min(100%,406px,51svh);border-radius:5px;background:linear-gradient(165deg,#163b58,#081f35);outline:1px solid #a8e7ff54;box-shadow:0 0 21px #0004}
+label select,label input[type=number]{min-height:39px;border-radius:8px;font-size:14px;letter-spacing:.01em;padding:7px 9px;font-weight:600;border-color:#ceddea}
+select{cursor:pointer}select:disabled{cursor:default}
+.settings-grid{padding:14px 18px;gap:12px}.settings-grid label:first-child select{border-color:#9cc6db}
+.settings-grid label{gap:5px}.phase-tip{border-radius:0 8px 8px 0;background:#edf8fc;color:#1d5473;margin:0 18px 14px;padding:9px 12px;border-left-color:#2baece;font-size:13px;line-height:1.7}
+summary{padding:11px 0;list-style:none;font-size:13px}summary::-webkit-details-marker{display:none}
+summary:after{content:'＋';float:right;font:600 15px var(--mono);margin-left:8px;color:#6287a0}
+details[open]>summary:after{content:'−'}
+.editor{padding-inline:18px}.editor summary{color:#365976}
+.right-column{gap:13px;min-width:0}
+.board-footer{padding:5px 15px;min-height:44px;font-size:13px}
+.text-button{text-decoration:none;min-height:34px}.text-button:hover{text-decoration:underline}
+#try-position{border-radius:7px;background:#e4f4fa;padding-inline:10px}
+#mode-hint{font-weight:650}
+.status{font-size:12px;border-radius:6px;background:#ebf2f8;color:#536b80;padding:4px 9px}
+.status[data-kind=partial],.quick-hint[data-kind=partial],.risk-note,.choice[data-kind=partial][aria-pressed=true]{color:#814508;background:#fff3df;border-color:#deb97a}
+.result-content{padding:14px 18px}.result-content .intro{font-size:15px;font-weight:700;line-height:1.65}
+.result-content .intro+.direction-line{margin-top:7px}
+.route-list li{border-color:#e7eff5;font-size:13px;padding:4px 0}.event-id{color:#087998}
+.angle{font-size:31px}.choice{font-size:13px;border-radius:9px}
+.finish-line[data-kind=partial]{color:#98611a}.direction-line,.next-line{line-height:1.65}
+.result-content:has(.intro){background:linear-gradient(110deg,#fff,#eef7ff)}
+.site-footer{margin-top:18px;font-size:12px;line-height:1.65}
+.site-footer details{width:100%}.site-footer summary{text-align:left;max-width:280px;font-weight:600}
+.site-footer a{font-weight:700}
+#references{padding-top:6px}.phase-guide summary{padding:13px 18px}
+@media(max-width:795px){
+ .shell{max-width:570px;padding:14px 11px}.workspace{grid-template-columns:minmax(0,1fr);gap:12px}
+ .workflow{display:none}.workspace-title{gap:10px;margin-bottom:13px}.mark{width:49px;height:49px}
+ .workspace-title p{font-size:12px}.panel{border-radius:12px}.board-tab{min-height:37px;padding:4px;font-size:13px;gap:3px}
+ .board-nav{gap:2px;margin-bottom:10px;padding:4px}.board-head{padding:8px 10px}.board-head>div{gap:0;flex-direction:column;align-items:flex-start}
+ .board-head .meta-label{background:none;padding:0 0 3px;font-size:10px}
+ .phase-label{min-width:0;max-width:72%;font-size:12px}.phase-label select{min-width:0;max-width:100%;font-size:13px}
+ .playfield-wrap{padding:6px}.playfield{width:min(100%,385px,62svh)}
+ .settings-grid{gap:9px;padding:12px}.phase-tip{margin-inline:12px}.board-footer{font-size:12px;padding:3px 9px;gap:8px}
+ .text-button{min-height:39px}#try-position{min-height:33px;padding-inline:7px}
+ .quick-hint:not([hidden]){display:grid;grid-template-columns:1fr auto;gap:3px;padding:8px 12px;background:#e7f8f3;font-size:13px;color:var(--good)}
+ .quick-hint[data-kind=partial]{color:#864d13;background:#fff6e9}
+ .choices{padding-top:9px;border-top:1px solid var(--line);padding-bottom:8px}.choice strong{line-height:1.34}.choice small{font-size:10px}
+ .route-filters{padding-block:7px}.right-column{gap:10px}.board-tab:before{font-size:10px}
+ .route-filters label select{font-size:13px}.route-list{max-height:none}.result-content{padding:12px}
+}
+@media(max-width:359px){.board-tab:before{display:none}#mode-hint{font-size:11px}.board-footer{gap:4px}.choices .choice{display:block}.choice .vector{display:none}.choice small{display:block}}
+@media(max-width:795px){.workspace-title{justify-content:flex-start}}
+/* Mine inventory and the result for the selected impact */
+[hidden]{display:none!important}
+.mine-strip{border-bottom:1px solid var(--line);padding:10px 15px 0;background:#f5faff}
+.mine-bar,.all-none,.mine-strip summary{display:flex;align-items:center;gap:10px}
+.mine-bar>span,.mine-strip summary{font-size:13px;font-weight:750;color:#204564}
+.mine-bar>span{white-space:nowrap}
+#mine-keys,#mine-points{flex:1;display:grid;grid-template-columns:1.45fr repeat(5,1fr);gap:4px}
+.mine-key,.mine-point,.all-none button{font-family:inherit;cursor:pointer;font-size:14px;min-height:38px;padding:4px 0;border:1px solid #ccdee9;border-radius:8px;background:#fff;color:#294862}
+.mine-key[aria-pressed=true],.mine-point[aria-pressed=true]{background:#123e63;color:#fff;border-color:#123e63;font-weight:bold}
+.mine-strip summary{cursor:pointer;padding:8px 0;min-height:35px}
+.mine-strip summary small{color:#087792;margin-left:auto;font-size:12px}
+.mine-strip summary::after{content:'＋';color:#0c647f}
+.mine-strip details[open] summary::after{content:'－'}
+.mine-strip p,#mine-note{font-size:13px;color:#476983;line-height:1.55;margin:0 0 8px}
+#mine-note{margin:0 17px 11px}
+#mine-points{grid-template-columns:repeat(3,1fr)}
+.all-none{justify-content:flex-end;padding:6px 0}
+.all-none button{color:var(--accent-deep);border:0;background:none;font-size:13px;padding-inline:10px}
+.resource-box{margin-block:12px 8px;padding:12px;border-radius:12px;background:#f1f7fb;border:1px solid #dceaf4}
+.reserve{display:grid;grid-template-columns:1fr 1.45fr 1fr;text-align:center;gap:0}
+.reserve>div+div{border-left:1px solid #cbdfea}
+.reserve small{font-size:12px;display:block;color:#45657b}
+.reserve strong{font:700 20px/1.5 var(--mono);color:#153e62}
+.reserve>div:nth-child(2) strong{color:#037e94}
+.mine-info{font-size:12px;color:#516b80;margin:6px 0}
+.tests{display:flex;gap:4px;flex-wrap:wrap;margin-top:9px}
+.tests span{border-radius:5px;padding:4px 6px;font-size:12px;line-height:1.5;background:#e2ebf3;color:#52687c}
+.tests .yes{background:#d2f2e8;color:#065d49}.tests .no{background:#ffedce;color:#8d4a0c}
+.quick-hint small{grid-column:1/-1;font-size:12px}
+@media(max-width:795px){.mine-strip{padding:8px 10px 0}.mine-bar{gap:6px}.mine-key{min-height:40px}.mine-strip summary{padding:6px 0}.mine-bar>span,.mine-key{font-size:13px}.tests span{font-size:11px;padding:3px}.tests{justify-content:space-between}.reserve small{font-size:11px}}
+@media(max-width:355px){.mine-strip{padding-inline:7px}#mine-keys{gap:2px}.mine-bar>span{font-size:12px}.tests{display:grid;grid-template-columns:1fr 1fr;text-align:center}.resource-box{padding:8px}}
+</style></head>
+<body>
+  <main class="shell">
+    <div class="workspace-title"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id="sea" x2=".85" y2="1"><stop stop-color="#24568f"/><stop offset="1" stop-color="#081e3d"/></linearGradient></defs>
+ <rect x="1" y="1" width="62" height="62" rx="17" fill="url(#sea)"/>
+ <circle cx="32" cy="32" r="20" stroke="#8fdaff" stroke-opacity=".36" stroke-dasharray="2 3" fill="none"/>
+ <path d="M8 32h48M32 8v48" stroke="#a1dfff" stroke-opacity=".37"/><circle cx="32" cy="32" r="13" stroke="#40d6ff" stroke-width="1.3" fill="#254f7d"/>
+ <path d="m15 49 10.8-21.7L49 15 37 38Z" fill="#61dbfd"/><path d="M49 15 32 32l5 6Z" fill="#fff"/>
+ <circle cx="32" cy="32" r="4" fill="#123155" stroke="white" stroke-width="2"/>
+ <path d="m15 12 1.4 4.6L21 18l-4.6 1.4L15 24l-1.4-4.6L9 18l4.6-1.4Z" fill="#ffdb7e"/>
+</svg>
+      <div>
+        <h1 id="title"></h1><p id="subtitle"></p>
+      </div>
+      <div class="workflow" aria-label="操作順序"><span>選擇階段</span><span>點圖放珠</span><span>看打法</span></div>
+    </div>
+
+    <nav class="board-nav" id="boards" aria-label="關卡盤面"></nav>
+
+    <div class="workspace">
+      <section class="panel board-panel" aria-labelledby="board-title">
+        <div class="panel-head board-head">
+          <div><span class="meta-label" id="battle-label"></span><h2 id="board-title">盤面</h2></div>
+          <label class="phase-label" for="phase">階段<select id="phase"></select></label>
+        </div>
+        <div class="playfield-wrap">
+          <div class="playfield" id="playfield">
+            <canvas id="fallback" hidden aria-hidden="true"></canvas><img id="reference" referrerpolicy="no-referrer" alt="GameWith 攻略盤面">
+            <canvas id="overlay" tabindex="0" role="application" aria-label="盤面，點擊放置彈珠。可用方向鍵移動，Enter 確認。"></canvas>
+            <span id="image-message" class="image-message" hidden></span>
+          </div>
+        </div>
+        <div class="shot-strip" id="shot-strip" hidden>
+          <span id="shot-tip" aria-live="polite"></span>
+        </div>
+        <section class="mine-strip" aria-label="地雷設定">
+ <div class="mine-bar"><span>起手持雷</span><div id="mine-keys" role="group" aria-label="持雷顆數"></div></div>
+ <details id="mine-drawer"><summary><span id="ground-toggle"></span><small>核對位置</small></summary>
+ <p id="mine-description"></p><div id="mine-points"></div>
+ <div class="all-none"><button type="button" id="ground-all">全選</button><button type="button" id="ground-none">全部清除</button></div>
+ </details></section><div class="board-footer">
+          <span id="mode-hint">點一下彈珠現在的位置</span>
+          <button type="button" class="text-button" id="try-position">試用起點</button>
+          <a id="image-link" class="text-button" target="_blank" rel="noopener">原圖 ↗</a>
+        </div>
+        <div id="route-choices" class="choices" aria-label="比較路線" role="group" hidden></div><div class="route-filters">
+          <label for="entry">起手方式<select id="entry">
+            <option value="any">全部走法</option><option value="direct">先碰敵</option><option value="bank">先撞牆反彈</option>
+            <option value="top">先撞上壁</option><option value="bottom">先撞下壁</option>
+            <option value="left">先撞左壁</option><option value="right">先撞右壁</option>
+          </select></label>
+          <label for="sector">發射方向<select id="sector"><option value="any">全方向</option>
+            <option value="0">→ 右</option><option value="1">↗ 右上</option><option value="2">↑ 上</option><option value="3">↖ 左上</option>
+            <option value="4">← 左</option><option value="5">↙ 左下</option><option value="6">↓ 下</option><option value="7">↘ 右下</option>
+          </select></label>
+          <button type="button" id="clear-filters" class="text-button">清除篩選</button>
+        </div>
+
+      </section>
+
+      <div class="right-column">
+        <section class="panel settings-panel" aria-labelledby="settings-title">
+          <div class="panel-head compact"><h2 id="settings-title">這手的狀態</h2><span id="position-label" class="meta-label">尚未放置彈珠</span></div>
+          <div class="settings-grid" id="controls"></div><p id="mine-note"></p>
+          <p class="phase-tip" id="phase-tip"></p>
+          <details id="presence" class="editor"><summary>核對場上剩餘物件</summary>
+            <p class="geometry-note">只勾仍可碰到的物件。復活、召喚、透明變化後請再確認一次。</p>
+            <div id="live-list"></div>
+          </details>
+          <details id="geometry" class="editor"><summary>反彈線與提示</summary>
+            <label class="opacity-control" for="opacity">提示濃度<input type="range" id="opacity" min="0" max="70" step="5" value="50"><output id="opacity-value" for="opacity">50%</output></label>
+            <p class="geometry-note">展開時顯示估計接觸範圍。下列數字是球心的反彈邊界，調整後會重算。</p>
+            <div class="bounds-fields" id="bounds-fields"></div>
+            <p role="status" id="bounds-message" class="geometry-note"></p>
+            <button type="button" class="text-button geometry-reset" id="reset-geometry">還原反彈線</button>
+          </details>
+        </section>
+        <section class="panel result-panel" aria-labelledby="result-title">
+          <div class="panel-head compact"><h2 id="result-title">出手建議</h2><span id="status" class="status" aria-live="polite">等你點位置</span></div>
+          <div id="result" class="result-content"></div>
+        </section>
+        <details class="panel phase-guide"><summary>這一階段怎麼打</summary><div class="guide-content">
+          <p id="objective"></p><ol id="steps"></ol><div id="references"></div>
+        </div></details>
+      </div>
+    </div>
+    <footer class="site-footer"><span id="credit"></span><span id="warning"></span>
+      <details class="rights-notice">
+        <summary>非官方研究示範 · 圖片來源與權利聲明</summary>
+        <p>本頁僅供非商用研究，與 MIXI 及所列攻略網站無隸屬或合作關係。瀏覽器會直接連線至外部網站載入盤面底圖。彈珠標記與路線由本工具繪製。</p>
+        <p>遊戲內容、商標、攻略圖文和影片的權利歸各自權利人所有。本專案的授權不涵蓋這些素材。標示來源不代表取得授權，另行使用前請確認相關權限。</p>
+      </details>
+    </footer>
+  </main>
+  <script type="application/json" id="quest-data">{"title":"水星墓 EX","subtitle":"希斯特莉西亞　/　星墓的破壞者","warning":"一般掃雷直毆。角度、腳程與拾雷範圍為估計。未計 SS、友情、隊友接觸及實際傷害。","sources":[{"label":"GameWith 盤面及攻略","url":"https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"},{"label":"巴哈姆特 · JW","url":"https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"},{"label":"觸壁反擊說明","url":"https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/552986"},{"label":"掃雷與消耗","url":"https://game8.jp/monst/67149"}],"controls":[{"key":"shot","label":"起手擊種","options":[["reflect","反射"],["pierce","貫通"]],"persist":true},{"key":"distance","label":"預估腳程","options":[["regular","標準"],["short","較短"],["long","較長"]],"persist":true}],"phases":[{"id":"n1","group":"道中一","stage":1,"label":"清理硬梆梆","mode":"clear","width":360,"height":455.83,"bounds":[16,67,344,440],"start":[72,398],"objective":"先碰三面不同的牆，降防後用反射打硬梆梆。","tip":"進場時兩側水天使倒數都是 3。先碰到會鎖住數字，至少留一隻可觸發。","steps":["從角色中心點圖，優先看能避開天使的反彈線。","水天使歸零會降防並透明化，再用反射碰硬梆梆。","清掉幾隻就取消勾選幾隻，重新找角度。"],"after":"四隻都退場後，切至調整天使。","image":"https://img.gamewith.jp/img/628435bf5a48796437da83592e7a9dc4.png","links":[{"label":"GameWith 盤面及攻略","url":"https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"},{"label":"巴哈姆特 · JW","url":"https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"}],"controls":[{"key":"mines","label":"起手持雷","options":[["unknown","未知"],["0","0"],["1","1"],["2","2"],["3","3"],["4","4"]],"persist":false},{"key":"ground","label":"場上地雷","options":[["on","依勾選位置"],["off","全部移除"]],"persist":false},{"key":"goal","label":"清怪目標","options":[["step","分手處理"],["all","同手全中"]],"persist":false},{"key":"n-wl","label":"左水天使倒數","options":[["3","3"],["1","1"],["2","2"]],"persist":false},{"key":"n-wr","label":"右水天使倒數","options":[["3","3"],["1","1"],["2","2"]],"persist":false}],"entities":[{"id":"wl","name":"左水天使","kind":"water","x":87,"y":244,"r":31,"count":3},{"id":"wr","name":"右水天使","kind":"water","x":273,"y":244,"r":31,"count":3},{"id":"boss","name":"中頭目","kind":"boss","x":180,"y":243,"r":49},{"id":"h0","name":"上硬梆梆","kind":"hard","x":180,"y":180,"r":31},{"id":"h1","name":"左硬梆梆","kind":"hard","x":124,"y":243,"r":31},{"id":"h2","name":"右硬梆梆","kind":"hard","x":236,"y":243,"r":31},{"id":"h3","name":"下硬梆梆","kind":"hard","x":180,"y":305,"r":31},{"id":"m0","kind":"mine","x":123,"y":182,"r":23,"name":"地雷 1 · 左上"},{"id":"m1","kind":"mine","x":237,"y":182,"r":23,"name":"地雷 2 · 右上"},{"id":"m2","kind":"mine","x":34,"y":243,"r":23,"name":"地雷 3 · 左側"},{"id":"m3","kind":"mine","x":326,"y":243,"r":23,"name":"地雷 4 · 右側"},{"id":"m4","kind":"mine","x":123,"y":305,"r":23,"name":"地雷 5 · 左下"},{"id":"m5","kind":"mine","x":237,"y":305,"r":23,"name":"地雷 6 · 右下"}],"lateMines":false,"mineNote":"逐隻核對降防和反射。雷可增傷，沒有證據顯示每隻都必須帶雷。"},{"id":"n1p","group":"道中一","stage":1,"label":"調整天使倒數","mode":"tune","width":360,"height":455.83,"bounds":[16,67,344,440],"start":[153,400],"objective":"把一側水天使固定在 1 或 2，另一側歸零。","tip":"實際數字請照遊戲填。底圖沿用進場圖，已從計算移除四隻硬梆梆。","steps":["選定下一手想卡的那側，保留較大的數字。","先碰牆，再碰另一隻水天使，把它鎖在 1 或 2。","繼續碰其他牆，讓預定卡位側歸零，下一手重看數字。"],"after":"下一手切到卡點，按實際倒數重算。","image":"https://img.gamewith.jp/img/628435bf5a48796437da83592e7a9dc4.png","links":[{"label":"GameWith 盤面及攻略","url":"https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"},{"label":"巴哈姆特 · JW","url":"https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"}],"controls":[{"key":"mines","label":"起手持雷","options":[["unknown","未知"],["0","0"],["1","1"],["2","2"],["3","3"],["4","4"]],"persist":false},{"key":"ground","label":"場上地雷","options":[["on","依勾選位置"],["off","全部移除"]],"persist":false},{"key":"aim","label":"下一手卡位","options":[["any","自動選擇"],["wl","左側"],["wr","右側"]],"persist":false},{"key":"n-wl","label":"左水天使倒數","options":[["3","3"],["1","1"],["2","2"]],"persist":false},{"key":"n-wr","label":"右水天使倒數","options":[["3","3"],["1","1"],["2","2"]],"persist":false}],"entities":[{"id":"wl","name":"左水天使","kind":"water","x":87,"y":244,"r":31,"count":3},{"id":"wr","name":"右水天使","kind":"water","x":273,"y":244,"r":31,"count":3},{"id":"boss","name":"中頭目","kind":"boss","x":180,"y":243,"r":49},{"id":"m0","kind":"mine","x":123,"y":182,"r":23,"name":"地雷 1 · 左上"},{"id":"m1","kind":"mine","x":237,"y":182,"r":23,"name":"地雷 2 · 右上"},{"id":"m2","kind":"mine","x":34,"y":243,"r":23,"name":"地雷 3 · 左側"},{"id":"m3","kind":"mine","x":326,"y":243,"r":23,"name":"地雷 4 · 右側"},{"id":"m4","kind":"mine","x":123,"y":305,"r":23,"name":"地雷 5 · 左下"},{"id":"m5","kind":"mine","x":237,"y":305,"r":23,"name":"地雷 6 · 右下"}],"lateMines":false,"mineNote":"這手調整倒數，保留下一手的卡點。碰天使仍可能消耗雷。"},{"id":"n1g","group":"道中一","stage":1,"label":"卡中頭目","mode":"gap","width":360,"height":455.83,"bounds":[16,67,344,440],"start":[153,400],"objective":"一側降防透明，反射卡進另一側天使與中頭目之間。","tip":"沿用進場圖，四隻硬梆梆已排除。這裡示範左 1、右 3，實戰請依兩側倒數修改。","steps":["按實際盤面設定兩側天使倒數。","先讓小數字天使觸發降防。","以反射進入仍在場的天使與目標之間。"],"after":"未擊倒就重新讀取兩側的倒數，必要時再調整一手。","image":"https://img.gamewith.jp/img/628435bf5a48796437da83592e7a9dc4.png","links":[{"label":"GameWith 盤面及攻略","url":"https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"},{"label":"巴哈姆特 · JW","url":"https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"}],"controls":[{"key":"mines","label":"起手持雷","options":[["unknown","未知"],["0","0"],["1","1"],["2","2"],["3","3"],["4","4"]],"persist":false},{"key":"ground","label":"場上地雷","options":[["on","依勾選位置"],["off","全部移除"]],"persist":false},{"key":"aim","label":"卡位側","options":[["any","自動選擇"],["wl","左側"],["wr","右側"]],"persist":false},{"key":"n-wl","label":"左水天使倒數","options":[["1","1"],["2","2"],["3","3"]],"persist":false},{"key":"n-wr","label":"右水天使倒數","options":[["3","3"],["1","1"],["2","2"]],"persist":false}],"entities":[{"id":"wl","name":"左水天使","kind":"water","x":87,"y":244,"r":31,"count":1,"max":3},{"id":"wr","name":"右水天使","kind":"water","x":273,"y":244,"r":31,"count":3},{"id":"boss","name":"中頭目","kind":"boss","x":180,"y":243,"r":49},{"id":"m0","kind":"mine","x":123,"y":182,"r":23,"name":"地雷 1 · 左上"},{"id":"m1","kind":"mine","x":237,"y":182,"r":23,"name":"地雷 2 · 右上"},{"id":"m2","kind":"mine","x":34,"y":243,"r":23,"name":"地雷 3 · 左側"},{"id":"m3","kind":"mine","x":326,"y":243,"r":23,"name":"地雷 4 · 右側"},{"id":"m4","kind":"mine","x":123,"y":305,"r":23,"name":"地雷 5 · 左下"},{"id":"m5","kind":"mine","x":237,"y":305,"r":23,"name":"地雷 6 · 右下"}],"lateMines":false,"mineNote":"卡點時檢查打到本體前的雷，先撞實體天使可能耗掉最後一雷。"},{"id":"n2","group":"道中二","stage":2,"label":"上下成對處理","mode":"pair","width":360,"height":458.37,"bounds":[16,69,344,442],"start":[286,421],"objective":"先讓暗天使升防，再靠水天使降防，卡進同一組。","tip":"預設暗 2、水 4。碰四面不同的牆才夠，別先把水天使鎖住。","steps":["先確認上下組，優先有雷射護罩的一組。每組殭屍與硬梆梆要同手處理。","斜穿中央，讓降防晚於升防。","同一手以反射攻擊一組的兩隻，更新剩餘目標。"],"after":"若有復活，核對同組的兩隻是否在場。","image":"https://img.gamewith.jp/img/300edf936539479d9f36d38d911eddc4.png","links":[{"label":"GameWith 盤面及攻略","url":"https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"},{"label":"巴哈姆特 · JW","url":"https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"}],"controls":[{"key":"mines","label":"起手持雷","options":[["unknown","未知"],["0","0"],["1","1"],["2","2"],["3","3"],["4","4"]],"persist":false},{"key":"ground","label":"場上地雷","options":[["on","依勾選位置"],["off","全部移除"]],"persist":false},{"key":"aim","label":"目標組","options":[["any","自動選擇"],["u","上組"],["d","下組"]],"persist":false},{"key":"n-d","label":"暗天使倒數","options":[["2","2"],["1","1"]],"persist":false},{"key":"n-wl","label":"左水天使倒數","options":[["4","4"],["1","1"],["2","2"],["3","3"]],"persist":false},{"key":"n-wr","label":"右水天使倒數","options":[["4","4"],["1","1"],["2","2"],["3","3"]],"persist":false}],"entities":[{"id":"zu","name":"上殭屍","kind":"zombie","x":180,"y":78,"r":32,"weak":[180,92,24]},{"id":"hu","name":"上硬梆梆","kind":"hard","x":180,"y":161,"r":31},{"id":"hd","name":"下硬梆梆","kind":"hard","x":180,"y":349,"r":31},{"id":"zd","name":"下殭屍","kind":"zombie","x":180,"y":430,"r":32,"weak":[180,417,24]},{"id":"d","name":"暗天使","kind":"dark","x":180,"y":256,"r":31,"count":2},{"id":"wl","name":"左水天使","kind":"water","x":34,"y":255,"r":31,"count":4},{"id":"wr","name":"右水天使","kind":"water","x":326,"y":255,"r":31,"count":4},{"id":"m0","kind":"mine","x":61,"y":128,"r":23,"name":"地雷 1 · 左上"},{"id":"m1","kind":"mine","x":299,"y":128,"r":23,"name":"地雷 2 · 右上"},{"id":"m2","kind":"mine","x":107,"y":256,"r":23,"name":"地雷 3 · 左側"},{"id":"m3","kind":"mine","x":253,"y":256,"r":23,"name":"地雷 4 · 右側"},{"id":"m4","kind":"mine","x":61,"y":387,"r":23,"name":"地雷 5 · 左下"},{"id":"m5","kind":"mine","x":299,"y":387,"r":23,"name":"地雷 6 · 右下"}],"lateMines":false,"mineNote":"分開核對兩次命中前的持雷，降防與同組連碰都要成立。"},{"id":"n3","group":"道中三","stage":3,"label":"繞行三道力量壁","mode":"charge","width":360,"height":460.9,"bounds":[16,72,344,445],"start":[235,358],"objective":"先讓中頭目降防，集滿三段力量壁，帶雷回撞。","tip":"上中、左下、右下各算一段。先鎖升防，或讓水天使晚一步降防。回撞前保守留一雷，非固定傷害門檻。","steps":["由藍色方塊側切入，先碰中頭目鎖住升防。","讓左上天使降防，繞紅方塊，分別觸及上中、左下、右下的力量壁。","任何實體敵人都會消耗充能。看最後一擊前的持雷，首撞也可能耗雷。"],"after":"沒有繞行空間時，先調整下回合的方塊顏色。","image":"https://img.gamewith.jp/img/6af3458dcd190ab592b8962d6a5c2c03.png","links":[{"label":"GameWith 盤面及攻略","url":"https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"},{"label":"巴哈姆特 · JW","url":"https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"}],"controls":[{"key":"mines","label":"起手持雷","options":[["unknown","未知"],["0","0"],["1","1"],["2","2"],["3","3"],["4","4"]],"persist":false},{"key":"ground","label":"場上地雷","options":[["on","依勾選位置"],["off","全部移除"]],"persist":false},{"key":"n-wl","label":"左上水天使倒數","options":[["1","1"]],"persist":false},{"key":"n-wr","label":"右上水天使倒數","options":[["8","8"],["1","1"],["2","2"],["3","3"],["4","4"],["5","5"],["6","6"],["7","7"]],"persist":false},{"key":"n-boss","label":"茵澤姆妮亞倒數","options":[["3","3"],["1","1"],["2","2"]],"persist":false},{"key":"box-u","label":"上方塊","options":[["r","紅 · 貫通可過"],["b","藍 · 反射可過"]],"persist":false},{"key":"box-l","label":"下方塊","options":[["b","藍 · 反射可過"],["r","紅 · 貫通可過"]],"persist":false}],"entities":[{"id":"wl","name":"左上水天使","kind":"water","x":17,"y":62,"r":31,"count":1},{"id":"wr","name":"右上水天使","kind":"water","x":343,"y":62,"r":31,"count":8},{"id":"boss","name":"茵澤姆妮亞","kind":"boss","x":180,"y":248,"r":62,"count":3},{"id":"u","name":"上方塊","kind":"box","x":180,"y":213,"r":18,"rect":[103,166,257,252],"color":"r"},{"id":"l","name":"下方塊","kind":"box","x":180,"y":288,"r":18,"rect":[103,244,257,337],"color":"b"},{"id":"m0","kind":"mine","x":90,"y":157,"r":23,"name":"地雷 1 · 左上"},{"id":"m1","kind":"mine","x":271,"y":157,"r":23,"name":"地雷 2 · 右上"},{"id":"m2","kind":"mine","x":52,"y":377,"r":23,"name":"地雷 3 · 左下外"},{"id":"m3","kind":"mine","x":95,"y":414,"r":23,"name":"地雷 4 · 左下內"},{"id":"m4","kind":"mine","x":266,"y":414,"r":23,"name":"地雷 5 · 右下內"},{"id":"m5","kind":"mine","x":310,"y":377,"r":23,"name":"地雷 6 · 右下外"}],"puw":[["top",110,250],["bottom",0,119],["bottom",241,360]],"lateMines":false,"mineNote":"以關鍵一擊帶雷為保守條件。無雷或依賴擦邊拾雷時只列部分路線，不代表一定無傷。"},{"id":"n4","group":"道中四","stage":4,"label":"同手處理雙翠龍","mode":"dragon","width":360,"height":459.38,"bounds":[16,70,344,443],"start":[106,136],"objective":"兩隻翠龍都要先降防，並在同一手碰到兩個弱點。","tip":"在上半部橫向薄彈，兩側翠龍都要等倒數歸零。","steps":["別先鎖住翠龍，先讓兩隻的觸壁反擊發動。","劍板和手上地雷都會影響實際傷害。","避免打破水晶，漏一隻就確認是否復活。"],"after":"確認兩隻都退場後切換到共血水晶。","image":"https://img.gamewith.jp/img/3ac0b31109bf5e9539d0add6149e5c00.png","links":[{"label":"GameWith 盤面及攻略","url":"https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"},{"label":"巴哈姆特 · JW","url":"https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"}],"controls":[{"key":"mines","label":"起手持雷","options":[["unknown","未知"],["0","0"],["1","1"],["2","2"],["3","3"],["4","4"]],"persist":false},{"key":"ground","label":"場上地雷","options":[["off","尚未出現"],["on","後續雷點估計"]],"persist":false},{"key":"n-cr1","label":"共血水晶倒數","options":[["3","3"],["1","1"],["2","2"]],"persist":false},{"key":"n-dl","label":"左翠龍倒數","options":[["2","2"],["1","1"]],"persist":false},{"key":"n-dr","label":"右翠龍倒數","options":[["2","2"],["1","1"]],"persist":false},{"key":"balloons","label":"手上氣球","options":[["0","0"],["1","1"],["2","2"],["3","3"],["4","4"]],"persist":false}],"entities":[{"id":"cr1","name":"共血水晶","kind":"crystal","x":180,"y":166,"r":34,"count":3},{"id":"tur","name":"風扇","kind":"turret","x":225,"y":303,"r":31},{"id":"boss","name":"阿姆涅蒂亞","kind":"body","x":178,"y":339,"r":71},{"id":"sword1","name":"劍板1","kind":"sword","x":55,"y":164,"r":17},{"id":"sword2","name":"劍板2","kind":"sword","x":112,"y":237,"r":17},{"id":"sword3","name":"劍板3","kind":"sword","x":248,"y":237,"r":17},{"id":"sword4","name":"劍板4","kind":"sword","x":304,"y":164,"r":17},{"id":"dl","name":"左翠龍","kind":"dragon","x":22,"y":88,"r":38,"weak":[42,86,24],"count":2},{"id":"dr","name":"右翠龍","kind":"dragon","x":338,"y":88,"r":38,"weak":[318,86,24],"count":2},{"id":"m0","kind":"mine","x":112,"y":133,"r":23,"name":"地雷 1 · 左上"},{"id":"m1","kind":"mine","x":248,"y":133,"r":23,"name":"地雷 2 · 右上"},{"id":"m2","kind":"mine","x":159,"y":231,"r":23,"name":"地雷 3 · 左側"},{"id":"m3","kind":"mine","x":201,"y":231,"r":23,"name":"地雷 4 · 右側"},{"id":"m4","kind":"mine","x":82,"y":387,"r":23,"name":"地雷 5 · 左下"},{"id":"m5","kind":"mine","x":278,"y":387,"r":23,"name":"地雷 6 · 右下"},{"id":"heal1","name":"回復氣球1","kind":"heal","x":180,"y":92,"r":21,"on":false},{"id":"heal2","name":"回復氣球2","kind":"heal","x":68,"y":224,"r":21,"on":false},{"id":"heal3","name":"回復氣球3","kind":"heal","x":292,"y":224,"r":21,"on":false},{"id":"heal4","name":"回復氣球4","kind":"heal","x":57,"y":290,"r":21,"on":false},{"id":"heal5","name":"回復氣球5","kind":"heal","x":303,"y":290,"r":21,"on":false},{"id":"heal6","name":"回復氣球6","kind":"heal","x":45,"y":358,"r":21,"on":false},{"id":"heal7","name":"回復氣球7","kind":"heal","x":315,"y":358,"r":21,"on":false}],"lateMines":true,"mineNote":"先確認兩隻都降防，同手命中弱點。分別記錄劍板和持雷，留意氣球會回復敵人。"},{"id":"n4c","group":"道中四","stage":4,"label":"共血水晶","mode":"crystal","width":360,"height":459.38,"bounds":[16,70,344,443],"start":[113,384],"objective":"踩劍板，等水晶降防後攻擊共血目標。","tip":"水晶破裂會加快敵方攻擊。氣球與後續地雷請按實況啟用。進場圖的翠龍已排除。","steps":["要輸出就多踩不同劍板，再打已降防的水晶。","水晶殘血時可改選回血，先碰它鎖防，再帶氣球回去。","碰其他敵人會消耗氣球，隊友位置請自行確認。"],"after":"依水晶剩餘血量決定再輸出或補血。","image":"https://img.gamewith.jp/img/3ac0b31109bf5e9539d0add6149e5c00.png","links":[{"label":"GameWith 盤面及攻略","url":"https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"},{"label":"巴哈姆特 · JW","url":"https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"}],"controls":[{"key":"mines","label":"起手持雷","options":[["unknown","未知"],["0","0"],["1","1"],["2","2"],["3","3"],["4","4"]],"persist":false},{"key":"ground","label":"場上地雷","options":[["off","尚未出現"],["on","後續雷點估計"]],"persist":false},{"key":"style","label":"這手目標","options":[["damage","輸出到水晶"],["heal","讓水晶回血"]],"persist":false},{"key":"balloons","label":"起手氣球","options":[["0","0"],["1","1"],["2","2"],["3","3"],["4","4"]],"persist":false},{"key":"n-cr1","label":"共血水晶倒數","options":[["3","3"],["1","1"],["2","2"]],"persist":false}],"entities":[{"id":"cr1","name":"共血水晶","kind":"crystal","x":180,"y":166,"r":34,"count":3},{"id":"tur","name":"風扇","kind":"turret","x":225,"y":303,"r":31},{"id":"boss","name":"阿姆涅蒂亞","kind":"body","x":178,"y":339,"r":71},{"id":"sword1","name":"劍板1","kind":"sword","x":55,"y":164,"r":17},{"id":"sword2","name":"劍板2","kind":"sword","x":112,"y":237,"r":17},{"id":"sword3","name":"劍板3","kind":"sword","x":248,"y":237,"r":17},{"id":"sword4","name":"劍板4","kind":"sword","x":304,"y":164,"r":17},{"id":"heal1","name":"回復氣球1","kind":"heal","x":180,"y":92,"r":21,"on":false},{"id":"heal2","name":"回復氣球2","kind":"heal","x":68,"y":224,"r":21,"on":false},{"id":"heal3","name":"回復氣球3","kind":"heal","x":292,"y":224,"r":21,"on":false},{"id":"heal4","name":"回復氣球4","kind":"heal","x":57,"y":290,"r":21,"on":false},{"id":"heal5","name":"回復氣球5","kind":"heal","x":303,"y":290,"r":21,"on":false},{"id":"heal6","name":"回復氣球6","kind":"heal","x":45,"y":358,"r":21,"on":false},{"id":"heal7","name":"回復氣球7","kind":"heal","x":315,"y":358,"r":21,"on":false},{"id":"m0","kind":"mine","x":112,"y":133,"r":23,"name":"地雷 1 · 左上"},{"id":"m1","kind":"mine","x":248,"y":133,"r":23,"name":"地雷 2 · 右上"},{"id":"m2","kind":"mine","x":159,"y":231,"r":23,"name":"地雷 3 · 左側"},{"id":"m3","kind":"mine","x":201,"y":231,"r":23,"name":"地雷 4 · 右側"},{"id":"m4","kind":"mine","x":82,"y":387,"r":23,"name":"地雷 5 · 左下"},{"id":"m5","kind":"mine","x":278,"y":387,"r":23,"name":"地雷 6 · 右下"}],"lateMines":true,"mineNote":"水晶輸出看降防、劍板、持雷與氣球。補血時優先避開增傷，未估算淨回復量。"},{"id":"n5","group":"道中五","stage":5,"label":"連續處理銀河龍","mode":"snake","width":360,"height":459.89,"bounds":[16,71,344,444],"start":[102,190],"objective":"先讓銀河龍自行降防，再從外側打弱點。","tip":"進場倒數 4，先走四面不同的牆。擊倒可延遲面具的致命攻擊，下一手重新核對場上敵人。","steps":["先查看各自倒數，別太早碰到預定目標。","歸零後從牆邊打外側弱點，反射時盡量卡入。","每回合更新仍存活或復活的銀河龍。"],"after":"以實際擊倒和復活結果更新盤面。","image":"https://img.gamewith.jp/img/0e583bc158177daf5a7bc3f578fb35aa.png","links":[{"label":"GameWith 盤面及攻略","url":"https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"},{"label":"巴哈姆特 · JW","url":"https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"}],"controls":[{"key":"mines","label":"起手持雷","options":[["unknown","未知"],["0","0"],["1","1"],["2","2"],["3","3"],["4","4"]],"persist":false},{"key":"ground","label":"場上地雷","options":[["on","依勾選位置"],["off","全部移除"]],"persist":false},{"key":"aim","label":"優先處理","options":[["any","自動選擇"],["sl","左銀河龍"],["sr","右銀河龍"],["sd","下銀河龍"],["su","上銀河龍"]],"persist":false},{"key":"n-sl","label":"左銀河龍倒數","options":[["4","4"],["1","1"],["2","2"],["3","3"]],"persist":false},{"key":"n-sr","label":"右銀河龍倒數","options":[["4","4"],["1","1"],["2","2"],["3","3"]],"persist":false},{"key":"n-sd","label":"下銀河龍倒數","options":[["4","4"],["1","1"],["2","2"],["3","3"]],"persist":false},{"key":"n-su","label":"上銀河龍倒數","options":[["4","4"],["1","1"],["2","2"],["3","3"]],"persist":false}],"entities":[{"id":"sl","name":"左銀河龍","kind":"snake","x":69,"y":256,"r":48,"weak":[47,256,23],"side":"left","count":4},{"id":"sr","name":"右銀河龍","kind":"snake","x":290,"y":256,"r":48,"weak":[314,256,23],"side":"right","count":4},{"id":"sd","name":"下銀河龍","kind":"snake","x":180,"y":388,"r":48,"weak":[180,413,23],"side":"bottom","count":4},{"id":"su","name":"上銀河龍","kind":"snake","x":180,"y":123,"r":48,"weak":[180,99,23],"side":"top","count":4},{"id":"m0","kind":"mine","x":44,"y":182,"r":23,"name":"地雷 1 · 左上"},{"id":"m1","kind":"mine","x":316,"y":182,"r":23,"name":"地雷 2 · 右上"},{"id":"m2","kind":"mine","x":136,"y":256,"r":23,"name":"地雷 3 · 左側"},{"id":"m3","kind":"mine","x":224,"y":256,"r":23,"name":"地雷 4 · 右側"},{"id":"m4","kind":"mine","x":44,"y":329,"r":23,"name":"地雷 5 · 左下"},{"id":"m5","kind":"mine","x":316,"y":329,"r":23,"name":"地雷 6 · 右下"}],"lateMines":false,"mineNote":"外側弱點出手前檢查地雷，牆面計數與升降防先後另外判。"},{"id":"b1","group":"王一","stage":6,"label":"兩回合內清限制怪","mode":"limit","width":360,"height":461.92,"bounds":[16,73,344,446],"start":[159,306],"objective":"反射打硬梆梆，貫通打軟趴趴。優先防止 SS 延遲。","tip":"中央分身尚未實體化。藍通反射，紅通貫通。硬梆梆兩回合後會延遲 SS，先處理。","steps":["先看起手擊種，決定要不要踩轉換板。","優先處理即將施放延遲的限制怪。","優先處理硬梆梆。核對換型板、剩雷和下手方塊顏色，清完才切至分身。"],"after":"限制怪退場、中央分身實體化後切換階段。","image":"https://img.gamewith.jp/img/b7c234238cb634cd354571e0a4030f14.png","links":[{"label":"GameWith 盤面及攻略","url":"https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"},{"label":"巴哈姆特 · JW","url":"https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"}],"controls":[{"key":"mines","label":"起手持雷","options":[["unknown","未知"],["0","0"],["1","1"],["2","2"],["3","3"],["4","4"]],"persist":false},{"key":"ground","label":"場上地雷","options":[["on","依勾選位置"],["off","全部移除"]],"persist":false},{"key":"goal","label":"清怪目標","options":[["step","分手處理"],["all","同手全中"]],"persist":false},{"key":"box-u","label":"上方塊","options":[["r","紅 · 貫通可過"],["b","藍 · 反射可過"]],"persist":false},{"key":"box-d","label":"下方塊","options":[["r","紅 · 貫通可過"],["b","藍 · 反射可過"]],"persist":false},{"key":"box-l","label":"左方塊","options":[["b","藍 · 反射可過"],["r","紅 · 貫通可過"]],"persist":false},{"key":"box-r","label":"右方塊","options":[["b","藍 · 反射可過"],["r","紅 · 貫通可過"]],"persist":false},{"key":"n-wr","label":"右上水天使倒數","options":[["1","1"]],"persist":false},{"key":"n-wl","label":"左下水天使倒數","options":[["8","8"],["1","1"],["2","2"],["3","3"],["4","4"],["5","5"],["6","6"],["7","7"]],"persist":false}],"entities":[{"id":"u","name":"上方塊","kind":"box","x":180,"y":128,"r":18,"rect":[146,55,214,199],"color":"r"},{"id":"d","name":"下方塊","kind":"box","x":180,"y":384,"r":18,"rect":[146,315,214,453],"color":"r"},{"id":"l","name":"左方塊","kind":"box","x":70,"y":255,"r":18,"rect":[14,220,130,292],"color":"b"},{"id":"r","name":"右方塊","kind":"box","x":290,"y":255,"r":18,"rect":[230,220,346,292],"color":"b"},{"id":"swap1","name":"轉換板1","kind":"swap","x":118,"y":94,"r":17},{"id":"swap2","name":"轉換板2","kind":"swap","x":325,"y":190,"r":17},{"id":"swap3","name":"轉換板3","kind":"swap","x":35,"y":323,"r":17},{"id":"swap4","name":"轉換板4","kind":"swap","x":242,"y":421,"r":17},{"id":"hu","name":"右上硬梆梆","kind":"hard","x":242,"y":190,"r":31},{"id":"hd","name":"左下硬梆梆","kind":"hard","x":118,"y":324,"r":31},{"id":"pu","name":"左上軟趴趴","kind":"soft","x":118,"y":190,"r":31},{"id":"pd","name":"右下軟趴趴","kind":"soft","x":242,"y":324,"r":31},{"id":"wr","name":"右上水天使","kind":"water","x":344,"y":63,"r":31,"count":1},{"id":"wl","name":"左下水天使","kind":"water","x":16,"y":440,"r":31,"count":8},{"id":"m0","kind":"mine","x":180,"y":128,"r":23,"name":"地雷 1 · 上方塊"},{"id":"m1","kind":"mine","x":67,"y":257,"r":23,"name":"地雷 2 · 左方塊"},{"id":"m2","kind":"mine","x":293,"y":257,"r":23,"name":"地雷 3 · 右方塊"},{"id":"m3","kind":"mine","x":180,"y":388,"r":23,"name":"地雷 4 · 下方塊"}],"lateMines":false,"mineNote":"依擊種打限制怪。換型板和方塊本身不耗雷，分身另算。"},{"id":"b1c","group":"王一","stage":6,"label":"中央分身實體化","mode":"charge","width":360,"height":459.38,"bounds":[16,70,344,443],"start":[92,319],"objective":"先讓中央分身降防，集滿三段力量壁，帶雷回撞。","tip":"確認缺壁方向與四塊顏色。先鎖升防，或讓水天使晚一步降防。回撞前保守留一雷，非固定傷害門檻。","steps":["填入目前的倒數和方塊顏色。","避免升防覆蓋降防，碰不同力量壁後再撞分身。","任何實體敵人都會消耗充能。看最後一擊前的持雷，首撞也可能耗雷。"],"after":"避免拖到左上本體的致命攻擊。","image":"https://img.gamewith.jp/img/3c9b8591740dc1d24233787d0e134dc6.png","links":[{"label":"GameWith 盤面及攻略","url":"https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"},{"label":"巴哈姆特 · JW","url":"https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"}],"controls":[{"key":"mines","label":"起手持雷","options":[["unknown","未知"],["0","0"],["1","1"],["2","2"],["3","3"],["4","4"]],"persist":false},{"key":"ground","label":"場上地雷","options":[["on","依勾選位置"],["off","全部移除"]],"persist":false},{"key":"missing","label":"沒有力量壁的一面","options":[["right","右"],["left","左"],["bottom","下"],["top","上"]],"persist":false},{"key":"box-u","label":"上方塊","options":[["r","紅 · 貫通可過"],["b","藍 · 反射可過"]],"persist":false},{"key":"box-d","label":"下方塊","options":[["r","紅 · 貫通可過"],["b","藍 · 反射可過"]],"persist":false},{"key":"box-l","label":"左方塊","options":[["b","藍 · 反射可過"],["r","紅 · 貫通可過"]],"persist":false},{"key":"box-r","label":"右方塊","options":[["r","紅 · 貫通可過"],["b","藍 · 反射可過"]],"persist":false},{"key":"n-wr","label":"右上水天使倒數","options":[["1","1"]],"persist":false},{"key":"n-wl","label":"左下水天使倒數","options":[["4","4"],["1","1"],["2","2"],["3","3"],["5","5"],["6","6"],["7","7"],["8","8"]],"persist":false},{"key":"n-boss","label":"中央分身倒數","options":[["3","3"],["1","1"],["2","2"]],"persist":false}],"entities":[{"id":"u","name":"上方塊","kind":"box","x":180,"y":128,"r":18,"rect":[146,55,214,199],"color":"r"},{"id":"d","name":"下方塊","kind":"box","x":180,"y":384,"r":18,"rect":[146,315,214,453],"color":"r"},{"id":"l","name":"左方塊","kind":"box","x":70,"y":255,"r":18,"rect":[14,220,130,292],"color":"b"},{"id":"r","name":"右方塊","kind":"box","x":290,"y":255,"r":18,"rect":[230,220,346,292],"color":"r"},{"id":"swap1","name":"轉換板1","kind":"swap","x":118,"y":94,"r":17},{"id":"swap2","name":"轉換板2","kind":"swap","x":325,"y":190,"r":17},{"id":"swap3","name":"轉換板3","kind":"swap","x":35,"y":323,"r":17},{"id":"swap4","name":"轉換板4","kind":"swap","x":242,"y":421,"r":17},{"id":"wr","name":"右上水天使","kind":"water","x":344,"y":63,"r":31,"count":1},{"id":"wl","name":"左下水天使","kind":"water","x":16,"y":440,"r":31,"count":4,"max":8},{"id":"boss","name":"中央分身","kind":"boss","x":180,"y":250,"r":70,"count":3},{"id":"m0","kind":"mine","x":180,"y":128,"r":23,"name":"地雷 1 · 上方塊"},{"id":"m1","kind":"mine","x":67,"y":257,"r":23,"name":"地雷 2 · 左方塊"},{"id":"m2","kind":"mine","x":293,"y":257,"r":23,"name":"地雷 3 · 右方塊"},{"id":"m3","kind":"mine","x":180,"y":388,"r":23,"name":"地雷 4 · 下方塊"}],"lateMines":false,"mineNote":"以關鍵一擊帶雷為保守條件。無雷或依賴擦邊拾雷時只列部分路線，不代表一定無傷。"},{"id":"b2","group":"王二","stage":7,"label":"同手處理雙翠龍","mode":"dragon","width":360,"height":464.45,"bounds":[16,75,344,448],"start":[288,318],"objective":"踩劍板、讓上下翠龍降防，同一手穿過兩處弱點。","tip":"由中央磚塊左邊薄彈。保守路線要求打每隻弱點前至少踩過一塊劍板。","steps":["別先鎖住翠龍，先讓兩隻的觸壁反擊發動。","劍板和手上地雷都會影響實際傷害。","避免打破水晶，漏一隻就確認是否復活。"],"after":"確認兩隻都退場後切換到共血水晶。","image":"https://img.gamewith.jp/img/5fedbcb6d536107a662168b851b0f942.png","links":[{"label":"GameWith 盤面及攻略","url":"https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"},{"label":"巴哈姆特 · JW","url":"https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"}],"controls":[{"key":"mines","label":"起手持雷","options":[["unknown","未知"],["0","0"],["1","1"],["2","2"],["3","3"],["4","4"]],"persist":false},{"key":"ground","label":"場上地雷","options":[["off","尚未出現"],["on","後續雷點估計"]],"persist":false},{"key":"n-cr1","label":"上水晶倒數","options":[["3","3"],["1","1"],["2","2"]],"persist":false},{"key":"n-cr2","label":"下水晶倒數","options":[["3","3"],["1","1"],["2","2"]],"persist":false},{"key":"n-du","label":"右上翠龍倒數","options":[["2","2"],["1","1"]],"persist":false},{"key":"n-dd","label":"右下翠龍倒數","options":[["2","2"],["1","1"]],"persist":false},{"key":"balloons","label":"手上氣球","options":[["0","0"],["1","1"],["2","2"],["3","3"],["4","4"]],"persist":false}],"entities":[{"id":"cr1","name":"上水晶","kind":"crystal","x":231,"y":176,"r":34,"count":3},{"id":"cr2","name":"下水晶","kind":"crystal","x":231,"y":343,"r":34,"count":3},{"id":"tur","name":"風扇","kind":"turret","x":163,"y":182,"r":31},{"id":"boss","name":"希斯特莉西亞","kind":"body","x":197,"y":263,"r":76},{"id":"block","name":"中央磚塊","kind":"block","x":180,"y":269,"r":35,"rect":[123,146,231,393]},{"id":"sword1","name":"劍板1","kind":"sword","x":106,"y":101,"r":17},{"id":"sword2","name":"劍板2","kind":"sword","x":231,"y":101,"r":17},{"id":"sword3","name":"劍板3","kind":"sword","x":40,"y":259,"r":17},{"id":"sword4","name":"劍板4","kind":"sword","x":106,"y":417,"r":17},{"id":"sword5","name":"劍板5","kind":"sword","x":231,"y":417,"r":17},{"id":"du","name":"右上翠龍","kind":"dragon","x":340,"y":91,"r":38,"weak":[321,89,24],"count":2},{"id":"dd","name":"右下翠龍","kind":"dragon","x":340,"y":430,"r":38,"weak":[324,428,24],"count":2},{"id":"m0","kind":"mine","x":46,"y":102,"r":23,"name":"地雷 1 · 左上"},{"id":"m1","kind":"mine","x":70,"y":218,"r":23,"name":"地雷 2 · 左中上"},{"id":"m2","kind":"mine","x":329,"y":218,"r":23,"name":"地雷 3 · 右中上"},{"id":"m3","kind":"mine","x":70,"y":301,"r":23,"name":"地雷 4 · 左中下"},{"id":"m4","kind":"mine","x":329,"y":301,"r":23,"name":"地雷 5 · 右中下"},{"id":"m5","kind":"mine","x":46,"y":412,"r":23,"name":"地雷 6 · 左下"},{"id":"heal1","name":"回復氣球1","kind":"heal","x":180,"y":99,"r":21,"on":false},{"id":"heal2","name":"回復氣球2","kind":"heal","x":285,"y":175,"r":21,"on":false},{"id":"heal3","name":"回復氣球3","kind":"heal","x":285,"y":341,"r":21,"on":false},{"id":"heal4","name":"回復氣球4","kind":"heal","x":180,"y":416,"r":21,"on":false}],"lateMines":true,"mineNote":"先確認兩隻都降防，同手命中弱點。分別記錄劍板和持雷，留意氣球會回復敵人。"},{"id":"b2c","group":"王二","stage":7,"label":"共血水晶","mode":"crystal","width":360,"height":464.45,"bounds":[16,75,344,448],"start":[40,272],"objective":"踩劍板，等水晶降防後攻擊共血目標。","tip":"水晶破裂會加快敵方攻擊。氣球與後續地雷請按實況啟用。王二破晶會把攻擊倒數縮至 1。","steps":["要輸出就多踩不同劍板，再打已降防的水晶。","水晶殘血時可改選回血，先碰它鎖防，再帶氣球回去。","碰其他敵人會消耗氣球，隊友位置請自行確認。"],"after":"依水晶剩餘血量決定再輸出或補血。","image":"https://img.gamewith.jp/img/5fedbcb6d536107a662168b851b0f942.png","links":[{"label":"GameWith 盤面及攻略","url":"https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"},{"label":"巴哈姆特 · JW","url":"https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"}],"controls":[{"key":"mines","label":"起手持雷","options":[["unknown","未知"],["0","0"],["1","1"],["2","2"],["3","3"],["4","4"]],"persist":false},{"key":"ground","label":"場上地雷","options":[["off","尚未出現"],["on","後續雷點估計"]],"persist":false},{"key":"aim","label":"目標水晶","options":[["any","自動選擇"],["cr1","上水晶"],["cr2","下水晶"]],"persist":false},{"key":"style","label":"這手目標","options":[["damage","輸出到水晶"],["heal","讓水晶回血"]],"persist":false},{"key":"balloons","label":"起手氣球","options":[["0","0"],["1","1"],["2","2"],["3","3"],["4","4"]],"persist":false},{"key":"n-cr1","label":"上水晶倒數","options":[["3","3"],["1","1"],["2","2"]],"persist":false},{"key":"n-cr2","label":"下水晶倒數","options":[["3","3"],["1","1"],["2","2"]],"persist":false}],"entities":[{"id":"cr1","name":"上水晶","kind":"crystal","x":231,"y":176,"r":34,"count":3},{"id":"cr2","name":"下水晶","kind":"crystal","x":231,"y":343,"r":34,"count":3},{"id":"tur","name":"風扇","kind":"turret","x":163,"y":182,"r":31},{"id":"boss","name":"希斯特莉西亞","kind":"body","x":197,"y":263,"r":76},{"id":"block","name":"中央磚塊","kind":"block","x":180,"y":269,"r":35,"rect":[123,146,231,393]},{"id":"sword1","name":"劍板1","kind":"sword","x":106,"y":101,"r":17},{"id":"sword2","name":"劍板2","kind":"sword","x":231,"y":101,"r":17},{"id":"sword3","name":"劍板3","kind":"sword","x":40,"y":259,"r":17},{"id":"sword4","name":"劍板4","kind":"sword","x":106,"y":417,"r":17},{"id":"sword5","name":"劍板5","kind":"sword","x":231,"y":417,"r":17},{"id":"heal1","name":"回復氣球1","kind":"heal","x":180,"y":99,"r":21,"on":false},{"id":"heal2","name":"回復氣球2","kind":"heal","x":285,"y":175,"r":21,"on":false},{"id":"heal3","name":"回復氣球3","kind":"heal","x":285,"y":341,"r":21,"on":false},{"id":"heal4","name":"回復氣球4","kind":"heal","x":180,"y":416,"r":21,"on":false},{"id":"m0","kind":"mine","x":46,"y":102,"r":23,"name":"地雷 1 · 左上"},{"id":"m1","kind":"mine","x":70,"y":218,"r":23,"name":"地雷 2 · 左中上"},{"id":"m2","kind":"mine","x":329,"y":218,"r":23,"name":"地雷 3 · 右中上"},{"id":"m3","kind":"mine","x":70,"y":301,"r":23,"name":"地雷 4 · 左中下"},{"id":"m4","kind":"mine","x":329,"y":301,"r":23,"name":"地雷 5 · 右中下"},{"id":"m5","kind":"mine","x":46,"y":412,"r":23,"name":"地雷 6 · 左下"}],"lateMines":true,"mineNote":"水晶輸出看降防、劍板、持雷與氣球。補血時優先避開增傷，未估算淨回復量。"},{"id":"b3","group":"王三","stage":8,"label":"清三隻銀河龍","mode":"snake","width":360,"height":459.89,"bounds":[16,71,344,444],"start":[312,365],"objective":"讓暗天使先發動，再打已降防的銀河龍弱點。","tip":"暗天使先升防，銀河龍後降防。能反射就卡外側，轉成貫通則穿弱點。","steps":["先查看各自倒數，別太早碰到預定目標。","歸零後從牆邊打外側弱點，反射時盡量卡入。","每回合更新仍存活或復活的銀河龍。"],"after":"全清後改選調整天使倒數。","image":"https://img.gamewith.jp/img/ca1f3133c5456c68832e78a832b88ebd.png","links":[{"label":"GameWith 盤面及攻略","url":"https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"},{"label":"巴哈姆特 · JW","url":"https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"}],"controls":[{"key":"mines","label":"起手持雷","options":[["unknown","未知"],["0","0"],["1","1"],["2","2"],["3","3"],["4","4"]],"persist":false},{"key":"ground","label":"場上地雷","options":[["on","依勾選位置"],["off","全部移除"]],"persist":false},{"key":"aim","label":"優先處理","options":[["any","自動選擇"],["sl","左銀河龍"],["sr","右銀河龍"],["sd","下銀河龍"]],"persist":false},{"key":"n-sl","label":"左銀河龍倒數","options":[["4","4"],["1","1"],["2","2"],["3","3"]],"persist":false},{"key":"n-sr","label":"右銀河龍倒數","options":[["4","4"],["1","1"],["2","2"],["3","3"]],"persist":false},{"key":"n-sd","label":"下銀河龍倒數","options":[["4","4"],["1","1"],["2","2"],["3","3"]],"persist":false},{"key":"n-d","label":"上暗天使倒數","options":[["2","2"],["1","1"]],"persist":false}],"entities":[{"id":"sl","name":"左銀河龍","kind":"snake","x":69,"y":282,"r":48,"weak":[47,282,23],"side":"left","count":4},{"id":"sr","name":"右銀河龍","kind":"snake","x":290,"y":282,"r":48,"weak":[314,282,23],"side":"right","count":4},{"id":"sd","name":"下銀河龍","kind":"snake","x":180,"y":388,"r":48,"weak":[180,413,23],"side":"bottom","count":4},{"id":"d","name":"上暗天使","kind":"dark","x":180,"y":168,"r":31,"count":2},{"id":"swap1","name":"轉換板1","kind":"swap","x":37,"y":178,"r":17},{"id":"swap2","name":"轉換板2","kind":"swap","x":324,"y":178,"r":17},{"id":"swap3","name":"轉換板3","kind":"swap","x":67,"y":368,"r":17},{"id":"swap4","name":"轉換板4","kind":"swap","x":292,"y":368,"r":17},{"id":"m0","kind":"mine","x":84,"y":144,"r":23,"name":"地雷 1 · 左上"},{"id":"m1","kind":"mine","x":276,"y":144,"r":23,"name":"地雷 2 · 右上"},{"id":"m2","kind":"mine","x":135,"y":267,"r":23,"name":"地雷 3 · 左側"},{"id":"m3","kind":"mine","x":225,"y":267,"r":23,"name":"地雷 4 · 右側"},{"id":"m4","kind":"mine","x":109,"y":426,"r":23,"name":"地雷 5 · 左下"},{"id":"m5","kind":"mine","x":251,"y":426,"r":23,"name":"地雷 6 · 右下"}],"lateMines":false,"mineNote":"外側弱點出手前檢查地雷，牆面計數與升降防先後另外判。"},{"id":"b3p","group":"王三","stage":8,"label":"調整天使倒數","mode":"tune","width":360,"height":459.38,"bounds":[16,70,344,443],"start":[186,326],"objective":"把一側水天使固定在 3，另一側歸零。","tip":"實際數字請照遊戲填。兩隻暗天使會先升防，水天使須較晚歸零。","steps":["選定下一手想卡的那側，保留較大的數字。","先碰牆，再碰另一隻水天使，把它鎖在 3。","繼續碰其他牆，讓預定卡位側歸零，下一手重看數字。"],"after":"下一手切到卡點，按實際倒數重算。","image":"https://img.gamewith.jp/img/8c037452b03b5716225b9d0f96a4e065.png","links":[{"label":"GameWith 盤面及攻略","url":"https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"},{"label":"巴哈姆特 · JW","url":"https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"}],"controls":[{"key":"mines","label":"起手持雷","options":[["unknown","未知"],["0","0"],["1","1"],["2","2"],["3","3"],["4","4"]],"persist":false},{"key":"ground","label":"場上地雷","options":[["on","依勾選位置"],["off","全部移除"]],"persist":false},{"key":"aim","label":"下一手卡位","options":[["any","自動選擇"],["wl","左側"],["wr","右側"]],"persist":false},{"key":"n-wl","label":"左水天使倒數","options":[["4","4"],["1","1"],["2","2"],["3","3"]],"persist":false},{"key":"n-wr","label":"右水天使倒數","options":[["4","4"],["1","1"],["2","2"],["3","3"]],"persist":false},{"key":"n-d","label":"上暗天使倒數","options":[["2","2"],["1","1"]],"persist":false},{"key":"n-ds","label":"下暗天使倒數","options":[["1","1"]],"persist":false}],"entities":[{"id":"wl","name":"左水天使","kind":"water","x":64,"y":85,"r":31,"count":4},{"id":"wr","name":"右水天使","kind":"water","x":296,"y":85,"r":31,"count":4},{"id":"d","name":"上暗天使","kind":"dark","x":180,"y":167,"r":31,"count":2},{"id":"ds","name":"下暗天使","kind":"dark","x":180,"y":386,"r":31,"count":1},{"id":"boss","name":"希斯特莉西亞","kind":"boss","x":180,"y":84,"r":76,"weak":[132,84,24]},{"id":"swap1","name":"轉換板1","kind":"swap","x":37,"y":178,"r":17},{"id":"swap2","name":"轉換板2","kind":"swap","x":324,"y":178,"r":17},{"id":"swap3","name":"轉換板3","kind":"swap","x":67,"y":368,"r":17},{"id":"swap4","name":"轉換板4","kind":"swap","x":292,"y":368,"r":17},{"id":"m0","kind":"mine","x":84,"y":144,"r":23,"name":"地雷 1 · 左上"},{"id":"m1","kind":"mine","x":276,"y":144,"r":23,"name":"地雷 2 · 右上"},{"id":"m2","kind":"mine","x":135,"y":267,"r":23,"name":"地雷 3 · 左側"},{"id":"m3","kind":"mine","x":225,"y":267,"r":23,"name":"地雷 4 · 右側"},{"id":"m4","kind":"mine","x":109,"y":426,"r":23,"name":"地雷 5 · 左下"},{"id":"m5","kind":"mine","x":251,"y":426,"r":23,"name":"地雷 6 · 右下"}],"lateMines":false,"mineNote":"這手調整倒數，保留下一手的卡點。碰天使仍可能消耗雷。"},{"id":"b3g","group":"王三","stage":8,"label":"卡王與水天使","mode":"gap","width":360,"height":459.38,"bounds":[16,70,344,443],"start":[186,326],"objective":"一側降防透明，反射卡進另一側天使與王之間。","tip":"暗天使先升防，讓倒數 3 的水天使後降防，卡向仍實體的另一側。兩側都 4 就先調整。","steps":["按實際盤面設定兩側天使倒數。","優先考慮下角轉側牆，讓暗天使先升防、水天使後降防。","以反射進入仍在場的天使與目標之間。"],"after":"未擊倒就重新讀取兩側的倒數，必要時再調整一手。","image":"https://img.gamewith.jp/img/8c037452b03b5716225b9d0f96a4e065.png","links":[{"label":"GameWith 盤面及攻略","url":"https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150"},{"label":"巴哈姆特 · JW","url":"https://forum.gamer.com.tw/C.php?bsn=25052&snA=97132"}],"controls":[{"key":"mines","label":"起手持雷","options":[["unknown","未知"],["0","0"],["1","1"],["2","2"],["3","3"],["4","4"]],"persist":false},{"key":"ground","label":"場上地雷","options":[["on","依勾選位置"],["off","全部移除"]],"persist":false},{"key":"aim","label":"卡位側","options":[["any","自動選擇"],["wl","左側"],["wr","右側"]],"persist":false},{"key":"weak","label":"弱點側","options":[["right","右側"],["left","左側"]],"persist":false},{"key":"n-wl","label":"左水天使倒數","options":[["3","3"],["1","1"],["2","2"],["4","4"]],"persist":false},{"key":"n-wr","label":"右水天使倒數","options":[["4","4"],["1","1"],["2","2"],["3","3"]],"persist":false},{"key":"n-d","label":"上暗天使倒數","options":[["2","2"],["1","1"]],"persist":false},{"key":"n-ds","label":"下暗天使倒數","options":[["1","1"]],"persist":false}],"entities":[{"id":"wl","name":"左水天使","kind":"water","x":64,"y":85,"r":31,"count":3,"max":4},{"id":"wr","name":"右水天使","kind":"water","x":296,"y":85,"r":31,"count":4},{"id":"d","name":"上暗天使","kind":"dark","x":180,"y":167,"r":31,"count":2},{"id":"ds","name":"下暗天使","kind":"dark","x":180,"y":386,"r":31,"count":1},{"id":"boss","name":"希斯特莉西亞","kind":"boss","x":180,"y":84,"r":76,"weak":[132,84,24]},{"id":"swap1","name":"轉換板1","kind":"swap","x":37,"y":178,"r":17},{"id":"swap2","name":"轉換板2","kind":"swap","x":324,"y":178,"r":17},{"id":"swap3","name":"轉換板3","kind":"swap","x":67,"y":368,"r":17},{"id":"swap4","name":"轉換板4","kind":"swap","x":292,"y":368,"r":17},{"id":"m0","kind":"mine","x":84,"y":144,"r":23,"name":"地雷 1 · 左上"},{"id":"m1","kind":"mine","x":276,"y":144,"r":23,"name":"地雷 2 · 右上"},{"id":"m2","kind":"mine","x":135,"y":267,"r":23,"name":"地雷 3 · 左側"},{"id":"m3","kind":"mine","x":225,"y":267,"r":23,"name":"地雷 4 · 右側"},{"id":"m4","kind":"mine","x":109,"y":426,"r":23,"name":"地雷 5 · 左下"},{"id":"m5","kind":"mine","x":251,"y":426,"r":23,"name":"地雷 6 · 右下"}],"lateMines":false,"mineNote":"卡點時檢查打到本體前的雷，先撞實體天使可能耗掉最後一雷。"}]}</script>
+  <script>// Offline, manual geometry. Coordinates include the moving ball's radius.
+(()=>{
+'use strict';
+const walls=['left','top','right','bottom'], zh={left:'左',right:'右',top:'上',bottom:'下'};
+const tileKinds=new Set(['swap','sword','heal','mine']);
+// Inventory is an interval. A marginal pickup cannot raise the guaranteed minimum.
+const held=(lo,hi)=>lo===hi?String(lo):lo+'–'+hi;
+function initial(v){
+ const n=Number(v);
+ return v!==''&&v!=null&&Number.isInteger(n)&&n>=0&&n<=4?[n,n]:[0,4];
+}
+function objects(p,v){
+ return p.entities.map(e=>{
+   let r={...e};
+   if(e.count)r.count=Number(v['n-'+e.id]||e.count);
+   if(e.kind==='box')r.color=v['box-'+e.id]||e.color;
+   if(p.id==='b3g'&&e.id==='boss'&&v.weak==='right')r.weak=[228,84,24];
+   return r;
+ })
+}
+function shotHint(p,v,shown){
+ const swap=p.entities.some(e=>e.kind==='swap'&&shown.has(e.id));
+ if(swap)return '踩轉換板會換擊種，依碰敵當下判定。';
+ if(v.shot==='pierce'){
+  if(p.mode==='clear')return '可看貫通路線，穿過硬梆梆不計清怪。';
+  if(['pair','gap'].includes(p.mode))return '可看貫通接觸順序，夾擊需反射。';
+  return '穿敵後減速，留意沿途耗雷。';
+ }
+ return '碰敵後反彈，留意牆縫與沿途耗雷。';
+}
+function setup(p,s){
+ const v=s.values, items=objects(p,v).filter(e=>s.shown.includes(e.id)&&!(e.kind==='mine'&&v.ground==='off'));
+ const targets=items.filter(e=>p.mode==='clear'?e.kind==='hard':p.mode==='limit'?['hard','soft'].includes(e.kind):p.mode==='dragon'?e.kind==='dragon':false);
+ const ids=new Set(items.map(e=>e.id)), aim=v.aim||'any';
+ const has=k=>items.some(e=>e.kind===k);
+ let issue='';
+ if(p.mode==='pair'&&!['u','d'].some(t=>(aim==='any'||aim===t)&&ids.has('h'+t)&&ids.has('z'+t)))issue='所選組缺少殭屍或硬梆梆，請確認復活狀態或換組。';
+ if(['gap','tune'].includes(p.mode)&&!(ids.has('wl')&&ids.has('wr')&&ids.has('boss')))issue='調整與卡點需要兩側水天使和目標都在場。';
+ if(p.mode==='charge'&&(!ids.has('boss')||!has('water')))issue='需要可碰的中央目標及水天使。';
+ if(['clear','limit'].includes(p.mode)&&!targets.length)issue='限制怪均已退場，請切換階段。';
+ if(p.mode==='clear'&&!has('water'))issue='沒有水天使可觸發降防。';
+ if(p.mode==='dragon'&&targets.length!==2)issue='同手處理要有兩隻翠龍，請確認復活狀態或切換階段。';
+ if(['snake','crystal'].includes(p.mode)&&!items.some(e=>e.kind===p.mode&&(aim==='any'||aim===e.id)))issue='找不到所選目標，請核對在場物件。';
+ if(v.style==='heal'&&!Number(v.balloons)&&!has('heal'))issue='請先勾選場上的氣球或填入已持有的氣球數。';
+ const inside=items.some(e=>{
+  if(e.rect){
+   const [a,b,c,d]=e.rect;
+   return (e.kind==='block'||e.color!==(v.shot==='pierce'?'r':'b'))&&s.ball.x>a&&s.ball.x<c&&s.ball.y>b&&s.ball.y<d;
+  }
+  return !tileKinds.has(e.kind)&&Math.hypot(e.x-s.ball.x,e.y-s.ball.y)<e.r-3;
+ });
+ return {p,s,v,items,aim,need:targets.length,issue,inside};
+}
+function trace(env,angle,log=false,offset=0,scale=1,mineRadius=null){
+ const {p,s,v,aim,items,need}=env,mode=p.mode;
+ const [L,T,R,B]=s.bounds;
+ const theta=angle*Math.PI/180;
+ let dx=Math.cos(theta),dy=-Math.sin(theta),x=s.ball.x,y=s.ball.y;
+ let budget=({short:1260,regular:1850,long:2400}[v.distance]||1850)*scale;
+ let pierced=v.shot==='pierce', balloons=+v.balloons||0;
+ const start=initial(v.mines);
+ let [lo,hi]=start, hits=0, pickups=0, marginal=0;
+
+ let lastHit=null, nextMineDistance=Infinity;
+
+ let flipped=0, seen=0, faces=0, puw=0, charge=0, swords=0, turns=0, distance=0;
+ let first='',score=-1,best=null,last=null,weakRisk=false;
+ const count=items.map(o=>o.count||0),locked=new Set(),inactive=new Set(),def=items.map(()=>0);
+ const good=new Set(),events=[],points=[{x,y}],tokens=[];
+
+ let crystalRisk=false;
+ function record(id,text,key=false,facts=null){
+  if(log){tokens.push(id);const point={x,y};points.push(point);events.push({text,point,key,facts})}
+ }
+ function offer(value,ok,title,why,id,extra='',target=lastHit){
+  const aimHit=mode==='tune'?null:target;
+  const signed=aimHit?(aimHit.lo>0?1:aimHit.hi>0?0:-1):0;
+  const weight=v.style==='heal'?-25:mode==='charge'?95:32;
+  value+=signed*weight;
+  if(mode==='charge'&&aimHit?.down&&aimHit.charge===3)value+=500;
+  if(!first)return;
+  const rank=(ok?10000:0)+value-2.7*turns-distance*.023-(weakRisk?35:0)-(crystalRisk?470:0);
+  if(rank>score){
+   score=rank;
+   best={angle,score,ok,title,why,id,first,turns,faces,distance:Math.round(distance),count:events.length,extra,
+     before:aimHit?[aimHit.lo,aimHit.hi]:null,after:[lo,hi],start,hit:aimHit,
+     pickups,marginal,hits,damage:null,kill:null,contact:true,mechanics:!!ok,
+     ready:!!(mode==='charge'&&aimHit?.charge===3&&aimHit.down),
+     counters:log?Object.fromEntries(items.flatMap((o,i)=>o.count?[[o.id,{value:count[i],locked:locked.has(i)}]]:[])):null,
+     risk:weakRisk||crystalRisk,crystalRisk, flipped,signature:id+'-'+first, stamp:log?tokens.join('|'):''};
+  }
+ }
+ for(let hop=0;hop<32&&budget>1;hop++){
+  let tx=Math.abs(dx)<1e-8?Infinity:((dx>0?R:L)-x)/dx, ty=Math.abs(dy)<1e-8?Infinity:((dy>0?B:T)-y)/dy;
+  let t=Math.max(0,Math.min(tx,ty)),side=tx<ty?(dx>0?2:0):(dy>0?3:1),idx=-1,nx=0,ny=0;
+  const corner=Math.abs(tx-ty)<.01;
+  for(let i=0;i<items.length;i++){
+   if(inactive.has(i))continue;
+   const e=items[i],k=e.kind;
+   if(e.rect){
+    const [a,b,c,d]=e.rect;
+    const open=k==='box'&&(pierced?e.color==='r':e.color==='b');
+    if(open&&(flipped&(1<<i)))continue;
+    let sx=(dx>=0?a:c)-x,sy=(dy>=0?b:d)-y;
+    let u=Math.abs(dx)<1e-9?-Infinity:sx/dx,w=Math.abs(dy)<1e-9?-Infinity:sy/dy;
+    const z=Math.max(u,w);
+    if(z<.001||z>=t)continue;
+    const px=x+z*dx,py=y+z*dy;
+    if(px<a-.001||px>c+.001||py<b-.001||py>d+.001)continue;
+    idx=i;t=z;nx=Number(u>w);ny=1-nx;
+   }else{
+    const px=e.x-x,py=e.y-y,r=k==='mine'&&mineRadius!==null?mineRadius:e.r+(tileKinds.has(k)?0:offset),proj=px*dx+py*dy;
+    if(proj<=0||proj-r>t)continue;
+    const det=r*r-(px*dy-py*dx)**2;
+    if(det<0)continue;
+    let z=proj-Math.sqrt(det);
+    if(z<-.05){
+     // Ignore a starting overlap until the ball exits. Never teleport to a preset.
+     if(hop||!tileKinds.has(k)||k==='swap')continue;
+     z=.002;
+    }
+    if(z<.001||z>=t)continue;
+    if(k==='mine')nextMineDistance=hop===0&&z===.002?Infinity:Math.abs(px*dy-py*dx);
+    idx=i;t=z;nx=(dx*z-px)/r;ny=(dy*z-py)/r;
+   }
+  }
+  if(t>budget)break;
+  x+=dx*t;y+=dy*t;budget-=t;distance+=t;
+  if(idx===-1){
+   if(!first)first=walls[side];
+   if(corner){dx=-dx;dy=-dy;weakRisk=true}
+   else if(side%2)dy=-dy;else dx=-dx;
+   for(const j of corner?[dx>0?0:2,dy>0?1:3]:[side]){
+    const face=walls[j],bit=1<<j;
+    let note='';
+    turns++;
+    if(!(seen&bit)){
+     seen|=bit;faces++;if(log)note=' · 第 '+faces+' 面';
+     let up=false,down=false,localUp=[],localDown=[];
+     for(let i=0;i<items.length;i++){
+      if(!count[i]||locked.has(i)||--count[i]!==0)continue;
+      const e=items[i];
+      if(e.kind==='dark'||e.kind==='water'){
+       if(e.kind==='dark')up=true;else down=true;
+       inactive.add(i);
+      }else if(e.kind==='boss')localUp.push(i);
+      else localDown.push(i);
+      if(log)note+=' · '+e.name+(e.kind==='dark'||e.kind==='boss'?'升防':'降防')+(inactive.has(i)?'並透明':'');
+     }
+     if(down)def.fill(-1);
+     for(const i of localDown)def[i]=-1;
+     if(up)def.fill(1);
+     for(const i of localUp)def[i]=1;
+     if(log&&((up&&(down||localDown.length))||(down&&localUp.length)))note+='（同時以升防為準）';
+    }else if(log)note=' · 重複牆面';
+    if(mode==='charge'){
+     const region=p.puw?p.puw.findIndex(r=>r[0]===face&&x>=r[1]&&x<=r[2]):(face===v.missing?-1:j);
+     if(region>=0&&!(puw&(1<<region))){
+      puw|=1<<region;charge=Math.min(3,charge+1);if(log)note+=' · 力量壁 ×'+charge;
+     }
+    }
+    record('wall:'+face,log&&('碰'+zh[face]+'牆'+note),!!note&&note!==' · 重複牆面');
+    if(mode==='tune'){
+     for(let i=0;i<items.length;i++){
+      let o=items[i];if(o.kind!=='water'||!locked.has(i))continue;
+      const other=o.id==='wl'?'wr':'wl',op=items.findIndex(o=>o.id===other);
+      if(op<0||(aim!=='any'&&aim!==other))continue;
+      if((p.stage===8?count[i]===3:count[i]<=2)&&inactive.has(op)){
+       offer(640,true,'下手卡'+(other==='wl'?'左':'右'),'已鎖'+o.name+'在 '+count[i]+'，另一側已觸發。下回合確認數字再卡。',other)
+      }
+     }
+    }
+    if(mode==='snake'&&last?.kind==='snake'&&last.qualified&&last.side===face&&distance-last.dist<56&&!pierced){
+     offer(820,true,last.name+'卡牆','降防後碰外側弱點，再切入同側牆縫。',last.id)
+    }
+    last={kind:'wall',side:face,dist:distance};
+   }
+   budget*=.966;
+  }else{
+   const e=items[idx],k=e.kind;
+   if(e.rect){
+    const pass=k==='box'&&(pierced?e.color==='r':e.color==='b');
+    flipped|=1<<idx;
+    if(!pass){if(nx)dx=-dx;else dy=-dy;turns++;budget*=.96;if(!first)first='block'}
+    record((pass?'pass:':'block:')+e.id,log&&((pass?'穿過':'彈離')+e.name+(k==='box'?'，下手換色':'')));
+   }else if(tileKinds.has(k)){
+    let label='';
+    if(k==='swap'){pierced=!pierced;label=pierced?'改貫通':'改反射'}
+    if(k==='sword'){swords++;label='劍板 ×'+swords}
+    if(k==='mine'){
+     // A visible overlap is not a confirmed pickup. The inner band is a conservative search assumption.
+     const pre=[lo,hi],edge=nextMineDistance>8;
+     if(edge)marginal++;else{lo=Math.min(4,lo+1);pickups++}
+     hi=Math.min(4,hi+1);
+     inactive.add(idx);
+     record('mine:'+e.id,log&&('雷 '+(Number(e.id.slice(1))+1)+(edge?' 擦邊待核':' 拾取估計')+' · '+held(...pre)+' → '+held(lo,hi)+' 雷'),true,
+       log?{before:pre,after:[lo,hi],marginal:edge,offset:Number.isFinite(nextMineDistance)?Math.round(nextMineDistance*10)/10:null}:null);
+     continue;
+    }
+    if(k==='heal'){balloons=Math.min(4,balloons+1);label='持有氣球 '+balloons}
+    inactive.add(idx);record(k+':'+e.id,log&&label,true);
+   }else{
+    if(!first)first='direct';
+    if(k==='crystal'&&mode==='dragon'&&def[idx]===-1)crystalRisk=true;
+    const down=def[idx]===-1,freeze=count[idx]>0&&!locked.has(idx);
+    if(freeze)locked.add(idx);
+    const onWeak=e.weak&&Math.hypot(x-e.weak[0],y-e.weak[1])<=e.weak[2]+12;
+    const selected=aim==='any'||aim===e.id;
+    const gap=last?distance-last.dist:999;
+    const hit={id:e.id,lo,hi,down,charge,swords,balloons,weak:!!onWeak,defense:down?'降防':def[idx]===1?'升防':'通常',pierced};
+    lastHit=hit;hits++;
+    lo=Math.max(0,lo-1);hi=Math.max(0,hi-1);
+    let note=log?e.name+(pierced?' · 貫通':' · 反射'):'';
+    if(log){
+     if(freeze)note+=' · 鎖 '+count[idx];
+     if(down)note+=' · 已降防';else if(def[idx]===1)note+=' · 升防中';
+     if(onWeak)note+=' · 弱點附近';
+     if(charge)note+=' · 消耗 '+charge+' 層';
+     note+=' · '+held(hit.lo,hit.hi)+' → '+held(lo,hi)+' 雷';
+     if(balloons)note+=' · 回復 1 球';
+     if(swords)note+=' · '+swords+' 劍';
+    }
+    record('enemy:'+e.id,note,true,log?{...hit,before:[hit.lo,hit.hi],after:[lo,hi]}:null);
+    if((mode==='clear'&&k==='hard')||(mode==='limit'&&['hard','soft'].includes(k))){
+     const valid=(mode==='limit'||down)&&pierced===(k==='soft');
+     if(valid){good.add(e.id);inactive.add(idx)}
+     const hardLeft=mode==='limit'&&items.some((o,j)=>o.kind==='hard'&&!inactive.has(j));
+     const progress=v.goal==='step'&&good.size>0&&(mode==='clear'||!hardLeft||[...good].some(id=>id.startsWith('h')));
+     const why=mode==='clear'&&pierced?'貫通碰硬梆梆會減速，這一碰不計清怪。':!down&&mode==='clear'?'這一碰尚未降防。':'擊種不合，需先換型。';
+     if(valid||!good.size)offer(100+good.size*240+(mode==='limit'&&!hardLeft?95:0),good.size===need||progress,good.size+' / '+need+' 隻',valid?'可碰到 '+good.size+' / '+need+' 隻符合條件的限制怪。'+(good.size<need?'先處理這一批，再更新剩餘敵人。':'確認實際退場後再換階段。'):why,'hits'+[...good].sort().join(''));
+    }
+    if(mode==='pair'&&(k==='hard'||k==='zombie')){
+     const group=e.id[1], name=group==='u'?'上組':'下組';
+     if(aim==='any'||aim===group){
+      const ok=down&&!pierced&&last?.group===group&&last.valid&&last.id!==e.id&&gap<75;
+      offer(ok?710:down?350:100,!!ok,name+(ok?'夾擊':'接觸'),ok?'降防後連續碰到同組兩隻。':pierced?'貫通接觸不能當作反射夾擊。':down?'尚未連續夾到同一組。':'降防尚未生效，先核對天使倒數。',group);
+     }
+    }
+    if(mode==='charge'&&k==='boss'){
+     // Three active zones, defense down and a mine at this attack, not at launch.
+     const ready=down&&charge===3,ok=ready&&hit.lo>0;
+     const why=!down?'命中時未降防，檢查哪一方最後觸發。':charge<3?'還缺 '+(3-charge)+' 層力量壁。':ok?'降防、三層力量壁齊備，帶雷命中。':hit.hi===0?'三層已齊，但命中前無雷。先補雷或減少途中撞敵。':'三層已齊，命中前持雷未確定。確認起手數量與拾雷點。';
+     offer(100+charge*145+(down?220:0),ok,'力量壁 ×'+charge,why,'boss');
+    }
+    if(mode==='dragon'&&k==='dragon'){
+     const swordOK=p.stage!==7||swords>0;
+     if(down&&onWeak&&swordOK&&!balloons){good.add(e.id);inactive.add(idx)}
+     const ok=good.size===2;
+     offer(good.size*320+swords*25+(down?30:0),ok,'翠龍 '+good.size+' / 2',ok?'同手降防後碰到雙弱點，仍要確認兩隻都退場。':!swordOK?'先踩劍板，再碰兩隻已降防翠龍的弱點。':balloons?'帶氣球會替翠龍補血，這一擊未計入。':'尚未同手打到兩個已降防的弱點。',good.size===2?'both':e.id)
+    }
+    if(mode==='crystal'&&k==='crystal'&&selected){
+     const heal=v.style==='heal',ok=heal?balloons>0&&!down:down&&swords>0&&!balloons;
+     offer(100+(heal?balloons*140+(!down?70:0)-swords*40:swords*74+(down?250:0)),ok,e.name+(heal?'補血':' ×'+swords+' 劍'),heal?(ok?'已帶氣球碰到未降防水晶，留意隊友消耗。':'需保留氣球並避免先降防。'):(ok?'踩劍板後命中降防水晶，注意水晶剩餘血量。':!down?'水晶還沒降防。':balloons?'持有氣球會替水晶補血。':'還沒踩劍板。'),e.id)
+    }
+    if(mode==='snake'&&k==='snake'&&selected){
+     const qualified=down&&onWeak;
+     const ok=qualified&&(pierced||(last?.kind==='wall'&&last.side===e.side&&gap<56));
+     offer((down?260:40)+(onWeak?140:0),!!ok,e.name+(pierced?'貫通':'弱點'),ok?'已降防，從外側碰到弱點。':!down?'銀河龍未降防，檢查鎖定與升防先後。':!onWeak?'已降防，但還沒打中外側弱點。':'已接觸弱點，尚未形成卡牆。',e.id)
+    }
+    if(mode==='tune'&&k==='water'&&freeze&&(aim==='any'||aim!==e.id)){
+     const ready=p.stage===8?count[idx]===3:count[idx]<=2;
+     offer(ready?400:30,false,'鎖定 '+count[idx],ready?'已鎖住一側，另一側尚未歸零。':'鎖定的數字未達調整目標。',e.id)
+    }
+    if(mode==='gap'&&(k==='boss'||k==='water')){
+     const id=k==='water'?e.id:last?.id;
+     const side=id==='wl'?'左':'右', bossIdx=items.findIndex(i=>i.kind==='boss');
+     const pair=(k==='boss'&&last?.kind==='water'||k==='water'&&last?.kind==='boss')&&gap<63;
+     if(pair&&(aim==='any'||id===aim)){
+      const reflected=!pierced&&!last.hit.pierced;
+      const ok=reflected&&def[bossIdx]===-1;
+      offer(740+(v.weak===(id==='wl'?'left':'right')?170:0),ok,side+(reflected?'側夾擊':'側接觸'),ok?'一側天使已透明，從另一側以反射連碰兩個目標。':!reflected?'需要以反射連碰兩個目標。':'夾到位置，但目標還沒降防。',id,'',k==='boss'?hit:last.hit);
+     }else if(k==='boss')offer(down?300:45,false,'碰到本體',down?'有降防，但尚未夾住實體天使。':'還沒降防，建議先調天使倒數。',e.id)
+    }
+    last={hit,id:e.id,name:e.name,group:e.id[1],kind:k,side:e.side,dist:distance,valid:down&&!pierced,qualified:selected&&down&&onWeak};
+    balloons=Math.max(0,balloons-1);charge=0;puw=0;
+    if(!pierced){let dot=dx*nx+dy*ny;if(Math.abs(dot)<.085)weakRisk=true;dx-=2*dot*nx;dy-=2*dot*ny;turns++}
+    budget*=((k==='hard'&&pierced)||(k==='soft'&&!pierced)) ? .12 : pierced ? .69 : .865;
+    if(best?.ok&&(['pair','gap','dragon'].includes(mode)||(['limit','clear'].includes(mode)&&good.size===need)))break;
+   }
+  }
+  if(best?.ok&&['snake','charge','tune'].includes(mode))break;
+  x+=dx*.003;y+=dy*.003;
+ }
+ if(log)return {best,points,events,tokens};
+ return best;
+}
+function recommend(p,s){
+ const env=setup(p,s);
+ if(env.issue)return {routes:[],notice:env.issue};
+ const accepts=a=>s.sector==='any'||Number(s.sector)===Math.round(a/45)%8;
+ const entry=f=>s.entry==='any'||s.entry===f||(s.entry==='bank'&&walls.includes(f));
+ const pool=[],visited=new Set();
+ function test(t){
+  t=(t+3600)%3600;
+  if(!accepts(t/10)||visited.has(t))return;
+  visited.add(t);
+  const b=trace(env,t/10);
+  if(b&&entry(b.first))pool.push(b);
+ }
+ for(let t=0;t<3600;t+=5)test(t);
+ const sort=(a,b)=>b.score-a.score;
+ pool.sort(sort);
+ const seeds=new Set();
+ for(const b of pool.slice()){
+  const bin=Math.floor(b.angle/12);if(seeds.has(bin))continue;
+  seeds.add(bin);for(let i=-6;i<=6;i++)test(Math.round(b.angle*10)+i);
+ }
+ if(!pool.some(b=>b.ok)&&['gap','dragon','charge','pair','snake','clear','limit'].includes(p.mode)){
+  for(let t=0;t<3600;t+=(p.mode==='clear'?1:2))test(t)
+ }
+ pool.sort(sort);
+ const shortlist=[],bins={};
+ for(const r of pool){
+  const bin=Math.floor(r.angle/9);
+  if((bins[bin]||0)>=3)continue;
+  bins[bin]=(bins[bin]||0)+1;
+  const trial=trace(env,r.angle,true),result=trial.best;
+  const tight=p.mode==='charge'&&r.ok&&result.pickups?trace(env,r.angle,true,0,1,8).best:null;
+  const sameHits=b=>b?.stamp.split('|').filter(e=>!e.startsWith('mine:')).join('|');
+  const dependsOnPickup=!!(p.mode==='charge'&&r.ok&&result.pickups&&(!tight?.ok||sameHits(tight)!==sameHits(result)));
+  const stable=!!r.ok&&!dependsOnPickup&&[[-.2,0],[.2,0],[0,-1],[0,1],[0,0,.95],[0,0,1,1,0],[0,0,1,-1,0],[0,0,1,0,1],[0,0,1,0,-1]].every(([delta,o,scale,x,y])=>{
+   let trialEnv=env;
+   if(x||y){
+    const ball={x:s.ball.x+x,y:s.ball.y+y},[l,t,rt,bt]=s.bounds;
+    if(ball.x<l||ball.x>rt||ball.y<t||ball.y>bt)return false;
+    trialEnv={...env,s:{...s,ball}};
+   }
+   const b=trace(trialEnv,r.angle+delta,true,o,scale).best;
+   return b?.ok&&!b.risk&&b.id===r.id&&b.stamp===result.stamp
+  });
+  shortlist.push({...r,stable,trial,dependsOnPickup,score:r.score+(stable&&!r.risk?1900:0)});
+ }
+ shortlist.sort(sort);
+ const routes=[],used=[];
+ for(let pass=0;pass<2&&routes.length<4;pass++)for(const r of shortlist){
+  if(routes.length===4)break;
+  if(used.some(z=>Math.min(Math.abs(z.angle-r.angle),360-Math.abs(z.angle-r.angle))<(pass?12:27)||(!pass&&z.first===r.first&&z.id===r.id)))continue;
+  used.push(r);
+  const {best:b,points,events,tokens}=r.trial;
+  const first=walls.includes(b.first)?'先撞'+zh[b.first]+'牆':b.first==='direct'?'先碰敵':'先碰方塊';
+  const ok=b.ok&&r.stable&&!env.inside&&!b.risk;
+  const noMine=b.ready&&!b.ok;
+  const status=r.dependsOnPickup?'拾雷先後待核':noMine?(b.before[1]===0?'回撞無雷':'持雷待確認'):ok?'路線條件符合':b.crystalRisk?'水晶風險':b.ok?'邊界敏感':'部分路線';
+  const why=b.crystalRisk?'途中會打到降防水晶，有提前破壞的風險。':env.inside?'起點與估計判定重疊，請確認球心或取消已退場的物件。':b.ok&&!ok?'起點、角度、碰撞或腳程的小變化可能改變結果。':'';
+  const trimmed=events.slice(0,b.count);
+  const changed=env.items.filter((e,i)=>e.kind==='box'&&(b.flipped&(1<<i))).map(e=>e.name[0]);
+  const doubtful=r.dependsOnPickup||b.risk||env.inside||b.ok&&!r.stable;
+  routes.push({angle:b.angle,ok,status,title:b.title,detail:first+' · '+status,action:first+'，'+(r.dependsOnPickup?'拾雷與撞敵先後對判定範圍敏感。':b.why),
+   summary:(why||((b.ok?'已達這手的路線條件':'僅達部分條件')+'。'+(changed.length?changed.join('、')+'方塊下一手換色。':'')+'請按實際結果更新盤面。')),
+   risk:(b.marginal?'擦邊雷只計入可能上限。':'')+'僅推算至標示終點，火力與實際擊殺待證。',
+   inventory:{initial:b.start,atTarget:b.before,remaining:b.after,pickups:b.pickups,marginal:b.marginal,target:b.hit?.id},
+   assessment:{contact:env.inside?null:b.contact,mechanics:doubtful||b.ready&&b.before[0]===0&&b.before[1]>0?null:b.mechanics,damage:null,kill:null},
+   sequence:tokens.slice(0,b.count),
+   layers:[{name:'接觸順序',caption:(s.values.shot==='pierce'?'貫通':'反射')+'起手 · '+b.faces+' 面外牆 · 約 '+b.distance+' 格',color:'#ffdf54',points:points.slice(0,b.count+1),events:trimmed}]});
+ }
+ return {routes,notice:routes.length?'':'目前條件下找不到接觸目標的角度。請放寬方向、核對物件或調整腳程。'};
+}
+window.QuestModel={objects,recommend,shotHint,replay:(p,s,a)=>trace(setup(p,s),a,true)};
+})();
+</script>
+  <script>(()=>{
+'use strict';
+const $=id=>document.getElementById(id), data=JSON.parse($('quest-data').textContent);
+const model=window.QuestModel, overlay=$('overlay'), image=$('reference');
+const entities=()=>model.objects?model.objects(phase,values):phase.entities;
+function make(tag,text,cls){const el=document.createElement(tag);if(text!=null)el.textContent=text;if(cls)el.className=cls;return el}
+function button(title,fn,pressed,cls='button'){const el=make('button',title,cls);el.type='button';el.onclick=fn;el.setAttribute('aria-pressed',String(pressed));return el}
+function links(id,items){$(id).replaceChildren(...items.map(({label,url})=>{
+  const a=make('a',label+' ↗');if(/^https:\/\//.test(url)){a.href=url;a.target='_blank';a.rel='noopener noreferrer'}return a
+}))}
+function option(s,values,selected){s.replaceChildren(...values.map(([id,t])=>new Option(t,id)));if(values.some(([id])=>id===selected))s.value=selected}
+const groups=[...new Set(data.phases.map(p=>p.group))];
+const key=make('div',null,'route-key');$('route-choices').before(key);
+const quick=make('div',null,'quick-hint');$('mode-hint').parentElement.after(quick);
+const sector=a=>Math.round(((a%360)+360)%360/45)%8;
+const dirs=['右','右上','上','左上','左','左下','下','右下'],arrow=a=>['→','↗','↑','↖','←','↙','↓','↘'][sector(a)];
+let phase,ball,routes=[],index=0,layer=-1,bounds,focus,shown,values={},notice='';
+$('title').textContent=data.title;$('subtitle').textContent=data.subtitle;
+$('warning').textContent=data.warning;links('credit',data.sources||[]);
+$('credit').append('Monster Strike © MIXI');
+// Manual board controls. No connection to the game.
+const countText=range=>range[0]===range[1]?String(range[0]):range.join('–');
+function activeEntity(e){return shown.has(e.id)&&(e.kind!=='mine'||values.ground==='on')}
+function refreshMines(){
+ const options=phase.controls.find(c=>c.key==='mines').options;
+ const list=phase.entities.filter(e=>e.kind==='mine');
+ const enabled=values.ground==='on',count=enabled?list.filter(activeEntity).length:0;
+ const strip=$('mine-keys');
+ if(strip.dataset.phase!==phase.id){
+  strip.dataset.phase=phase.id;
+  strip.replaceChildren(...options.map(([id,label])=>{
+   const b=button(label,()=>{
+    const sel=$('setting-mines');sel.value=id;sel.dispatchEvent(new Event('change'));
+   },false,'mine-key');
+   b.dataset.value=id;b.setAttribute('aria-label',id==='unknown'?'起手持雷未知':'起手持雷 '+label+' 顆');return b;
+  }));
+ }
+ for(const b of strip.children)b.setAttribute('aria-pressed',String(b.dataset.value===values.mines));
+ $('ground-toggle').textContent=(phase.lateMines?'後續雷點':'場上雷點')+'　'+count+' / '+list.length;
+ $('mine-points').replaceChildren(...list.map((e,i)=>{
+  const b=button((i+1)+' '+e.name.split(' · ')[1],()=>{
+    const box=$('live-list').querySelector('input[value="'+e.id+'"]');
+    if(!enabled){
+      for(const x of list){
+       shown.delete(x.id);$('live-list').querySelector('input[value="'+x.id+'"]').checked=false
+      }
+      $('setting-ground').value=values.ground='on';
+    }
+    box.click()
+  },activeEntity(e),'mine-point');
+  b.setAttribute('aria-label',e.name);return b
+ }));
+ for(const e of list){
+  const input=$('live-list').querySelector('input[value="'+e.id+'"]');
+  input.closest('label').hidden=true;
+ }
+ $('mine-description').textContent=phase.lateMines?'後續雷點按影片估計，請選取還在場上的雷。':'深色代表在場，點一下可移除地雷。';
+ $('mine-note').textContent=phase.mineNote;
+}
+function switchGround(all){
+ const sel=$('setting-ground');sel.value=values.ground=all?'on':'off';
+ for(const e of phase.entities.filter(e=>e.kind==='mine')){
+   if(all)shown.add(e.id);else shown.delete(e.id);
+   $('live-list').querySelector('input[value="'+e.id+'"]').checked=all
+ }
+ calculate()
+}
+function resourcePanel(r){
+ const inv=r.inventory;
+ const box=make('div',null,'resource-box');
+ const target=phase.entities.find(e=>e.id===inv.target);
+ const row=make('div',null,'reserve');
+ const hits=r.layers[0].events.filter(e=>e.facts?.id);
+ for(const [name,val] of [['起手',countText(inv.initial)],[(target?.name||'目標')+'前',inv.atTarget?countText(inv.atTarget):'調整'],['此段結束',countText(inv.remaining)]]){
+  const cell=make('div');cell.append(make('small',name),make('strong',val));row.append(cell)
+ }
+ box.append(row);
+ if(inv.marginal||inv.pickups||hits.length){
+  const facts=[hits.length+' 次碰敵',inv.pickups+' 顆估計拾取'];
+  if(inv.marginal)facts.push(inv.marginal+' 顆擦邊未確定');
+  box.append(make('p',facts.join(' · '),'mine-info'))
+ }
+ const a=r.assessment;
+ const detail=make('div',null,'tests');
+ const goals=[['接觸',a.contact],['機制',a.mechanics],['傷害',a.damage],['擊殺',a.kill]];
+ for(const [n,result] of goals){
+  const valid=result===true;
+  const label=result===null?'待證':valid?'符合':'不足';
+  const t=make('span',n+' '+label,valid?'yes':result===false?'no':'pending');detail.append(t)
+ }
+ box.append(detail);
+ return box;
+}
+$('mine-drawer').addEventListener('toggle',()=>draw());
+$('ground-all').onclick=()=>switchGround(true);
+$('ground-none').onclick=()=>switchGround(false);
+
+function activate(id){
+  phase=data.phases.find(p=>p.id===id)||data.phases[0];
+  $('mine-drawer').open=false;const p=phase, prev=values; values={};ball=null;focus=null;layer=-1;bounds=p.bounds.slice();shown=new Set(p.entities.filter(e=>e.on!==false).map(e=>e.id));
+  $('entry').value=$('sector').value='any';
+  $('boards').replaceChildren(...groups.map((g,i)=>{
+    const el=button(g,()=>activate(data.phases.find(a=>a.group===g).id),g===p.group,'board-tab');el.dataset.board=i+1;return el
+  }));
+  $('battle-label').textContent='BATTLE '+String(groups.indexOf(p.group)+1).padStart(2,'0');
+  $('board-title').textContent=p.group;
+  const list=data.phases.filter(a=>a.group===p.group);
+  option($('phase'),list.map(a=>[a.id,a.label]),p.id); $('phase').disabled=list.length===1;
+  $('objective').textContent=p.objective;$('phase-tip').textContent=p.tip||p.objective;
+  $('steps').replaceChildren(...p.steps.map(s=>make('li',s)));
+  links('references',p.links||[]);
+  $('controls').replaceChildren(...[...(data.controls||[]),...(p.controls||[])].map(c=>{
+    const label=make('label',c.label),s=make('select');s.id='setting-'+c.key;
+    option(s,c.options,c.persist?prev[c.key]:undefined);values[c.key]=s.value;
+    s.onchange=()=>{values[c.key]=s.value;calculate()};label.append(s);if(['mines','ground'].includes(c.key))label.hidden=true;return label
+  }));
+  // Move the existing control so keyboard and touch input share a single value.
+  const strip=$('shot-strip'),shot=$('controls').querySelector('#setting-shot');
+  strip.replaceChildren($('shot-tip'));
+  strip.hidden=!shot||typeof model.shotHint!=='function';
+  if(!strip.hidden){
+    shot.setAttribute('aria-describedby','shot-tip');
+    strip.prepend(shot.parentElement);
+  }
+  $('live-list').replaceChildren(...p.entities.map(e=>{
+    const l=make('label',null,'live-option'),i=make('input');i.type='checkbox';i.checked=shown.has(e.id);i.value=e.id;
+    i.onchange=()=>{if(i.checked)shown.add(e.id);else shown.delete(e.id);drawBase();calculate()};
+    l.append(i,e.name);return l
+  }));
+  $('presence').hidden=!p.entities.length;
+  $('playfield').style.aspectRatio=p.width+'/'+p.height;
+  $('image-message').hidden=false;$('image-message').textContent='載入盤面中';image.hidden=true;
+  $('fallback').hidden=false;drawBase();
+  image.onload=()=>{if(phase!==p)return;image.hidden=false;$('fallback').hidden=true;$('image-message').hidden=true};
+  image.onerror=()=>{image.hidden=true;$('fallback').hidden=false;$('image-message').hidden=false;$('image-message').textContent='原圖無法載入，顯示估計位置圖';drawBase()};
+  image.alt=p.group+' · '+p.label+' 攻略盤面';image.src=p.image;$('image-link').href=p.image;
+  if(image.complete&&image.naturalWidth)image.onload();
+  buildBounds();calculate();
+}
+function limits(b){const [l,t,r,d]=bounds;return {x:Math.max(l,Math.min(r,b.x)),y:Math.max(t,Math.min(d,b.y))}}
+function buildBounds(){
+  $('bounds-message').textContent='';
+  $('bounds-fields').replaceChildren(...bounds.map((v,j)=>{
+    const l=make('label',['左','上','右','下'][j]),i=make('input');i.type='number';i.min=0;i.max=j%2?phase.height:phase.width;i.value=v;
+    i.onchange=()=>{
+      const b=bounds.slice();b[j]=i.valueAsNumber;
+      if(!Number.isFinite(b[j])||!i.checkValidity()||b[2]-b[0]<phase.width*.5||b[3]-b[1]<phase.height*.5){
+        $('bounds-message').textContent='請檢查反彈線的位置，已保留原設定。';i.value=bounds[j];return
+      }
+      $('bounds-message').textContent='';bounds=b;if(ball)ball=limits(ball);calculate()
+    };l.append(i);return l
+  }))
+}
+function calculate(){
+  if(!$('shot-strip').hidden)$('shot-tip').textContent=model.shotHint(phase,values,shown);
+  index=0;focus=null;notice='';refreshMines();drawBase();
+  const entry=$('entry').value,sec=$('sector').value;
+  $('clear-filters').disabled=entry==='any'&&sec==='any';
+  $('position-label').textContent=ball?'X '+Math.round(ball.x)+' · Y '+Math.round(ball.y):'尚未放置彈珠';
+  $('mode-hint').textContent=ball?'再點一下可移動彈珠':'點一下彈珠現在的位置';
+  if(ball){
+    const answer=model.recommend(phase,{ball,bounds,entry,sector:sec,shown:[...shown],values:{...values}});
+    routes=answer.routes;notice=answer.notice||''
+  }else routes=[];
+  const choices=$('route-choices');choices.hidden=!routes.length;
+  choices.replaceChildren(...routes.map((r,i)=>{
+    const btn=button('',()=>{index=i;present()},i===0,'choice');btn.dataset.kind=r.ok?'match':'partial';
+    btn.append(make('span',arrow(r.angle),'vector'),make('strong',r.angle+'° '+r.title),make('small',r.detail));
+    btn.setAttribute('aria-label','路線 '+(i+1)+' '+r.angle+'° '+r.title+' '+r.detail);
+    return btn
+  }));
+  present()
+}
+function present(){
+  const r=routes[index],res=$('result'),status=$('status');res.replaceChildren();key.replaceChildren();key.hidden=true;
+  quick.hidden=!ball;quick.dataset.kind=r?.ok?'match':'partial';quick.replaceChildren();
+  [...$('route-choices').children].forEach((e,i)=>e.setAttribute('aria-pressed',String(i===index)));
+  if(!r){
+    status.textContent=ball?'沒有合適路線':'等你點位置';status.dataset.kind=ball?'partial':'idle';
+    if(ball)quick.textContent=notice||'目前沒有候選，請調整篩選或盤面。';
+    res.append(make('p',ball?(notice||'目前篩選和盤面沒有可用候選。請核對在場物件或放寬篩選。'):phase.objective,'intro'));
+    if(!ball)res.append(make('p','點擊盤面上的角色中心，或先按「試用起點」。','direction-line'));
+    draw();return
+  }
+  if(layer>=r.layers.length)layer=-1;
+  if(r.layers.length>1){
+    key.hidden=false;
+    ['全部提示',...r.layers.map(l=>l.name)].forEach((text,i)=>{
+      const b=button(text,()=>{layer=i-1;present()},layer===i-1);
+      if(i)b.style.borderBottom='3px solid '+r.layers[i-1].color;
+      key.append(b)
+    })
+  }
+  status.dataset.kind=r.ok?'match':'partial';status.textContent=r.status;
+  quick.append(make('strong',arrow(r.angle)+' '+r.angle+'° · 朝'+dirs[sector(r.angle+180)]+'拉'),make('span',r.status));
+  quick.append(make('div',r.status==='邊界敏感'||r.status==='水晶風險'?r.summary:r.action));
+  if(r.inventory.atTarget)quick.append(make('small','關鍵命中前 '+countText(r.inventory.atTarget)+' 雷 · 火力待證'));
+  const lead=make('div',null,'result-lead'),dial=make('div',null,'angle-dial'),ar=make('span','➜','angle-arrow');
+  ar.style.transform='rotate('+(-r.angle)+'deg)';dial.append(ar);
+  const txt=make('div');txt.append(make('div',r.angle+'°','angle'),make('div',dirs[sector(r.angle)]+'發射 · '+r.title,'angle-label'));
+  lead.append(dial,txt);res.append(lead,make('p','手指朝'+dirs[sector(r.angle+180)]+'拉（'+Math.round((r.angle+180)%360*10)/10+'°），再放開。右方為 0°，上方為 90°。','direction-line'));
+  res.append(make('p',r.action,'next-line'));
+  const goal=make('p',r.summary,'finish-line');goal.dataset.kind=status.dataset.kind;res.append(goal,resourcePanel(r));
+  for(const [i,l] of r.layers.entries()){
+    if(layer!==-1&&i!==layer)continue;
+    const list=make('ol',null,'route-list');
+    res.append(make('p',l.name+' · '+l.caption,'direction-line'));
+    l.events.forEach((e,n)=>{const item=make('li');item.append(make('span',n+1,'event-id'),make('span',e.text));list.append(item)});
+    res.append(list)
+  }
+  if(r.risk)res.append(make('p',r.risk,'risk-note'));
+  res.append(make('p',phase.after,'fine-print'));draw()
+}
+function context(c){
+  const ratio=Math.max(1,window.devicePixelRatio||1),w=phase.width,h=phase.height;
+  c.width=Math.ceil((overlay.clientWidth||w)*ratio);c.height=Math.ceil((overlay.clientHeight||h)*ratio);
+  const x=c.getContext('2d');x.setTransform(c.width/w,0,0,c.height/h,0,0);x.lineJoin=x.lineCap='round';
+  return x
+}
+function ring(ctx,x,y,r,color,w,fill){
+  ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);if(fill){ctx.fillStyle=fill;ctx.fill()}
+  ctx.lineWidth=w;ctx.strokeStyle=color;ctx.stroke()
+}
+function drawBase(){
+  if(!phase||$('fallback').hidden)return;
+  const ctx=context($('fallback'));ctx.font='bold 11px sans-serif';ctx.textAlign='center';
+  mapFeatures(ctx,true);
+}
+
+function mapFeatures(ctx,schematic){
+ const es=entities().filter(activeEntity);
+ for(const e of es){
+   if(e.rect){
+     const [a,b,c,d]=e.rect;
+     ctx.fillStyle=e.kind==='box'?(e.color==='b'?'#397fff75':'#ffa16475'):'#8596b473';
+     ctx.fillRect(a,b,c-a,d-b);ctx.strokeStyle='#ccefff';ctx.lineWidth=1.3;ctx.strokeRect(a,b,c-a,d-b);
+   }else if(schematic){
+     const color=({water:'#5be1ff',dark:'#cf96ff',dragon:'#9affc3',crystal:'#91fff7',sword:'#ffe475',swap:'#a2caec',heal:'#ff88bc',mine:'#adc5d9'})[e.kind]||'#f4cc81';
+     ring(ctx,e.x,e.y,e.r,color,1.35,color+'18');
+     if(e.weak)ring(ctx,e.weak[0],e.weak[1],12,'#ffdf6e',2);
+   }
+ }
+ if(phase.mode==='charge'){
+   const lines=phase.puw||['left','right','top','bottom'].filter(s=>s!==values.missing).map(s=>[s,0,s==='top'||s==='bottom'?360:phase.height]);
+   for(const [side,a,b] of lines){ctx.lineWidth=5;ctx.strokeStyle='#ffbd4d';ctx.beginPath();
+     if(side==='top'||side==='bottom'){const y=bounds[side==='top'?1:3];ctx.moveTo(a,y);ctx.lineTo(b,y)}
+     else{const x=bounds[side==='left'?0:2];ctx.moveTo(x,a);ctx.lineTo(x,b)}ctx.stroke()}
+ }
+ if(schematic)for(const e of es){
+   const x=Math.min(328,Math.max(32,e.x)), y=Math.min(phase.height-10,e.y+3);
+   ctx.fillStyle='#061729c9';ctx.fillRect(x-29,y-10,58,14);ctx.fillStyle='#f4fdff';
+   ctx.fillText(e.name+(e.count?' '+e.count:''),x,y,55)
+ }
+}
+function draw(){
+  if(!phase)return;
+  const ctx=context(overlay),[left,top,right,bottom]=bounds;
+  const poly=(pts,col,w,dash=[])=>{
+    if(!pts.length)return;ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=col;ctx.lineWidth=w;
+    pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.setLineDash([])
+  };
+  ctx.setLineDash([3,5]);ctx.strokeStyle='#fff8dfc4';ctx.strokeRect(left,top,right-left,bottom-top);ctx.setLineDash([]);
+  for(const e of entities().filter(activeEntity)){
+    if($('geometry').open&&!e.rect){ring(ctx,e.x,e.y,e.r,'#ffcb81',1,'#ffd47626');if(e.weak)ring(ctx,e.weak[0],e.weak[1],e.weak[2],'#fff377',1.4)}
+    ring(ctx,e.x,e.y,2.4,'#182526',.8,'#ffcd72')
+  }
+  if($('geometry').open)mapFeatures(ctx,false);
+  if($('mine-drawer').open)for(const e of phase.entities.filter(e=>e.kind==='mine')){
+    ring(ctx,e.x,e.y,12,activeEntity(e)?'#63ffce':'#c6cace',2,'#0e263a');
+    ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 14px monospace';ctx.fillText(String(1+Number(e.id.slice(1))),e.x,e.y)
+  }
+  const r=routes[index];
+  if(r){
+    r.layers.forEach((l,i)=>{
+      if(layer!==-1&&layer!==i)return;
+      const dash=l.dashed?[6,5]:[];
+      poly(l.points,'#112026b8',4.7,dash);poly(l.points,l.color,2.35,dash);
+      let n=0;
+      for(const e of l.events){
+        n++;if(!e.point||(!e.key&&layer===-1&&l.dashed))continue;
+        ring(ctx,e.point.x,e.point.y,6.7,l.color,1.25,'#1c2d34');ctx.fillStyle='white';ctx.textBaseline='middle';ctx.textAlign='center';
+        ctx.font='bold 9px monospace';ctx.fillText(String(n),e.point.x,e.point.y)
+      }
+    });
+    const a=-r.angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+    const pt=(u,v=0)=>({x:ball.x+u*c-v*s,y:ball.y+u*s+v*c});
+    const source=[ball,pt(45),pt(36,5),pt(45),pt(36,-5)];poly(source,'#102121',5);poly(source,'#ffad46',3);
+    poly([ball,pt(-30)],'#fffbe5',2,[3,4])
+  }
+  const b=focus||ball;
+  if(b){const radius=phase.width*26/360;ring(ctx,b.x,b.y,radius,'#14202dce',4.4);ring(ctx,b.x,b.y,radius,'#52fff2',2.15,'#36f6de28');ring(ctx,b.x,b.y,2.85,'#102332',1.4,'#fffdb4')}
+}
+function place(b){ball=limits(b);calculate()}
+overlay.onclick=e=>{const r=overlay.getBoundingClientRect();place({x:(e.clientX-r.left)*phase.width/r.width,y:(e.clientY-r.top)*phase.height/r.height})};
+overlay.onkeydown=e=>{
+  if(e.key==='Enter'){place(focus||ball||{x:phase.start[0],y:phase.start[1]});return}
+  const v={ArrowDown:[0,1],ArrowUp:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!v)return;
+  e.preventDefault();const b=focus||ball||{x:phase.start[0],y:phase.start[1]},step=e.shiftKey?5:1;
+  focus=limits({x:b.x+step*v[0],y:b.y+step*v[1]});draw()
+};
+overlay.onblur=()=>{focus=null;draw()};
+$('try-position').onclick=()=>place({x:phase.start[0],y:phase.start[1]});
+$('phase').onchange=e=>activate(e.target.value);
+$('opacity').oninput=()=>{overlay.style.opacity=Number($('opacity').value)/100;$('opacity-value').textContent=$('opacity').value+'%'};
+$('opacity').oninput();$('geometry').ontoggle=draw;
+$('reset-geometry').onclick=()=>{bounds=phase.bounds.slice();if(ball)ball=limits(ball);buildBounds();calculate()};
+$('entry').onchange=$('sector').onchange=calculate;
+$('clear-filters').onclick=()=>{$('entry').value=$('sector').value='any';calculate()};
+new ResizeObserver(()=>{drawBase();draw()}).observe($('playfield'));
+activate(data.phases[0].id)
+})();
+</script>
+</body></html>

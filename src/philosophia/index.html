@@ -38,6 +38,22 @@
             <span id="image-message" class="image-message" hidden></span>
           </div>
         </div>
+        <div class="shot-strip">
+          <label for="shot-mode">起手擊種<select id="shot-mode" aria-describedby="shot-tip"><option value="pierce">貫通</option><option value="reflect">反射</option></select></label>
+          <span id="shot-tip" aria-live="polite"></span>
+        </div>
+        <section class="mine-strip" aria-label="地雷設定">
+          <div class="mine-bar"><span>起手持雷</span><div id="mine-keys" role="group" aria-label="持雷顆數"></div></div>
+          <details id="mine-drawer">
+            <summary><span id="ground-toggle"></span><small>核對位置</small></summary>
+            <p>對照圖上編號，保留還在場的雷點。深綠色表示在場，已撿或尚未出現的請取消。</p>
+            <div id="mine-points" role="group" aria-label="個別雷點"></div>
+            <div class="all-none">
+              <button type="button" id="ground-all">全選</button>
+              <button type="button" id="ground-none">全部清除</button>
+            </div>
+          </details>
+        </section>
         <div class="board-footer">
           <span id="mode-hint">點一下彈珠現在的位置</span>
           <button type="button" class="text-button" id="try-position">試用起點</button>
@@ -62,15 +78,13 @@
         <section class="panel settings-panel" aria-labelledby="settings-title">
           <div class="panel-head compact"><h2 id="settings-title">這手的狀態</h2><span id="position-label" class="meta-label">尚未放置彈珠</span></div>
           <div class="settings-grid">
-            <label for="mines">角色目前持雷<select id="mines"><option value="">未知</option><option value="0">0 顆</option><option value="1">1 顆</option><option value="2">2 顆</option><option value="3">3 顆</option><option value="4">4 顆</option></select></label>
-            <label for="shot-mode">角色類型<select id="shot-mode"><option value="pierce">貫通</option><option value="reflect">反射</option></select></label>
             <label for="distance">預估移動距離<select id="distance"><option value="video">影片校準 · 一般</option><option value="videoFast">影片校準 · 較快</option><option value="short">短程</option><option value="conservative">保守（舊版中程）</option><option value="standard" selected>標準（加長）</option><option value="long">長程</option><option value="boost">加速長程（試算）</option></select></label>
             <label id="plan-label" hidden>打法<select id="plan"></select></label>
             <label id="focus-label" hidden><span id="focus-title">指定目標</span><select id="focus-target"></select></label>
           </div>
           <div id="phase-tip" class="phase-tip" hidden></div>
           <details id="presence" class="editor" hidden>
-            <summary>核對場上剩餘敵人與地雷</summary>
+            <summary>核對場上剩餘敵人與書</summary>
             <p class="geometry-note">勾選還在場的物件，取消已消失的物件。請以復活後畫面為準。</p>
             <div id="live-list" class="live-list"></div>
           </details>

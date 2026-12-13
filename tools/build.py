@@ -1,4 +1,4 @@
-"""Rebuild both player sites without copying research material into the web root."""
+"""Rebuild player sites without copying research material into the web root."""
 import argparse
 import shutil
 import subprocess
@@ -29,7 +29,9 @@ def main():
         run(first / "build_portable.py")
         second = folder / "abpisher"
         run(BUILDER, SOURCE / "abpisher", "--out", second)
-        for index, page in enumerate([first / "open.html", second / "index.html"], 1):
+        third = folder / "water-ex"
+        run(SOURCE / "water-ex" / "build.py", third)
+        for index, page in enumerate([first / "open.html", second / "index.html", third / "index.html"], 1):
             target = ROOT / "sites" / "ms" / str(index) / "index.html"
             data = page.read_text(encoding="utf-8").encode("utf-8")
             if args.check:

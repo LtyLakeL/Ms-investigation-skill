@@ -15,7 +15,9 @@ python -B "$S/quest.py" init './research/my-quest' --name '關卡正式名稱'
 
 ## 登記來源和階段
 
-init 預設建立無關卡擴充的 Schema 2 研究目錄，包含 `quest.json`、`shots.jsonl`、`predictions.jsonl`、`legs.jsonl`。目錄已存在會拒絕覆寫。以下是虛構的欄位示例，實際操作要換成可回查的資料。
+init 預設建立無關卡擴充的 Schema 2 研究目錄，包含 `quest.json`、`shots.jsonl`、`predictions.jsonl`、`legs.jsonl` 和 `mechanics-review.md`。目錄已存在會拒絕覆寫。以下是虛構的欄位示例，實際操作要換成可回查的資料。
+
+先依[共通機制與逐關核對](mechanics.md)填寫閱讀紀錄，再研究特定關卡。已有研究目錄可直接對照[核對表](../assets/mechanics-review.md)補缺，不必重新 init。核對表供研究使用，不改核心欄位，不放進玩家站。audit 比對已記錄的事件，不會由順序相符推算剩雷、傷害或擊殺。
 
 ```json
 {

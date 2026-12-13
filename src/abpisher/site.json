@@ -19,7 +19,7 @@
   "controls": [
     {
       "key": "shot",
-      "label": "角色類型",
+      "label": "起手擊種",
       "persist": true,
       "options": [
         [

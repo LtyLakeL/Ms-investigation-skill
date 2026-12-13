@@ -10,6 +10,7 @@
 | --- | --- |
 | 光滅絕 | [GameWith 攻略原文](https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/586063) |
 | 二代火黎 | [GameWith 攻略原文](https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/464339) |
+| 水星墓 EX | [GameWith 攻略原文](https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/592150) |
 
 頁面在底圖上疊加的彈珠位置、反彈線及候選路線由本專案計算。巴哈姆特、Game8 和影片作者等其他參考來源，請見各關的攻略及影片連結。
 

@@ -1,6 +1,6 @@
 # 怪物彈珠關卡研究 Skill
 
-讓 Codex 對照台日攻略與實戰影片，逐幀核對碰撞、反彈和機制觸發順序，找出路線預測與實戰的差異。
+讓 Codex 先讀[怪彈共通機制](skills/monster-strike-quest-research/references/mechanics.md)，看[三個實作範例](skills/monster-strike-quest-research/references/examples.md)，再逐關比對台日攻略與實戰影片，核對反彈、持雷消耗和機制順序。
 
 **[安全邊界](skills/monster-strike-quest-research/SKILL.md#safety-boundaries)**　只分析既有資料與手動盤面。禁止連接或控制遊戲、即時讀取畫面及自動出手。
 
@@ -17,6 +17,6 @@
 
 > `$monster-strike-quest-research` 研究「關卡名稱」，比對台日玩家的走法，標出影片時間和還無法確認的判定。
 
-[研究流程](skills/monster-strike-quest-research/SKILL.md) · [量測工具](skills/monster-strike-quest-research/references/tools.md) · [非商用授權](LICENSE) · [第三方素材聲明](THIRD_PARTY_NOTICES.md)
+[研究流程](skills/monster-strike-quest-research/SKILL.md) · [反射、貫通與後續調校](skills/monster-strike-quest-research/references/tuning.md) · [量測工具](skills/monster-strike-quest-research/references/tools.md) · [非商用授權](LICENSE) · [第三方素材聲明](THIRD_PARTY_NOTICES.md)
 
-[光滅絕與二代火黎](sites/) 是兩個研究示範，展示如何把量測結果做成互動路線圖。
+[光滅絕、二代火黎與水星墓 EX](sites/) 示範如何把研究結果做成互動路線圖。

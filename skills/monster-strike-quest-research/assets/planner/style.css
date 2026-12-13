@@ -1,3 +1,12 @@
+.shot-strip:not([hidden]) { display: flex; gap: 12px; align-items: center; border-bottom: 1px solid var(--line); padding: 7px 14px; }
+.shot-strip label { display: flex; align-items: center; gap: 7px; white-space: nowrap; color: var(--ink); font-weight: 750; font-size: 13px; }
+.shot-strip select { width: 80px; min-height: 40px; padding: 5px; }
+#shot-tip { flex: 1; color: var(--muted); font-size: 12px; line-height: 1.45; }
+@media (max-width: 480px) {
+  .shot-strip:not([hidden]) { gap: 9px; padding: 6px 9px; }
+  .shot-strip label { font-size: 12px; }
+  .shot-strip select { width: 68px; }
+}
 :root {
   --ink: #202323;
   --muted: #686c69;

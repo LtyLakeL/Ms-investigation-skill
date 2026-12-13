@@ -37,6 +37,14 @@ function activate(id){
     option(s,c.options,c.persist?prev[c.key]:undefined);values[c.key]=s.value;
     s.onchange=()=>{values[c.key]=s.value;calculate()};label.append(s);return label
   }));
+  // Move the existing control so keyboard and touch input share a single value.
+  const strip=$('shot-strip'),shot=$('controls').querySelector('#setting-shot');
+  strip.replaceChildren($('shot-tip'));
+  strip.hidden=!shot||typeof model.shotHint!=='function';
+  if(!strip.hidden){
+    shot.setAttribute('aria-describedby','shot-tip');
+    strip.prepend(shot.parentElement);
+  }
   $('live-list').replaceChildren(...p.entities.map(e=>{
     const l=make('label',null,'live-option'),i=make('input');i.type='checkbox';i.checked=shown.has(e.id);i.value=e.id;
     i.onchange=()=>{if(i.checked)shown.add(e.id);else shown.delete(e.id);drawBase();calculate()};
@@ -67,6 +75,7 @@ function buildBounds(){
   }))
 }
 function calculate(){
+  if(!$('shot-strip').hidden)$('shot-tip').textContent=model.shotHint(phase,values,shown);
   index=0;focus=null;notice='';drawBase();
   const entry=$('entry').value,sec=$('sector').value;
   $('clear-filters').disabled=entry==='any'&&sec==='any';

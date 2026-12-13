@@ -45,7 +45,10 @@ def init(root, name, extensions=None):
     Contract(manifest)
     if not name.strip():
         raise ValueError("Missing quest name")
+    template = Path(__file__).resolve().parents[1] / "assets" / "mechanics-review.md"
+    review = template.read_bytes()
     root.mkdir(parents=True, exist_ok=False)
+    (root / "mechanics-review.md").write_bytes(review)
     emit(manifest, root / "quest.json")
     for file in ("shots.jsonl", "predictions.jsonl", "legs.jsonl"):
         (root / file).touch(exist_ok=False)
