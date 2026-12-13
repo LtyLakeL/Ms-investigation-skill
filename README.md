@@ -15,6 +15,6 @@
 
 > `$monster-strike-quest-research` 研究「關卡名稱」，比對台日玩家的走法，標出影片時間和還無法確認的判定。
 
-[研究流程](skills/monster-strike-quest-research/SKILL.md) · [量測工具](skills/monster-strike-quest-research/references/tools.md) · [非商用授權](LICENSE)
+[研究流程](skills/monster-strike-quest-research/SKILL.md) · [量測工具](skills/monster-strike-quest-research/references/tools.md) · [非商用授權](LICENSE) · [第三方素材聲明](THIRD_PARTY_NOTICES.md)
 
 [光滅絕與二代火黎](sites/) 是兩個研究示範，展示如何把量測結果做成互動路線圖。

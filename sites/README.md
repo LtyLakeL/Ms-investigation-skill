@@ -9,7 +9,7 @@
 
 解壓後用瀏覽器開啟 HTML，選階段、點圖放珠，再切換候選路線。模擬結果只供比對，實戰傷害與擊殺仍需驗證。
 
-底圖從 GameWith 載入，需連網。[光滅絕攻略](https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/586063) 和 [二代火黎攻略](https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/464339) 等第三方素材權利歸原權利人所有。
+瀏覽器會直接連線至 GameWith 載入底圖。[光滅絕攻略](https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/586063) 和 [二代火黎攻略](https://xn--eckwa2aa3a9c8j8bve9d.gamewith.jp/article/show/464339) 等第三方素材的權利歸各自權利人所有，不在本專案授權範圍內。詳見[第三方素材與權利聲明](../THIRD_PARTY_NOTICES.md)。
 
 ## 重建與測試
 
