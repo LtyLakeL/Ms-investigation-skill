@@ -19,4 +19,4 @@
 
 [研究流程](skills/monster-strike-quest-research/SKILL.md) · [反射、貫通與後續調校](skills/monster-strike-quest-research/references/tuning.md) · [量測工具](skills/monster-strike-quest-research/references/tools.md) · [非商用授權](LICENSE) · [第三方素材聲明](THIRD_PARTY_NOTICES.md)
 
-[光滅絕、二代火黎與水星墓 EX](sites/) 示範如何把研究結果做成互動路線圖。
+**每關都不同。** [光滅絕、二代火黎與水星墓 EX](sites/) 只示範研究方法。各階段的目標、打法和參數都要用本關資料重新確認。

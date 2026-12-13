@@ -54,6 +54,17 @@ class EventContract(unittest.TestCase):
                 self.assertIn(relative, examples)
                 self.assertTrue((ROOT / relative).is_file(), relative)
 
+    def test_new_review_prompts_investigation_without_inheriting_demo_rules(self):
+        path = self.root / 'unseen'
+        quest.init(path, 'Q')
+        notes = (path / 'mechanics-review.md').read_text(encoding='utf-8')
+        for prompt in ('範例只示範', '本關新機制', '不適用', '待證', '反射', '貫通', '八方向',
+                       '撞敵減速', '碰撞外形', '重置', '互相復活'):
+            self.assertIn(prompt, notes)
+        manifest = json.loads((path / 'quest.json').read_text(encoding='utf-8'))
+        self.assertFalse(manifest['rules'])
+        self.assertEqual(manifest['extensions'], [])
+
     def test_init_copies_review_and_preserves_notes(self):
         path = self.root / 'research'
         quest.init(path, 'Q', ['abpisher'])
